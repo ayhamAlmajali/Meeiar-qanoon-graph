@@ -214,9 +214,11 @@ function GraphCanvas({ graphData, showEdgeLabels, onSelectNode, onSelectEdge, on
           relationText: relationLabel(relation),
           note: edge.note || "",
           sourceLabel: edge.source_label || "",
-          targetLabel: edge.target_label || ""
+          targetLabel: edge.target_label || "",
+          verificationStatus: edge.verification_status || "unverified",
+          provenance: edge.provenance || ""
         },
-        classes: relationClass
+        classes: `${relationClass} ${edge.verification_status === "verified" ? "" : "edge-unverified"}`.trim()
       };
     }));
 
@@ -303,6 +305,7 @@ function GraphCanvas({ graphData, showEdgeLabels, onSelectNode, onSelectEdge, on
         { selector: "edge.edge-overlap", style: { "line-color": "#23477C", "target-arrow-color": "#23477C" } },
         { selector: "edge.edge-contradiction", style: { "line-color": "#932E26", "target-arrow-color": "#932E26", "line-style": "dashed", "width": 2.8 } },
         { selector: "edge.edge-reference", style: { "line-color": "#2E785D", "target-arrow-color": "#2E785D", "line-style": "dotted" } },
+        { selector: "edge.edge-unverified", style: { "line-style": "dashed", "opacity": 0.48 } },
         { selector: "edge.edge-protection", style: { "line-color": "#1F5E48", "target-arrow-color": "#1F5E48" } },
         { selector: "edge.edge-implementation", style: { "line-color": "#233863", "target-arrow-color": "#233863" } },
         { selector: "node:selected", style: { "border-color": "#162544", "border-width": 4, "background-blacken": -0.05 } },
@@ -327,7 +330,9 @@ function GraphCanvas({ graphData, showEdgeLabels, onSelectNode, onSelectEdge, on
       source: event.target.data("source"),
       target: event.target.data("target"),
       source_label: event.target.data("sourceLabel"),
-      target_label: event.target.data("targetLabel")
+      target_label: event.target.data("targetLabel"),
+      verification_status: event.target.data("verificationStatus"),
+      provenance: event.target.data("provenance")
     }));
     instance.on("mouseover", "node", (event) => {
       instance.elements().addClass("faded");
@@ -818,10 +823,14 @@ export default function GraphPage() {
                     {" ← "}
                     {selectedEdge.target_label || (selectedEdgeTarget ? nodeLabel(selectedEdgeTarget).replace("\n", " — ") : DATA_UNAVAILABLE)}
                   </h2>
-                  <div className="my-2">
+                  <div className="my-2 flex flex-wrap items-center gap-2">
                     <RelationBadge relation={selectedEdge.relation_type} />
+                    <StatusBadge status={selectedEdge.verification_status === "verified" ? "موثّق" : "غير موثّق — يحتاج مراجعة"} />
                   </div>
                   <p className="result-prose !text-sm">{selectedEdge.note || "لا يوجد تفصيل إضافي للعلاقة."}</p>
+                  {selectedEdge.provenance && (
+                    <p className="muted-copy mt-2">مصدر توثيق العلاقة: {selectedEdge.provenance}</p>
+                  )}
                   <div className="mt-4 grid gap-3">
                     <RelationshipArticleCard
                       node={selectedEdgeSource}
