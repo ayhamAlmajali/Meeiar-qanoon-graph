@@ -295,6 +295,7 @@ class QanoonGraphEngine:
                         "text": note,
                     }
 
+                verification_status = str(rel.get("verification_status") or "").strip().lower()
                 edge = {
                     "source": art_id,
                     "source_label": self.nodes[art_id]["label"],
@@ -302,6 +303,8 @@ class QanoonGraphEngine:
                     "target_label": self.nodes[target_id]["label"],
                     "relation_type": rel_type,
                     "note": note,
+                    "verification_status": "verified" if verification_status == "verified" else "unverified",
+                    "provenance": str(rel.get("provenance") or "").strip() or None,
                 }
                 self.edges.append(edge)
                 self.adjacency[art_id].append(edge)
@@ -312,6 +315,8 @@ class QanoonGraphEngine:
                     "target_label": self.nodes[art_id]["label"],
                     "relation_type": f"incoming_{rel_type}",
                     "note": note,
+                    "verification_status": edge["verification_status"],
+                    "provenance": edge["provenance"],
                 })
 
     def get_summary(self) -> dict[str, Any]:
