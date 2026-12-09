@@ -216,7 +216,7 @@ def _validate_audit_llm_output(parsed: Any, referenced: list[dict[str, Any]]) ->
     )
 
     # إذا ادّعى النموذج وجود مخالفة ولكن جميع المواد التي استشهد بها غير موجودة في الأدلة المسترجعة
-    if status == "non_compliant" and raw_violated and not verified_violated:
+    if status in {"non_compliant", "partial_conflict"} and not verified_violated:
         status = "insufficient_evidence"
         risk = "unknown"
 
