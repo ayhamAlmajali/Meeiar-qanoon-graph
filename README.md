@@ -47,7 +47,7 @@ The current corpus is a focused prototype centered on Jordanian labour and flexi
 
 - Arabic RTL dashboard with article, node, edge, and relationship summaries.
 - Searchable legislation library and article detail views with status, source, tags, and related articles.
-- Legislative graph with Cytoscape.js, status and relation filters, text search, zoom controls, and an accessible node list.
+- Legislative graph with Cytoscape.js, status and relation filters, text search, zoom controls, and an accessible node list. Relation verification is exposed in graph details; unverified relations are drawn with dashed edges and labelled for review.
 - A graph-page **Conflict Lab** filter for recorded repeal, amendment, and overlap relationships. Selecting an edge compares its two endpoints using graph data.
 - Legislative change summaries for repeals, amendments, and overlaps.
 - Arabic legal question answering through `POST /ask`, with the engine mode, verdict, evidence articles, and detected relations.
