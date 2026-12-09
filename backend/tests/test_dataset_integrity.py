@@ -52,6 +52,16 @@ class DatasetIntegrityTests(unittest.TestCase):
                 self.assertTrue(relation.get("relation_type"))
                 self.assertTrue(relation.get("note"))
 
+    def test_graph_engine_marks_missing_relation_verification_as_unverified(self):
+        engine = graph_engine.QanoonGraphEngine(self.articles)
+        self.assertTrue(engine.edges)
+        for edge in engine.edges:
+            self.assertIn(edge.get("verification_status"), {"verified", "unverified"})
+        unverified = [edge for edge in engine.edges if edge["verification_status"] != "verified"]
+        self.assertTrue(unverified)
+        for edge in unverified:
+            self.assertTrue(edge.get("note"))
+
     def test_no_reciprocal_duplicate_relation_entries(self):
         seen = set()
         for article in self.articles:
