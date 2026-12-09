@@ -38,7 +38,7 @@ class DatasetIntegrityTests(unittest.TestCase):
 
 
     def test_pdf_layout_normalizer_joins_wrapped_lines_and_preserves_articles(self):
-        raw = "المادة 1- يلتزم صاحب\\nالعمل بتوفير الأدوات.\\n\\nالمادة 2- أ- يلتزم العامل\\nبالتعليمات.\\nب- يحافظ على السرية."
+        raw = "المادة 1- يلتزم صاحب\nالعمل بتوفير الأدوات.\n\nالمادة 2- أ- يلتزم العامل\nبالتعليمات.\nب- يحافظ على السرية."
         normalized = normalize_pdf_layout_text(raw)
         self.assertIn("يلتزم صاحب العمل بتوفير الأدوات.", normalized)
         self.assertIn("المادة 2-", normalized)
