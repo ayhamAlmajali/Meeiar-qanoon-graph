@@ -13,6 +13,8 @@ sys.path.insert(0, str(ROOT))
 import graph_engine  # noqa: E402
 from graph_engine import resolve_article_source  # noqa: E402
 from scripts.audit_legal_dataset import audit_dataset  # noqa: E402
+from scripts.clean_corpus import assess_and_clean_text  # noqa: E402
+from ai_ingest import normalize_pdf_layout_text  # noqa: E402
 
 
 class DatasetIntegrityTests(unittest.TestCase):
@@ -33,6 +35,22 @@ class DatasetIntegrityTests(unittest.TestCase):
         self.assertEqual(report["embeddings"], len(self.articles))
         self.assertTrue(report["embedding_dimensions"])
         self.assertGreater(report["official_source_links_resolved"], 0)
+
+
+    def test_pdf_layout_normalizer_joins_wrapped_lines_and_preserves_articles(self):
+        raw = "المادة 1- يلتزم صاحب\\nالعمل بتوفير الأدوات.\\n\\nالمادة 2- أ- يلتزم العامل\\nبالتعليمات.\\nب- يحافظ على السرية."
+        normalized = normalize_pdf_layout_text(raw)
+        self.assertIn("يلتزم صاحب العمل بتوفير الأدوات.", normalized)
+        self.assertIn("المادة 2-", normalized)
+        self.assertIn("أ- يلتزم العامل", normalized)
+        self.assertIn("ب- يحافظ على السرية.", normalized)
+
+    def test_ocr_repeated_characters_are_flagged_not_silently_repaired(self):
+        raw = "الممممممادة 1- هذا نص قانوني للتجربة"
+        cleaned, status, reasons = assess_and_clean_text(raw)
+        self.assertEqual(cleaned, raw)
+        self.assertEqual(status, "corrupted_ocr")
+        self.assertIn("repeated_arabic_character_run", reasons)
 
     def test_embedding_ids_match_article_ids(self):
         self.assertEqual(set(self.embeddings), set(self.article_by_id))
