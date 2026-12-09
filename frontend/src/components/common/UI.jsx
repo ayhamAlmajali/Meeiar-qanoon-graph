@@ -76,10 +76,13 @@ export function OfficialSource({
       ? officialSource.trim()
       : "";
   if (!href && !label) return null;
+  const displayHeading = !href && heading === "المصدر الرسمي"
+    ? "المرجع المسجل (لا يتوفر رابط مباشر)"
+    : heading;
 
   return (
     <div className={`legal-source ${className}`.trim()}>
-      {heading && <strong>{heading}</strong>}
+      {displayHeading && <strong>{displayHeading}</strong>}
       {label && <span className="legal-source-label">{label}</span>}
       {href && (
         <a className="source-link" href={href} target="_blank" rel="noopener noreferrer">
