@@ -26,12 +26,12 @@ class CitationGroundingTests(unittest.TestCase):
         result = _filter_verified_citations(["المادة 15"], self.evidence)
         self.assertEqual(result, ["المادة 15"])
 
-    def test_rejects_number_paired_with_wrong_law(self):
+    def test_rejects_number_paired_with_unreferenced_law(self):
         result = _filter_verified_citations(
-            ["المادة 2 من قانون العمل الأردني رقم (8) لسنة 1996"],
+            ["المادة 2 من قانون الضمان الاجتماعي"],
             self.evidence,
         )
-        self.assertEqual(result, ["المادة 2 من قانون العمل الأردني رقم (8) لسنة 1996"])
+        self.assertEqual(result, [])
 
     def test_accepts_number_and_matching_law(self):
         result = _filter_verified_citations(
