@@ -351,7 +351,7 @@ Confirmed during the frontend/backend audit:
 2. Add a backend dependency manifest with pinned, tested versions and document the supported Python range.
 3. Add automated frontend tests for API request shapes, filters, and key user flows; add linting/type checks if adopted by maintainers.
 4. Add server-side authentication/authorization for ingestion and rebuild operations, and tighten CORS for deployment.
-5. Treat corpus quality and coverage as active work: 79 of the 92 article records have no `quality_status` annotation, 73 records still do not resolve to a verified official URL, and 5 recorded relations lack verification/provenance metadata. Missing annotations do not mean a provision is clean or has no legal relationship; verify source documents and provenance before relying on a citation. The repository includes a repeatable integrity check at `scripts/audit_legal_dataset.py`.
+5. Treat corpus quality and coverage as active work: 79 of the 92 article records have no `quality_status` annotation, 78 records still do not resolve to a verified official URL, and 5 recorded relations lack verification/provenance metadata. Missing annotations do not mean a provision is clean or has no legal relationship; verify source documents and provenance before relying on a citation. The repository includes a repeatable integrity check at `scripts/audit_legal_dataset.py`.
 6. Minor unused UI symbols (`StatCard` import in `IngestPage.jsx` and `ArticleReference` export in `UI.jsx`) remain to be cleaned up.
 7. No repository license file or explicit license grant was found. Ask the maintainers before redistributing or reusing this project.
 
