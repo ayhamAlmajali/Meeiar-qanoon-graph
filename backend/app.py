@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import tempfile
 import time
+import unicodedata
 from typing import Any, Literal
 
 from fastapi import BackgroundTasks, Depends, FastAPI, File, Header, HTTPException, Query, Request, UploadFile
@@ -140,8 +141,8 @@ def _extract_cited_article_numbers(text: str) -> set[str]:
 
 def _normalize_legal_label(value: Any) -> str:
     text = unicodedata.normalize("NFKC", str(value or "")).translate(ARABIC_TO_WESTERN_DIGITS)
-    text = re.sub(r"[\\W_]+", " ", text, flags=re.UNICODE)
-    return re.sub(r"\\s+", " ", text).strip().casefold()
+    text = re.sub(r"[\W_]+", " ", text, flags=re.UNICODE)
+    return re.sub(r"\s+", " ", text).strip().casefold()
 
 
 def _filter_verified_citations(raw_violated: list[str], referenced: list[dict[str, Any]]) -> list[str]:
