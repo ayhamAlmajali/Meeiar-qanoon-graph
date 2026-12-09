@@ -10,14 +10,13 @@ LEG_PATH = ROOT / "data" / "legislations.json"
 ARABIC_DIACRITICS = re.compile(r"[\u0617-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]")
 PRESENTATION_FORMS = re.compile(r"[\uFB50-\uFDFF\uFE70-\uFEFF]")
 TATWEEL_REPEAT = re.compile(r"ـ+")
-CHAR_STRETCH = re.compile(r"([\u0600-\u06FF])\1{2,}")
 PAGE_TAG = re.compile(r"\[صفحة\s*\d+\]")
 MULTI_SPACE = re.compile(r"[ \t]+")
 MULTI_NL = re.compile(r"\n{3,}")
 
 CORRUPT_PATTERNS = [
     re.compile(r"\ufffd"),
-    re.compile(r"([\u0600-\u06FF])\\1{2,}"),
+    re.compile(r"([\u0600-\u06FF])\1{2,}"),
     re.compile(r"[A-Za-z]{4,}"),
     re.compile(r"[¥£§¶•·■□◆◇●○★☆]+"),
     re.compile(r"[\u0750-\u077F\u08A0-\u08FF]"),
