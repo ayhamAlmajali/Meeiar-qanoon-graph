@@ -327,21 +327,29 @@ class QanoonGraphEngine:
         }
 
     def get_article_by_id_or_number(self, identifier: str) -> dict[str, Any] | None:
-        clean = unicodedata.normalize("NFKC", identifier).translate(ARABIC_TO_WESTERN_DIGITS).strip()
+        clean = unicodedata.normalize("NFKC", str(identifier)).translate(ARABIC_TO_WESTERN_DIGITS).strip()
         for art in self.articles:
-            if art["id"] == clean:
+            if str(art.get("id") or "") == clean:
                 return art
+
         if ":" in clean:
             law_part, num_part = clean.split(":", 1)
-            for art in self.articles:
-                num = unicodedata.normalize("NFKC", str(art.get("article_number", ""))).translate(ARABIC_TO_WESTERN_DIGITS).strip()
-                if num == num_part.strip() and law_part.strip() in str(art.get("canonical_law_id", "")):
-                    return art
-        for art in self.articles:
-            num = unicodedata.normalize("NFKC", str(art.get("article_number", ""))).translate(ARABIC_TO_WESTERN_DIGITS).strip()
-            if num == clean:
-                return art
-        return None
+            matches = [
+                art for art in self.articles
+                if str(art.get("canonical_law_id") or "").strip() == law_part.strip()
+                and unicodedata.normalize("NFKC", str(art.get("article_number", "")))
+                    .translate(ARABIC_TO_WESTERN_DIGITS).strip() == num_part.strip()
+            ]
+            return matches[0] if len(matches) == 1 else None
+
+        # A bare article number is valid only when it identifies one article
+        # in the loaded corpus. Never silently return the first law that matches.
+        matches = [
+            art for art in self.articles
+            if unicodedata.normalize("NFKC", str(art.get("article_number", "")))
+                .translate(ARABIC_TO_WESTERN_DIGITS).strip() == clean
+        ]
+        return matches[0] if len(matches) == 1 else None
 
     def search_articles(self, query: str, min_score: float = 2.0) -> list[dict[str, Any]]:
         q_norm = normalize_text(query)
