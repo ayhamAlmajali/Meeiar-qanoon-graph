@@ -363,6 +363,11 @@ class QanoonGraphEngine:
 
         emb_ids, emb_matrix = _get_cached_embeddings()
         sim_lookup: dict[str, float] = {}
+        stale_embedding_ids = {
+            str(article.get("id") or "")
+            for article in self.articles
+            if article.get("embedding_status") == "stale"
+        }
 
         if emb_matrix is not None and len(emb_ids) > 0:
             try:
@@ -379,7 +384,7 @@ class QanoonGraphEngine:
                             sim_lookup = {
                                 emb_ids[i]: float(sims[i])
                                 for i in range(len(emb_ids))
-                                if sims[i] > 0.42
+                                if sims[i] > 0.42 and emb_ids[i] not in stale_embedding_ids
                             }
             except Exception:
                 sim_lookup = {}
