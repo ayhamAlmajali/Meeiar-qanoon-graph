@@ -6,7 +6,7 @@ from pathlib import Path
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND_DIR))
 
-from app import _filter_verified_citations  # noqa: E402
+from app import _filter_verified_citations, _validate_audit_llm_output  # noqa: E402
 from graph_engine import QanoonGraphEngine  # noqa: E402
 
 
@@ -39,6 +39,32 @@ class CitationGroundingTests(unittest.TestCase):
             self.evidence,
         )
         self.assertEqual(result, ["المادة 2 من نظام العمل المرن رقم (44) لسنة 2024"])
+
+
+    def test_non_compliant_without_verified_citation_becomes_insufficient(self):
+        parsed = {
+            "compliance_status": "non_compliant",
+            "risk_level": "high",
+            "summary": "يوجد تعارض.",
+            "legal_reasoning": "تعليل غير مربوط باستشهاد محدد.",
+            "violated_articles": [],
+        }
+        result = _validate_audit_llm_output(parsed, self.evidence)
+        self.assertEqual(result["compliance_status"], "insufficient_evidence")
+        self.assertEqual(result["risk_level"], "unknown")
+        self.assertEqual(result["violated_articles"], [])
+
+    def test_partial_conflict_without_verified_citation_becomes_insufficient(self):
+        parsed = {
+            "compliance_status": "partial_conflict",
+            "risk_level": "medium",
+            "summary": "قد يوجد تعارض.",
+            "legal_reasoning": "لا يوجد استشهاد قابل للتحقق.",
+            "violated_articles": ["المادة 99"],
+        }
+        result = _validate_audit_llm_output(parsed, self.evidence)
+        self.assertEqual(result["compliance_status"], "insufficient_evidence")
+        self.assertEqual(result["risk_level"], "unknown")
 
     def test_rejects_law_title_without_unique_article(self):
         result = _filter_verified_citations(
