@@ -25,6 +25,15 @@ jobs:
           python -m pip install fastapi pydantic numpy python-multipart pypdf
       - name: Audit checked-in legal corpus
         run: python scripts/audit_legal_dataset.py
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
       - name: Run regression tests
         working-directory: backend
         run: python -m unittest discover -s tests -v
