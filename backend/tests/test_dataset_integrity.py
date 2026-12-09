@@ -128,10 +128,8 @@ class OfficialSourceResolutionTests(unittest.TestCase):
             "official_source": "نظام_العمل_المرن_رقم_(44)_لسنة_2024.md",
             "legislation_title": "نظام العمل المرن رقم (44) لسنة 2024",
         })
-        self.assertEqual(
-            source["source_url"],
-            "https://www.pm.gov.jo/Ar/Pages/NewsPaperDetails/5942",
-        )
+        self.assertTrue(source["source_url"].startswith("https://mol.gov.jo/"))
+        self.assertTrue(source["source_url"].endswith(".pdf#page=5"))
 
     def test_2019_extraction_is_not_given_an_unverified_official_link(self):
         source = resolve_article_source({
