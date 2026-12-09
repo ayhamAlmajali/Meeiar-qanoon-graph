@@ -42,6 +42,44 @@ def normalize_arabic_text(text: str, strip_diacritics: bool = False) -> str:
     return norm
 
 
+def normalize_pdf_layout_text(raw_text: str) -> str:
+    """Join PDF-wrapped lines while preserving legal structure.
+
+    Blank lines, article headings, chapter/section headings, and numbered or
+    lettered clauses remain paragraph boundaries. This does not attempt OCR
+    correction; suspicious character corruption must be reviewed at source.
+    """
+    article_start = re.compile(r"^(?:المادة|مادة)\s*[\(（]?\s*[0-9٠-٩]+", re.IGNORECASE)
+    structural_start = re.compile(
+        r"^(?:الباب|الفصل|القسم)\s+|^(?:[0-9٠-٩]+|[أ-ي])\s*[-.)ـ]"
+    )
+
+    paragraphs: list[str] = []
+    current = ""
+
+    def flush() -> None:
+        nonlocal current
+        if current:
+            paragraphs.append(current)
+            current = ""
+
+    for raw_line in str(raw_text or "").replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        line = re.sub(r"\s+", " ", raw_line).strip()
+        if not line:
+            flush()
+            continue
+
+        if article_start.match(line) or structural_start.match(line):
+            flush()
+            paragraphs.append(line)
+            continue
+
+        current = f"{current} {line}".strip() if current else line
+
+    flush()
+    return "\n\n".join(paragraphs).strip()
+
+
 def _atomic_write_text(target_path: Path, content: str) -> None:
     target_path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(
@@ -120,7 +158,9 @@ def extract_text_from_file(file_path: Path) -> str:
                 pages_text = [page.extract_text() or "" for page in reader.pages]
                 del reader
 
-        combined = normalize_arabic_text("\n".join(pages_text), strip_diacritics=False).strip()
+        combined = normalize_pdf_layout_text(
+            normalize_arabic_text("\n".join(pages_text), strip_diacritics=False)
+        )
         if len(combined) < 30:
             raise ValueError(
                 f"ملف PDF ({file_path.name}) لا يحتوي على طبقة نصية قابلة للقراءة (يبدو ممسوحاً ضوئياً ويحتاج OCR)."
