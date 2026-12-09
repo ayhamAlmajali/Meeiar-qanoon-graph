@@ -138,21 +138,46 @@ def _extract_cited_article_numbers(text: str) -> set[str]:
     return {m.group(1) for m in re.finditer(r"(?:المادة|مادة)\s*[\(\[]?\s*(\d+)\s*[\)\]]?", norm)}
 
 
+def _normalize_legal_label(value: Any) -> str:
+    text = unicodedata.normalize("NFKC", str(value or "")).translate(ARABIC_TO_WESTERN_DIGITS)
+    text = re.sub(r"[\\W_]+", " ", text, flags=re.UNICODE)
+    return re.sub(r"\\s+", " ", text).strip().casefold()
+
+
 def _filter_verified_citations(raw_violated: list[str], referenced: list[dict[str, Any]]) -> list[str]:
+    """Keep only citations that identify an article in the retrieved evidence.
+
+    An article number alone is accepted only when it is unique in the evidence set.
+    If multiple referenced laws contain that number, the citation must also name
+    the matching legislation. This prevents a valid number from another law
+    from being treated as proof for the wrong provision.
+    """
     if not raw_violated or not referenced:
         return []
 
-    valid_numbers = {_normalize_article_num(r.get("article_number")) for r in referenced if r.get("article_number")}
-    valid_titles = {str(r.get("legislation_title") or "").strip() for r in referenced if r.get("legislation_title")}
-
     verified: list[str] = []
     for entry in raw_violated:
-        cited_nums = _extract_cited_article_numbers(entry)
+        entry_norm = _normalize_legal_label(entry)
+        cited_nums = {_normalize_article_num(n) for n in _extract_cited_article_numbers(entry)}
+        title_matches = [
+            ref for ref in referenced
+            if (title := _normalize_legal_label(ref.get("legislation_title")))
+            and title in entry_norm
+        ]
+
         if cited_nums:
-            if cited_nums.intersection(valid_numbers):
+            number_matches = [
+                ref for ref in referenced
+                if _normalize_article_num(ref.get("article_number")) in cited_nums
+            ]
+            if title_matches:
+                if any(ref in number_matches for ref in title_matches):
+                    verified.append(entry)
+            elif len(number_matches) == 1:
                 verified.append(entry)
-        elif any(title and title in entry for title in valid_titles):
+        elif len(title_matches) == 1:
             verified.append(entry)
+
     return verified
 
 
