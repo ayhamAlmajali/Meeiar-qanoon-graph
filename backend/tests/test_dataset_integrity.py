@@ -52,6 +52,19 @@ class DatasetIntegrityTests(unittest.TestCase):
         self.assertEqual(status, "corrupted_ocr")
         self.assertIn("repeated_arabic_character_run", reasons)
 
+    def test_flexible_work_records_use_official_text_and_mark_old_embeddings_stale(self):
+        flex_articles = [
+            article for article in self.articles
+            if article.get("canonical_law_id") == "regulation_44_2024"
+        ]
+        # Existing corpus contains a selected subset of the 14 provisions.
+        self.assertTrue(flex_articles)
+        for article in flex_articles:
+            self.assertEqual(article.get("embedding_status"), "stale")
+            self.assertEqual(article.get("official_source"), "نظام العمل المرن رقم (44) لسنة 2024")
+        article_one = next(article for article in flex_articles if article["article_number"] == "1")
+        self.assertIn("بعد مرور ثلاثين يوماً", article_one["text"])
+
     def test_embedding_ids_match_article_ids(self):
         self.assertEqual(set(self.embeddings), set(self.article_by_id))
 
