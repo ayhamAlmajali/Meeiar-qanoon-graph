@@ -133,6 +133,10 @@ def audit_dataset(root: Path | None = None) -> dict:
         1 for a in articles
         if isinstance(a, dict) and not str(a.get("quality_status") or "").strip()
     )
+    stale_embedding_count = sum(
+        1 for a in articles
+        if isinstance(a, dict) and a.get("embedding_status") == "stale"
+    )
     quality_status_counts: dict[str, int] = {}
     resolved_source_count = 0
     unresolved_source_count = 0
@@ -171,6 +175,8 @@ def audit_dataset(root: Path | None = None) -> dict:
 
     if quality_unlabelled:
         warnings.append(f"{quality_unlabelled} article records have no quality_status annotation; they must not be presented as quality-reviewed.")
+    if stale_embedding_count:
+        warnings.append(f"{stale_embedding_count} article records have corrected text but stale embeddings; semantic similarity is skipped for these records until embeddings are regenerated.")
     if unresolved_source_count:
         warnings.append(f"{unresolved_source_count} article records do not resolve to a verified official URL in sources_manifest.json.")
     if missing_relation_metadata:
@@ -189,6 +195,7 @@ def audit_dataset(root: Path | None = None) -> dict:
         "official_source_links_resolved": resolved_source_count,
         "official_source_links_unresolved": unresolved_source_count,
         "unverified_relation_metadata": missing_relation_metadata,
+        "stale_embeddings": stale_embedding_count,
         "errors": errors,
         "warnings": warnings,
     }
@@ -201,6 +208,7 @@ def main() -> int:
     print(f"Embeddings: {report['embeddings']} | Dimensions: {report['embedding_dimensions']}")
     print(f"Recorded relations: {report['relations']} | Types: {report['relation_types']}")
     print(f"Official source links resolved: {report['official_source_links_resolved']} | Unresolved: {report['official_source_links_unresolved']}")
+    print(f"Stale embeddings: {report['stale_embeddings']}")
     for item in report["warnings"]:
         print(f"WARNING: {item}")
     for item in report["errors"]:
