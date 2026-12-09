@@ -17,6 +17,7 @@ MULTI_NL = re.compile(r"\n{3,}")
 
 CORRUPT_PATTERNS = [
     re.compile(r"\ufffd"),
+    re.compile(r"([\u0600-\u06FF])\\1{2,}"),
     re.compile(r"[A-Za-z]{4,}"),
     re.compile(r"[¥£§¶•·■□◆◇●○★☆]+"),
     re.compile(r"[\u0750-\u077F\u08A0-\u08FF]"),
@@ -32,14 +33,14 @@ def assess_and_clean_text(raw_text: str) -> tuple[str, str, list[str]]:
     text = PAGE_TAG.sub(" ", text)
     text = ARABIC_DIACRITICS.sub("", text)
     text = TATWEEL_REPEAT.sub("", text)
-    text = CHAR_STRETCH.sub(r"\1", text)
     text = MULTI_SPACE.sub(" ", text)
     text = MULTI_NL.sub("\n\n", text).strip()
 
     reasons: list[str] = []
     for pat in CORRUPT_PATTERNS:
         if pat.search(text):
-            reasons.append(f"pattern:{pat.pattern}")
+            reason = "repeated_arabic_character_run" if pat.pattern.startswith("([") else f"pattern:{pat.pattern}"
+            reasons.append(reason)
 
     words = [w for w in text.split() if re.search(r"[\u0600-\u06FF]", w)]
     if len(words) >= 8:
