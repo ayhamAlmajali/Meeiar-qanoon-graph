@@ -19,6 +19,7 @@ from ai_ingest import (
 )
 from conflict_analyzer import analyze_draft_against_candidates
 from source_verifier import verify_official_source
+from effective_date_tracker import track_effective_date
 from graph_engine import PROJECT_ROOT, QanoonGraphEngine, enrich_article_with_source, load_legislations
 from llm_client import generate_json
 
@@ -468,6 +469,14 @@ def audit_clause_or_draft(payload: AuditRequest) -> dict[str, Any]:
             "verified_official": sum(1 for x in _verifications if x["verification_status"] == "VERIFIED_OFFICIAL"),
             "partial_source": sum(1 for x in _verifications if x["verification_status"] == "PARTIAL_SOURCE"),
             "unverified_source": sum(1 for x in _verifications if x["verification_status"] == "UNVERIFIED_SOURCE"),
+        }
+        _date_tracking = [track_effective_date(_c) for _c in _cands]
+        _res["effective_date_tracking"] = _date_tracking
+        _res["effective_date_summary"] = {
+            "in_force": sum(1 for x in _date_tracking if x["validity_state"] == "IN_FORCE"),
+            "not_yet_in_force": sum(1 for x in _date_tracking if x["validity_state"] == "NOT_YET_IN_FORCE"),
+            "repealed_or_expired": sum(1 for x in _date_tracking if x["validity_state"] == "REPEALED_OR_EXPIRED"),
+            "unspecified": sum(1 for x in _date_tracking if x["validity_state"] == "EFFECTIVE_DATE_UNSPECIFIED"),
         }
     return _res
 
