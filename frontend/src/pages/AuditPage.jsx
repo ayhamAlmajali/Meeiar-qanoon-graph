@@ -3,6 +3,11 @@ import { usePageActions } from "../context/PageActionsContext";
 import { api, getErrorMessage } from "../services/api";
 import LegalProse from "../components/common/LegalProse";
 import {
+  ConflictAnalysisCard,
+  ConflictAnalysisEmptyState,
+  ConflictSummary
+} from "../components/audit/ConflictAnalysis";
+import {
   Button,
   EmptyState,
   Icon,
@@ -95,6 +100,18 @@ export default function AuditPage() {
   const references = asList(result?.referenced_articles);
   const rewriteText = textValue(result?.suggested_rewrite);
   const riskKey = String(result?.risk_level || "").toLowerCase();
+  const conflictSummary = result?.conflict_summary &&
+    typeof result.conflict_summary === "object" && !Array.isArray(result.conflict_summary)
+    ? result.conflict_summary
+    : null;
+  const conflictAnalysis = Array.isArray(result?.conflict_analysis) ? result.conflict_analysis : [];
+  const hasConflictData = conflictSummary !== null || Array.isArray(result?.conflict_analysis);
+  const conflictEmptyMessage = [
+    result?.insufficient_evidence_message,
+    result?.insufficient_evidence,
+    result?.message,
+    result?.detail
+  ].find((value) => typeof value === "string" && value.trim());
 
   return (
     <div className="animate-enter">
@@ -289,6 +306,35 @@ export default function AuditPage() {
               )}
             </div>
           </section>
+
+          {hasConflictData && (
+            <>
+              <ConflictSummary summary={conflictSummary} />
+              <section className="conflict-analysis-section" aria-labelledby="conflict-analysis-title" dir="rtl">
+                <div className="conflict-section-heading">
+                  <div>
+                    <h3 id="conflict-analysis-title">التحليل التفصيلي للتعارض والتداخل</h3>
+                    <p>تفاصيل التصنيف والتشخيص والأدلة الواردة من نتيجة التدقيق.</p>
+                  </div>
+                  {conflictAnalysis.length > 0 && (
+                    <span className="count-pill">{conflictAnalysis.length.toLocaleString("ar")}</span>
+                  )}
+                </div>
+                {conflictAnalysis.length > 0 ? (
+                  <div className="conflict-analysis-list">
+                    {conflictAnalysis.map((item, index) => (
+                      <ConflictAnalysisCard
+                        key={`${item?.evidence?.article_id || item?.article_id || "conflict"}-${index}`}
+                        item={item}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <ConflictAnalysisEmptyState message={conflictEmptyMessage} />
+                )}
+              </section>
+            </>
+          )}
 
           {rewriteText && (
             <section className="rewrite-card">

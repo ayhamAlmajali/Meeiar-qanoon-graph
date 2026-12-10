@@ -2668,6 +2668,305 @@ summary:focus-visible {
   white-space: pre-wrap;
 }
 
+.conflict-summary-section,
+.conflict-analysis-section {
+  margin-top: 24px;
+}
+
+.conflict-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.conflict-section-heading h3,
+.conflict-evidence-heading h4 {
+  margin: 0;
+  color: var(--navy-950);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.conflict-section-heading p,
+.conflict-evidence-heading p {
+  margin: 3px 0 0;
+  color: var(--slate-600);
+  font-size: 13px;
+}
+
+.conflict-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.conflict-tone-danger {
+  --conflict-accent: var(--danger);
+  --conflict-background: var(--danger-bg);
+  --conflict-border: var(--danger-border);
+}
+
+.conflict-tone-warning {
+  --conflict-accent: var(--warning);
+  --conflict-background: var(--warning-bg);
+  --conflict-border: var(--warning-border);
+}
+
+.conflict-tone-neutral {
+  --conflict-accent: var(--slate-600);
+  --conflict-background: var(--slate-100);
+  --conflict-border: var(--slate-200);
+}
+
+.conflict-tone-info {
+  --conflict-accent: var(--info);
+  --conflict-background: var(--info-bg);
+  --conflict-border: var(--info-border);
+}
+
+.conflict-summary-card {
+  min-width: 0;
+  padding: 15px 16px;
+  border: 1px solid var(--conflict-border);
+  border-inline-start: 4px solid var(--conflict-accent);
+  border-radius: var(--radius-md);
+  background: var(--conflict-background);
+}
+
+.conflict-summary-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.conflict-summary-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--conflict-accent);
+}
+
+.conflict-summary-count {
+  color: var(--conflict-accent);
+  font-size: 27px;
+  font-weight: 750;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.conflict-summary-card h4 {
+  margin: 11px 0 3px;
+  color: var(--navy-950);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.conflict-summary-card p {
+  margin: 0;
+  color: var(--slate-700);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.conflict-analysis-list {
+  display: grid;
+  gap: 14px;
+}
+
+.conflict-analysis-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+}
+
+.conflict-analysis-header {
+  display: grid;
+  gap: 13px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--slate-200);
+}
+
+.conflict-analysis-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.conflict-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--conflict-border);
+  border-radius: 99px;
+  background: var(--conflict-background);
+  color: var(--conflict-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.conflict-analysis-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(100px, 0.7fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.conflict-analysis-meta > div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.conflict-analysis-meta dt {
+  color: var(--slate-500);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.conflict-analysis-meta dd {
+  margin: 0;
+  color: var(--navy-950);
+  font-size: 14px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.conflict-card-section {
+  margin-top: 16px;
+}
+
+.conflict-card-section > h4,
+.conflict-diagnostic-list h5,
+.conflict-evidence-card h5 {
+  margin: 0 0 8px;
+  color: var(--navy-950);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.conflict-explanation {
+  padding: 13px 15px;
+  border: 1px solid var(--conflict-border);
+  border-inline-start: 3px solid var(--conflict-accent);
+  border-radius: var(--radius-sm);
+  background: var(--conflict-background);
+}
+
+.conflict-explanation p {
+  margin: 0;
+  color: var(--slate-700);
+  font-size: 14px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.conflict-diagnostics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.conflict-diagnostic-list {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.conflict-diagnostic-list h5 {
+  margin-bottom: 6px;
+  color: var(--slate-700);
+  font-size: 12px;
+}
+
+.conflict-term-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.conflict-term {
+  max-width: 100%;
+  padding: 3px 8px;
+  border: 1px solid var(--slate-200);
+  border-radius: 99px;
+  background: var(--white);
+  color: var(--slate-700);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.conflict-diagnostic-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-sm);
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.conflict-diagnostic-flag svg {
+  flex: 0 0 auto;
+}
+
+.conflict-evidence-heading {
+  margin-bottom: 9px;
+}
+
+.conflict-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.conflict-evidence-card {
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid var(--info-border);
+  border-inline-start: 3px solid var(--info);
+  border-radius: var(--radius-sm);
+  background: var(--info-bg);
+}
+
+.conflict-evidence-card.evidence-existing {
+  border-color: var(--teal-border);
+  border-inline-start-color: var(--teal-700);
+  background: var(--teal-100);
+}
+
+.conflict-evidence-card h5 {
+  margin-bottom: 7px;
+  color: var(--info);
+}
+
+.conflict-evidence-card.evidence-existing h5 {
+  color: var(--teal-700);
+}
+
+.conflict-evidence-card blockquote {
+  margin: 0;
+  color: var(--slate-700);
+  font-size: 13.5px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 /* =========================================================
    KNOWLEDGE GRAPH WORKSPACE
 ========================================================= */
@@ -4431,6 +4730,9 @@ summary:focus-visible {
   .reference-card-meta {
     width: 100%;
   }
+  .conflict-evidence-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 680px) {
@@ -4538,6 +4840,18 @@ summary:focus-visible {
   .assessment-badge {
     width: 100%;
     justify-content: center;
+  }
+  .conflict-summary-grid {
+    grid-template-columns: 1fr;
+  }
+  .conflict-analysis-card {
+    padding: 14px;
+  }
+  .conflict-analysis-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .conflict-analysis-meta > div:first-child {
+    grid-column: 1 / -1;
   }
   .graph-workspace {
     padding: 14px;

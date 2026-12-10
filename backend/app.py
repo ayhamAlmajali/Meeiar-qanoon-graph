@@ -438,13 +438,18 @@ def audit_clause_or_draft(payload: AuditRequest) -> dict[str, Any]:
         _eng = get_engine()
         _cands = _eng.search_articles(_draft_q, min_score=2.0)[:8]
         _sim_map = {
-            r.get("id"): r.get("similarity", 0.0)
+            r.get("id"): r.get("cosine_similarity") or r.get("similarity") or 0.0
             for r in (_res.get("referenced_articles") or [])
             if isinstance(r, dict)
         }
         for _c in _cands:
-            if _c.get("id") in _sim_map and _sim_map[_c["id"]]:
-                _c["similarity"] = _sim_map[_c["id"]]
+            _cid = _c.get("id")
+            if _cid in _sim_map and _sim_map[_cid]:
+                _c["similarity"] = _sim_map[_cid]
+            elif hasattr(_eng, "compute_cosine_similarity"):
+                _c["similarity"] = round(float(_eng.compute_cosine_similarity(_draft_q, _c)), 4)
+            elif _c.get("cosine_similarity"):
+                _c["similarity"] = round(float(_c["cosine_similarity"]), 4)
         _analyzed = analyze_draft_against_candidates(_draft_q, _cands)
         _res["conflict_analysis"] = _analyzed
         _res["conflict_summary"] = {
