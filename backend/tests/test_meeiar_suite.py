@@ -10,7 +10,7 @@ from app import app
 from benchmark_eval import evaluate_benchmark
 from conflict_analyzer import extract_deontic_modality
 from source_verifier import verify_articles_sources
-from effective_date_tracker import evaluate_article_effective_date
+from effective_date_tracker import track_articles_effective_dates
 from amendment_history import build_article_amendment_history
 from human_validation import build_initial_human_validation, apply_human_validation
 
@@ -55,9 +55,10 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
     src_list = verify_articles_sources([sample_article])
     assert src_list[0]["verification_status"] == "VERIFIED_OFFICIAL"
 
-    eff = evaluate_article_effective_date(sample_article)
-    assert eff["validity_state"] == "IN_FORCE"
-    assert eff["is_enforceable"] is True
+    eff_list, eff_summary = track_articles_effective_dates([sample_article])
+    assert eff_list[0]["validity_state"] == "IN_FORCE"
+    assert eff_list[0]["is_enforceable"] is True
+    assert eff_summary["in_force"] == 1
 
     hist = build_article_amendment_history(sample_article, relations=[], articles_by_id={})
     assert "version_label" in hist
