@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="frontend/public/assets/maeyar-logo.png" alt="Ma'yar Logo" width="110" />
+<img src="frontend/public/assets/maeyar-logo.png" alt="Ma'yar Logo" width="120" />
 
 # Ma'yar (Qanoon Graph)
 ### Intelligent Jordanian Legislative Knowledge Graph, Conflict Detection & Hybrid GraphRAG Platform
@@ -9,136 +9,283 @@
 [![React](https://img.shields.io/badge/Frontend-React_19_+_Vite-61DAFB?style=flat-square&logo=react)](https://react.dev/)
 [![Cytoscape.js](https://img.shields.io/badge/Graph-Cytoscape.js-F7B93E?style=flat-square)](https://js.cytoscape.org/)
 [![Gemini AI](https://img.shields.io/badge/AI-Google_Gemini_+_Embeddings-4285F4?style=flat-square&logo=google)](https://ai.google.dev/)
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python)](https://www.python.org/)
 
 </div>
 
 ---
 
-## Overview
-
-**Ma'yar (Qanoon Graph)** is an AI-powered legal intelligence platform engineered to structure, analyze, and visualize Jordanian legislation (laws, regulations, instructions, and judicial decisions) as an interactive **Legal Knowledge Graph**.
-
-The platform empowers legal researchers, lawyers, and policymakers to:
-- **Automatically Detect Legislative Relations & Conflicts:** Identify `Repeals`, `Amends`, `Implements`, `References`, and cross-legislation thematic `Overlaps With` across statutory articles.
-- **Grounded Legal Q&A (Hybrid GraphRAG):** Answer legal inquiries strictly grounded in official legislative texts, tracing graph dependencies and flagging repealed or amended provisions in real time.
-- **AI Legislative Audit:** Analyze draft laws or proposed clauses prior to enactment to uncover contradictions, redundancies, or overlaps with active legislation.
-- **Legislative Evolution Timeline:** Track chronological amendments, repeals, and regulatory issuance across Jordan's legal framework.
-
----
-
-## Architecture & Hybrid Graph Pipeline
-
-Ma'yar combines rule-based Arabic legal NLP with dense semantic vector retrieval in a three-tier pipeline:
-
-1. **Tier 1 ? Explicit Structural Links:**
-   - Extracts verified hierarchical links between primary statutes and executive instruments (e.g., regulations and instructions issued pursuant to the Jordanian Labor Law).
-2. **Tier 2 ? Rule-Based Arabic Legal NLP:**
-   - Parses Arabic legislative phrasing using domain-specific regular expressions and context windows to detect explicit cross-references and classify them into `repeals`, `amends`, or `references` with supporting text evidence.
-3. **Tier 3 ? Cross-Legislation Semantic Similarity & Reranking:**
-   - Computes cosine similarity over homogenized `384-D` embeddings combined with hybrid reranking to uncover implicit thematic overlaps (`overlaps_with`) across distinct statutes.
+## Table of Contents
+1. [Problem Statement & Vision](#1-problem-statement--vision)
+2. [Core Platform Modules (Frontend Pages)](#2-core-platform-modules-frontend-pages)
+3. [System Architecture & Data Flow](#3-system-architecture--data-flow)
+4. [Three-Tier Knowledge Graph Construction Pipeline](#4-three-tier-knowledge-graph-construction-pipeline)
+5. [Hybrid GraphRAG & Reranking Engine](#5-hybrid-graphrag--reranking-engine)
+6. [AI-Assisted PDF Ingestion & Text Restoration](#6-ai-assisted-pdf-ingestion--text-restoration)
+7. [Knowledge Base Statistics & IR Benchmark Results](#7-knowledge-base-statistics--ir-benchmark-results)
+8. [Complete REST API Reference](#8-complete-rest-api-reference)
+9. [Project Directory Structure](#9-project-directory-structure)
+10. [Local Setup, Environment Variables & Testing](#10-local-setup-environment-variables--testing)
 
 ---
 
-## Knowledge Base & Benchmark Metrics
+## 1. Problem Statement & Vision
 
-### 1. Knowledge Graph Statistics
+Jordanian legislation spans primary laws, executive regulations, ministerial instructions, and judicial decisions published across scattered PDFs and static archives. Legal practitioners and legislative drafters face three persistent challenges:
+- **Hidden Cross-Statute Dependencies:** An amendment or repeal in one regulation can silently invalidate or alter provisions in related statutes without clear cross-visibility.
+- **Drafting Conflicts:** New legislative drafts risk contradicting or duplicating active statutory provisions.
+- **Keyword-Only Search Limitations:** Traditional text search fails to connect conceptually overlapping articles phrased with different Arabic legal terminology.
 
-| Metric | Value |
-| :--- | :--- |
-| **Structured Legal Articles** | **204** clean, indexed articles |
-| **Verified Legal Relations** | **182** classified edges |
-| **Thematic Overlaps (`overlaps_with`)** | **122** edges |
-| **Regulatory References (`references`)** | **25** edges |
-| **Executive Implementation (`implements`)** | **22** edges |
-| **Repeals (`repeals`)** | **11** edges |
-| **Amendments (`amends`)** | **2** edges |
-
-### 2. Automated IR & System Benchmark (30 Legal Queries)
-Evaluated via `backend/test_system.py` across **30 diverse legal queries** and the **top 10 highest-degree hub nodes**:
-
-| Performance Metric | Result |
-| :--- | :--- |
-| **Precision@1 (Hit Rate @1)** | **80.0%** (24 / 30) |
-| **Recall@3 (Hit Rate @3)** | **96.7%** (29 / 30) |
-| **Recall@5 (Hit Rate @5)** | **96.7%** (29 / 30) |
-| **Mean Reciprocal Rank (MRR)** | **0.872** |
-| **Warm Search Retrieval Latency** | **~23.0 ms** per query |
-| **Impact Chain Traversal Latency** | **7.10 ms** avg across top 10 hub nodes |
+**Ma'yar (Qanoon Graph)** solves these challenges by transforming static Jordanian legal texts into a structured, queryable **Legal Knowledge Graph** backed by **Hybrid GraphRAG** (combining rule-based Arabic legal NLP, dense `384-D` semantic embeddings, lexical-semantic reranking, and Google Gemini synthesis).
 
 ---
 
-## Project Structure
+## 2. Core Platform Modules (Frontend Pages)
+
+The React 19 + Vite single-page application provides five specialized workspaces:
+
+1. **Executive Dashboard (`/`)**
+   - Displays real-time knowledge graph KPIs (total indexed articles, active/amended/repealed counts, total legal relations, and relation type distribution).
+   - Provides quick-access cards to recent legislative changes and high-impact hub articles.
+2. **Interactive Legislative Graph (`/graph`)**
+   - Powered by **Cytoscape.js** with color-coded nodes (by legal status: `active`, `amended`, `repealed`, `draft`) and directed edges (by relation type: `repeals`, `amends`, `implements`, `references`, `overlaps_with`).
+   - Supports dynamic filtering by relation type, legislation title, node search, fullscreen inspection, isolated-node visibility toggles (`graphVisibility.js`), and multi-hop **Impact Chain Tracing** when clicking any node.
+3. **Grounded Legal Q&A ? Hybrid GraphRAG (`/ask`)**
+   - Enables natural-language Arabic legal queries answered strictly from indexed statutory provisions.
+   - Displays cited articles with exact article numbers, legislative titles, legal status badges, confidence/relevance scores, and connected graph dependencies affecting the answer.
+4. **AI Legislative Conflict Audit (`/audit`)**
+   - Allows lawmakers and legal analysts to paste proposed statutory text or upload draft documents.
+   - Automatically detects potential conflicts (`repeals`/`contradicts`), redundancies (`overlaps_with`), and missing references against existing Jordanian legislation, generating a structured legal audit report with actionable recommendations.
+5. **Legislative Evolution Timeline (`/timeline`)**
+   - Visualizes the chronological progression of Jordanian laws, regulations, and instructions, linking parent laws to their subsequent amendments and implementing instruments.
+
+---
+
+## 3. System Architecture & Data Flow
+
+```text
++-----------------------------------------------------------------------------------+
+|                        FRONTEND (React 19 + Vite + Cytoscape.js)                  |
+|  [Dashboard]   [Interactive Graph]   [Hybrid GraphRAG Ask]   [Audit]   [Timeline] |
++-----------------------------------------+-----------------------------------------+
+                                          | REST / JSON (HTTP)
+                                          v
++-----------------------------------------------------------------------------------+
+|                           BACKEND API LAYER (FastAPI)                             |
+|   /graph/*        /ask        /audit        /timeline/evolution        /ingest/*  |
++---------+-----------------------+-----------------------+-------------------------+
+          |                       |                       |
+          v                       v                       v
++-------------------+   +-------------------+   +-----------------------------------+
+|  QanoonGraphEngine|   |  Hybrid Retriever |   |      AI Ingestion Pipeline        |
+|  (graph_engine.py)|   |   & Reranker      |   |         (ai_ingest.py)            |
+|                   |   |   (reranker.py)   |   |                                   |
+| - 3-Tier Relation |   | - 384-D Dense Emb |   | - PyMuPDF / pdfplumber / pypdf    |
+|   Extractor       |   | - Arabic Lexical  |   | - Gemini OCR/Encoding Repair      |
+| - BFS Impact      |   |   Token Overlap   |   | - Article Segmentation & Metadata |
+|   Chain Traversal |   | - Graph Neighbor  |   +-----------------------------------+
++---------+---------+   |   Expansion       |                     |
+          |             +---------+---------+                     |
+          |                       |                               |
+          v                       v                               v
++-----------------------------------------------------------------------------------+
+|                         STRUCTURED DATA & VECTOR STORE (/data)                    |
+|     legislations.json (204 Articles)          embeddings_index.json (384-D)       |
++-----------------------------------------------------------------------------------+
+```
+
+---
+
+## 4. Three-Tier Knowledge Graph Construction Pipeline
+
+Implemented in `backend/graph_engine.py`, the graph builder constructs nodes and directed edges in three deterministic and semantic stages:
+
+1. **Tier 1 ? Explicit Structural & Hierarchical Links (`implements`)**
+   - Maps executive instruments (regulations and instructions) to the specific articles of the primary statute under which they were issued (e.g., linking Flexible Work Regulation No. 44 of 2024 and Occupational Safety regulations to their enabling articles in the Jordanian Labor Law No. 8 of 1996).
+2. **Tier 2 ? Rule-Based Arabic Legal NLP (`repeals`, `amends`, `references`)**
+   - Applies curated Arabic legislative regex patterns across article text with configurable context windows.
+   - Identifies explicit statutory citations (e.g., *"????? ????? ??????..."*, *"?????? ??????..."*, *"????? ?????? ??????..."*), resolves target article IDs, and extracts verbatim evidence snippets stored on each edge.
+3. **Tier 3 ? Cross-Legislation Semantic Similarity (`overlaps_with`)**
+   - Computes pairwise cosine similarity across homogenized `384-D` embeddings (`data/embeddings_index.json`) between articles belonging to *different* legislations.
+   - Pairs exceeding the high-confidence semantic threshold without an existing explicit link are connected via `overlaps_with` edges to surface cross-statute thematic intersections.
+
+---
+
+## 5. Hybrid GraphRAG & Reranking Engine
+
+When a user submits a query to `/ask` or `/audit`, `graph_engine.py`, `llm_client.py`, and `reranker.py` execute a four-step retrieval and synthesis workflow:
+
+1. **Query Embedding & Dense Retrieval:** Encodes the Arabic query into a `384-D` dense vector and computes cosine similarity against all indexed articles.
+2. **Lexical & Legal Terminology Scoring (`reranker.py`):** Normalizes Arabic orthography (alef variants, taa marbuta, diacritics) and boosts candidates sharing exact statutory terms, article numbers, or legislative titles.
+3. **Graph Neighborhood Expansion:** Traverses 1-hop incoming and outgoing edges (`repeals`, `amends`, `implements`, `references`) from top candidate nodes so the LLM knows whether a retrieved article has been repealed, amended, or supplemented by another regulation.
+4. **Grounded LLM Synthesis (`llm_client.py`):** Prompts Google Gemini with strict grounding rules to synthesize an authoritative Arabic legal response citing exact article numbers and legislative statuses without hallucination.
+
+---
+
+## 6. AI-Assisted PDF Ingestion & Text Restoration
+
+Implemented in `backend/ai_ingest.py`, the ingestion module allows expanding the knowledge base with new Jordanian laws or regulations via `/ingest/file` or `/ingest/text`:
+- **Multi-Engine PDF Extraction:** Attempts extraction sequentially via `PyMuPDF (fitz)`, `pdfplumber`, and `pypdf` to handle complex Arabic PDF encodings and multi-column layouts.
+- **AI Text Restoration & Structuring:** Uses Gemini to repair broken Arabic ligatures/OCR artifacts, segment raw legal text into individual articles (`?????? 1`, `?????? 2`, ...), infer metadata (legislation title, type, year, number, status), generate `384-D` embeddings, and rebuild graph edges automatically.
+
+---
+
+## 7. Knowledge Base Statistics & IR Benchmark Results
+
+### 7.1 Knowledge Graph Corpus Metrics
+
+| Metric | Value | Description |
+| :--- | :--- | :--- |
+| **Total Indexed Articles** | **204** | Clean, deduplicated Jordanian statutory articles |
+| **Total Directed Relations** | **182** | Verified & classified legal edges |
+| **Thematic Overlaps (`overlaps_with`)** | **122** | Cross-legislation semantic intersections |
+| **Regulatory References (`references`)** | **25** | Explicit statutory cross-references |
+| **Executive Implementation (`implements`)** | **22** | Regulation/instruction-to-law enabling links |
+| **Repeals (`repeals`)** | **11** | Explicit statutory abrogations/repeals |
+| **Amendments (`amends`)** | **2** | Direct legislative modifications |
+| **Vector Index Dimensionality** | **384-D** | Homogenized dense semantic embeddings |
+
+### 7.2 Automated Information Retrieval & System Benchmark (30 Queries)
+Validated via `backend/test_system.py` across **30 diverse Arabic legal queries** and the **top 10 highest-degree hub nodes**:
+
+| Evaluation Metric | Score | Notes |
+| :--- | :--- | :--- |
+| **Precision@1 (Hit Rate @1)** | **80.0%** | 24 / 30 queries retrieved the exact ground-truth article at Rank 1 |
+| **Recall@3 (Hit Rate @3)** | **96.7%** | 29 / 30 queries retrieved the target article within Top 3 |
+| **Recall@5 (Hit Rate @5)** | **96.7%** | 29 / 30 queries retrieved the target article within Top 5 |
+| **Mean Reciprocal Rank (MRR)** | **0.872** | High ranking precision across all 30 queries |
+| **Warm Search Retrieval Latency** | **~23.0 ms** | Per-query retrieval time after model initialization |
+| **Impact Chain Traversal Latency** | **7.10 ms** | Average BFS traversal across the 10 most connected hub nodes |
+| **Graph Engine Cold Boot Time** | **~148 ms** | Full loading and edge construction for 204 nodes & 182 edges |
+
+---
+
+## 8. Complete REST API Reference
+
+FastAPI automatically serves interactive Swagger UI at `/docs` and ReDoc at `/redoc`.
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/` | Root service metadata and API status |
+| `GET` | `/health` | Health check verifying engine readiness and corpus counts |
+| `GET` | `/graph/summary` | Aggregate counts of articles, edges, relation types, and statuses |
+| `GET` | `/graph` | Full Cytoscape-compatible graph payload (`nodes` and `edges`) |
+| `GET` | `/graph/changes` | Filtered list of repealing and amending relations across the corpus |
+| `GET` | `/graph/impact/{node_id}` | Multi-hop upstream and downstream impact chain for a specific article |
+| `GET` | `/timeline/evolution` | Chronological legislative timeline grouped by issuance year and statute |
+| `GET` | `/articles` | Search and filter articles by keyword, legislation title, or status |
+| `GET` | `/articles/{identifier}` | Retrieve full text, metadata, and direct relations for a single article |
+| `POST` | `/ask` | Grounded Hybrid GraphRAG legal Q&A endpoint |
+| `POST` | `/audit` | AI conflict & overlap audit for proposed legislative draft text |
+| `POST` | `/ingest/text` | Ingest raw Arabic legislative text, segment into articles, and update graph |
+| `POST` | `/ingest/file` | Upload a PDF legislation file for extraction, AI repair, and indexing |
+| `POST` | `/embeddings/rebuild` | Recompute and synchronize `384-D` embeddings across all indexed articles |
+
+---
+
+## 9. Project Directory Structure
 
 ```text
 Meeiar-qanoon-graph/
 |-- backend/                  # FastAPI server, Knowledge Graph engine & AI pipeline
-|   |-- app.py                # REST API endpoints (/graph, /ask, /audit, /timeline, /ingest)
-|   |-- graph_engine.py       # Knowledge Graph builder, relation extractor & Hybrid GraphRAG
-|   |-- ai_ingest.py          # PDF text extraction & AI-assisted text restoration
-|   |-- llm_client.py         # Google Gemini client & 384-D embedding generation
-|   |-- reranker.py           # Hybrid semantic/lexical result reranker
+|   |-- app.py                # REST API endpoints, CORS middleware & request validation
+|   |-- graph_engine.py       # 3-tier Knowledge Graph builder, BFS impact tracer & GraphRAG
+|   |-- ai_ingest.py          # Multi-backend PDF extractor & Gemini text restoration
+|   |-- llm_client.py         # Google Gemini API client & 384-D embedding generator
+|   |-- reranker.py           # Arabic-aware hybrid lexical/semantic result reranker
 |   |-- test_system.py        # Automated 30-query IR benchmark & API verification suite
-|   +-- requirements.txt      # Python dependencies
+|   +-- requirements.txt      # Pinned Python dependencies
 |-- data/                     # Structured corpus & vector index
 |   |-- legislations.json     # 204 structured Jordanian legal articles & metadata
 |   |-- embeddings_index.json # Homogenized 384-D vector embeddings index
 |   +-- ingested_files.json   # Registry of processed source documents
 +-- frontend/                 # Interactive SPA (React 19 + Vite + Cytoscape.js)
-    |-- public/assets/        # Optimized brand assets
+    |-- public/assets/        # Optimized brand assets (maeyar-logo.png)
+    |-- index.html            # RTL Arabic HTML entry point & typography setup
+    |-- package.json          # Frontend dependencies & build scripts
+    |-- vite.config.js        # Vite bundler & manual chunk splitting configuration
     +-- src/
-        |-- components/       # Reusable UI components, badges & article detail dialogs
-        |-- config/           # Legal relation definitions, colors & Arabic descriptions
-        |-- context/          # Global application & page-action contexts
-        |-- pages/            # Dashboard, Interactive Graph, Ask, Audit & Timeline views
-        |-- services/         # Typed API client layer
-        |-- styles/           # Custom RTL design system
-        +-- utils/            # Graph visibility & isolated-node filtering helpers
+        |-- App.jsx           # Route definitions & layout shell wrapper
+        |-- main.jsx          # React root mount
+        |-- components/
+        |   |-- common/       # Reusable UI primitives (UI.jsx) & legal text formatter (LegalProse.jsx)
+        |   |-- layout/       # Navigation sidebar, header & responsive shell (AppShell.jsx)
+        |   +-- legislation/  # Interactive article inspection modal (ArticleDetailDialog.jsx)
+        |-- config/
+        |   +-- relations.js  # Legal relation metadata, color tokens & Arabic explanations
+        |-- context/
+        |   |-- AppContext.jsx         # Global graph state, active selections & API cache
+        |   +-- PageActionsContext.jsx # Contextual header actions per route
+        |-- pages/
+        |   |-- DashboardPage.jsx      # KPI overview & quick legislative insights
+        |   |-- GraphPage.jsx          # Interactive Cytoscape.js graph explorer
+        |   |-- AskPage.jsx            # Hybrid GraphRAG legal Q&A interface
+        |   |-- AuditPage.jsx          # Legislative draft conflict auditor
+        |   +-- TimelinePage.jsx       # Chronological legislative evolution view
+        |-- services/
+        |   +-- api.js        # Centralized HTTP client with error handling
+        |-- styles/
+        |   +-- design-system.css # Custom RTL theme tokens, typography & responsive rules
+        +-- utils/
+            +-- graphVisibility.js # Graph filtering & isolated-node pruning utilities
 ```
 
 ---
 
-## Local Setup & Running
+## 10. Local Setup, Environment Variables & Testing
 
-### 1. Backend Setup (FastAPI)
+### Prerequisites
+- **Python 3.11+**
+- **Node.js 18+** and **npm**
+- A **Google Gemini API Key** (for `/ask`, `/audit`, and `/ingest/*` LLM synthesis)
+
+### Step 1 ? Backend Setup (FastAPI)
 
 ```bash
 cd backend
 python -m venv .venv
 
 # Activate virtual environment (Windows PowerShell)
-.venv\\Scripts\\Activate.ps1
+.venv\Scripts\Activate.ps1
 
-# Install dependencies
+# Install Python dependencies
 pip install -r requirements.txt
+```
 
-# Configure environment variables in backend/.env
-# GEMINI_API_KEY=your_gemini_api_key_here
+Create a `.env` file inside `backend/` with your Gemini API key:
 
-# Start the API server
+```env
+GEMINI_API_KEY=your_google_gemini_api_key_here
+```
+
+Start the FastAPI backend server:
+
+```bash
 uvicorn app:app --reload --port 8000
 ```
 
-### 2. Run Automated Test & Benchmark Suite
+### Step 2 ? Run the Automated 30-Query Benchmark & Test Suite
 
 ```bash
 python backend/test_system.py
 ```
 
-### 3. Frontend Setup (React + Vite)
+### Step 3 ? Frontend Setup (React + Vite)
 
 ```bash
 cd frontend
+cp .env.example .env
 npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser.
+Open `http://localhost:5173` in your browser to explore **Ma'yar**.
 
 ---
 
 ## Author
 
 **Ayham Al-Majali**  
-Data Science & Artificial Intelligence ? Mutah University  
+B.Sc. in Data Science & Artificial Intelligence ? Mutah University  
 - GitHub: [@ayhamAlmajali](https://github.com/ayhamAlmajali)
 - LinkedIn: [Ayham Al-Majali](https://www.linkedin.com/in/ayham-almajali/)
