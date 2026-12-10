@@ -12,10 +12,16 @@ const validityMeta = {
 };
 
 const humanValidationMeta = {
-  NEEDS_LEGAL_REVIEW: { label: "بحاجة لمراجعة قانونية بشرية", tone: "warning" },
-  APPROVED_BY_LEGAL: { label: "معتمد من مختص قانوني", tone: "success" },
-  LEGAL_RESERVATION: { label: "ملحوظة / تحفظ قانوني", tone: "danger" }
+  NEEDS_LEGAL_REVIEW: { label: "يحتاج إلى مراجعة قانونية", tone: "warning" },
+  APPROVED_BY_LEGAL: { label: "اعتماد قانوني", tone: "success" },
+  LEGAL_RESERVATION: { label: "تحفظ قانوني", tone: "danger" }
 };
+
+export const humanValidationDecisions = [
+  { value: "APPROVED_BY_LEGAL", label: "اعتماد قانوني", tone: "success" },
+  { value: "NEEDS_LEGAL_REVIEW", label: "يحتاج إلى مراجعة قانونية", tone: "warning" },
+  { value: "LEGAL_RESERVATION", label: "تحفظ قانوني", tone: "danger" }
+];
 
 export const sourceVerificationSummaryCards = [
   { key: "verified_official", label: "مصادر موثقة رسمياً", tone: "success", icon: "shield" },
@@ -73,4 +79,23 @@ export function getValidityMeta(value) {
 
 export function getHumanValidationMeta(value) {
   return humanValidationMeta[normalizedKey(value)] || unknownHumanValidation;
+}
+
+export function buildHumanValidationPayload({
+  validationStatus,
+  reviewerName,
+  reviewerRole,
+  notes,
+  auditTrail
+}) {
+  const trimText = (value) => typeof value === "string" ? value.trim() : "";
+  const payload = {
+    validation_status: validationStatus,
+    reviewer_name: trimText(reviewerName),
+    notes_ar: trimText(notes),
+    audit_trail: asArray(auditTrail)
+  };
+  const role = trimText(reviewerRole);
+  if (role) payload.reviewer_role = role;
+  return payload;
 }

@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from app import app
 from benchmark_eval import evaluate_benchmark
 from conflict_analyzer import extract_deontic_modality
-from source_verifier import verify_article_source
+from source_verifier import verify_articles_sources
 from effective_date_tracker import evaluate_article_effective_date
 from amendment_history import build_article_amendment_history
 from human_validation import build_initial_human_validation, apply_human_validation
@@ -52,8 +52,8 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
         "source_file": "نظام_العمل_المرن_رقم_(44)_لسنة_2024.md",
     }
 
-    src = verify_article_source(sample_article)
-    assert src["verification_status"] == "VERIFIED_OFFICIAL"
+    src_list = verify_articles_sources([sample_article])
+    assert src_list[0]["verification_status"] == "VERIFIED_OFFICIAL"
 
     eff = evaluate_article_effective_date(sample_article)
     assert eff["validity_state"] == "IN_FORCE"

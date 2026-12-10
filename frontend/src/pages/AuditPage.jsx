@@ -11,7 +11,13 @@ import OfficialSourceVerification from "../components/audit/OfficialSourceVerifi
 import EffectiveDateTracking from "../components/audit/EffectiveDateTracking";
 import AmendmentHistory from "../components/audit/AmendmentHistory";
 import HumanLegalValidation from "../components/audit/HumanLegalValidation";
-import { asArray, asRecord } from "../utils/legalVerification";
+import {
+  asArray,
+  asRecord,
+  availableText,
+  buildHumanValidationPayload,
+  humanValidationDecisions
+} from "../utils/legalVerification";
 import {
   Button,
   EmptyState,
@@ -57,14 +63,16 @@ export default function AuditPage() {
   const [submittedClause, setSubmittedClause] = useState("");
   const [result, setResult] = useState(null);
   const [state, setState] = useState({ loading: false, error: "", copied: false });
+  const [validationState, setValidationState] = useState({ loading: false, error: "", success: "" });
 
   const submit = async (event) => {
     event?.preventDefault();
     const clause = text.trim();
-    if (!clause || state.loading) return;
+    if (!clause || state.loading || validationState.loading) return;
     setState({ loading: true, error: "", copied: false });
     setResult(null);
     setSubmittedClause(clause);
+    setValidationState({ loading: false, error: "", success: "" });
     try {
       setResult(await api.audit({ clause_text: clause, mode }));
       setState({ loading: false, error: "", copied: false });
@@ -83,9 +91,50 @@ export default function AuditPage() {
   };
 
   const selectMode = (nextMode) => {
+    if (validationState.loading) return;
     setMode(nextMode);
     setResult(null);
     setState({ loading: false, error: "", copied: false });
+    setValidationState({ loading: false, error: "", success: "" });
+  };
+
+  const submitHumanValidation = async (review) => {
+    if (!result || validationState.loading) return;
+    setValidationState({ loading: true, error: "", success: "" });
+    const existingValidation = asRecord(result.human_validation);
+    const payload = buildHumanValidationPayload({
+      ...review,
+      auditTrail: asArray(existingValidation.audit_trail)
+    });
+
+    try {
+      const response = await api.auditValidate(payload);
+      const validation = asRecord(response);
+      const hasSupportedStatus = humanValidationDecisions.some(
+        (decision) => decision.value === validation.validation_status
+      );
+      if (!hasSupportedStatus || !availableText(validation.status_label_ar) ||
+        !availableText(validation.reviewer_name) || !availableText(validation.reviewer_role) ||
+        !availableText(validation.validated_at) || !Array.isArray(validation.audit_trail) ||
+        validation.audit_trail.length === 0) {
+        throw new Error("استجاب الخادم دون بيانات مراجعة قانونية مكتملة.");
+      }
+
+      setResult((current) => current
+        ? { ...current, human_validation: validation }
+        : current);
+      setValidationState({
+        loading: false,
+        error: "",
+        success: "تم تحديث حالة المراجعة وفق الاستجابة الواردة من الخدمة."
+      });
+    } catch (error) {
+      setValidationState({
+        loading: false,
+        error: getErrorMessage(error),
+        success: ""
+      });
+    }
   };
 
   const copyRewrite = async () => {
@@ -146,7 +195,7 @@ export default function AuditPage() {
             type="button"
             className={`audit-mode-card ${mode === "contract" ? "active" : ""}`}
             aria-pressed={mode === "contract"}
-            disabled={state.loading}
+            disabled={state.loading || validationState.loading}
             onClick={() => selectMode("contract")}
           >
             <span className="audit-mode-icon"><Icon name="book" size={20} /></span>
@@ -160,7 +209,7 @@ export default function AuditPage() {
             type="button"
             className={`audit-mode-card ${mode === "draft" ? "active" : ""}`}
             aria-pressed={mode === "draft"}
-            disabled={state.loading}
+            disabled={state.loading || validationState.loading}
             onClick={() => selectMode("draft")}
           >
             <span className="audit-mode-icon"><Icon name="audit" size={20} /></span>
@@ -183,7 +232,7 @@ export default function AuditPage() {
               onKeyDown={handleKeyDown}
               rows={6}
               required
-              disabled={state.loading}
+              disabled={state.loading || validationState.loading}
               placeholder={mode === "contract"
                 ? "أدخل نص بند العقد أو اللائحة الداخلية المراد مراجعته..."
                 : "أدخل نص المادة المقترحة في مسودة التشريع..."}
@@ -194,12 +243,12 @@ export default function AuditPage() {
                 <span className="kbd-hint" dir="ltr">Ctrl + Enter</span>
               </div>
               <div className="composer-actions">
-                {text && !state.loading && (
+                {text && !state.loading && !validationState.loading && (
                   <Button type="button" variant="quiet" size="sm" onClick={() => setText("")}>
                     مسح النص
                   </Button>
                 )}
-                <Button type="submit" icon="audit" disabled={!text.trim() || state.loading}>
+                <Button type="submit" icon="audit" disabled={!text.trim() || state.loading || validationState.loading}>
                   {state.loading ? "جارٍ إجراء التدقيق..." : "ابدأ التدقيق القانوني"}
                 </Button>
               </div>
@@ -212,7 +261,7 @@ export default function AuditPage() {
               <button
                 type="button"
                 className={`sample-chip ${text.trim() === contractSample ? "active-chip" : ""}`}
-                disabled={state.loading}
+                disabled={state.loading || validationState.loading}
                 onClick={() => { selectMode("contract"); setText(contractSample); }}
               >
                 <Icon name="book" size={14} />
@@ -221,7 +270,7 @@ export default function AuditPage() {
               <button
                 type="button"
                 className={`sample-chip ${text.trim() === draftSample ? "active-chip" : ""}`}
-                disabled={state.loading}
+                disabled={state.loading || validationState.loading}
                 onClick={() => { selectMode("draft"); setText(draftSample); }}
               >
                 <Icon name="audit" size={14} />
@@ -374,7 +423,13 @@ export default function AuditPage() {
           )}
 
           {hasHumanValidation && (
-            <HumanLegalValidation validation={result.human_validation} />
+            <HumanLegalValidation
+              validation={result.human_validation}
+              onSubmit={submitHumanValidation}
+              submitting={validationState.loading}
+              error={validationState.error}
+              success={validationState.success}
+            />
           )}
 
           {rewriteText && (

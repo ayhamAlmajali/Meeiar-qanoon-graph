@@ -95,6 +95,7 @@ export const api = {
   article: (identifier, options) => request(`/articles/${encodeURIComponent(identifier)}`, options),
   ask: (payload, options) => request("/ask", { ...options, method: "POST", body: payload }),
   audit: (payload, options) => request("/audit", { ...options, method: "POST", body: payload }),
+  auditValidate: (payload, options) => request("/audit/validate", { ...options, method: "POST", body: payload }),
   ingestText: (payload, options) => request("/ingest/text", { ...options, method: "POST", body: payload }),
   ingestFile: (file, options) => {
     const formData = new FormData();
