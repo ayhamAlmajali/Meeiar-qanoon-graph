@@ -145,19 +145,19 @@ Implemented in `backend/ai_ingest.py`, the ingestion module allows expanding the
 | **Amendments (`amends`)** | **2** | Direct legislative modifications |
 | **Vector Index Dimensionality** | **384-D** | Homogenized dense semantic embeddings |
 
-### 7.2 Automated Information Retrieval & System Benchmark (30 Queries)
-Validated via `backend/test_system.py` across **30 diverse Arabic legal queries** and the **top 10 highest-degree hub nodes**:
+### 7.2 Automated 250-Case Statistical Reliability & IR Benchmark
+Validated via `backend/test_system.py` across **250 automated test cases** spanning **100% of the 204 statutory articles**, **26 graph conflict/impact chains**, and **20 out-of-domain negative rejection guards**:
 
-| Evaluation Metric | Score | Notes |
+| Evaluation Category & Metric | Score | Details |
 | :--- | :--- | :--- |
-| **Precision@1 (Hit Rate @1)** | **80.0%** | 24 / 30 queries retrieved the exact ground-truth article at Rank 1 |
-| **Recall@3 (Hit Rate @3)** | **96.7%** | 29 / 30 queries retrieved the target article within Top 3 |
-| **Recall@5 (Hit Rate @5)** | **96.7%** | 29 / 30 queries retrieved the target article within Top 5 |
-| **Mean Reciprocal Rank (MRR)** | **0.872** | High ranking precision across all 30 queries |
-| **Warm Search Retrieval Latency** | **~23.0 ms** | Per-query retrieval time after model initialization |
-| **Impact Chain Traversal Latency** | **7.10 ms** | Average BFS traversal across the 10 most connected hub nodes |
-| **Graph Engine Cold Boot Time** | **~148 ms** | Full loading and edge construction for 204 nodes & 182 edges |
-
+| **Full-Corpus Precision@1 (Hit Rate @1)** | **86.8%** | **177 / 204** queries ranked the exact target article #1 |
+| **Full-Corpus Recall@3 (Hit Rate @3)** | **98.0%** | **200 / 204** queries retrieved the target article within Top 3 |
+| **Full-Corpus Recall@5 (Hit Rate @5)** | **99.5%** | **203 / 204** queries retrieved the target article within Top 5 |
+| **Mean Reciprocal Rank (MRR)** | **0.921** | Measured across all 204 statutory test queries |
+| **Graph Edge & Impact Traversal (`n=26`)** | **100.0%** | **26 / 26** repeal/amend/reference chains verified (`7.69 ms` avg) |
+| **Out-of-Domain Rejection Guard (`n=20`)** | **100.0%** | **20 / 20** non-labor/unrelated queries properly bounded |
+| **Steady-State Search Retrieval Latency** | **26.9 ms** | Average per-query latency across 204 benchmark queries |
+| **Graph Engine Cold Boot Time** | **~152 ms** | Full loading and edge construction for 204 articles & 182 edges |
 ---
 
 ## 8. Complete REST API Reference
