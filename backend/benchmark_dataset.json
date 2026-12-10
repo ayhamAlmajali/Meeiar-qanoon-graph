@@ -7,7 +7,9 @@
     "expected_conflict_detected": true,
     "legal_reference": "قانون العمل الأردني - المادتان 73 و74",
     "expert_reviewed": false,
-    "expert_notes_ar": "تضارب القطب الإلزامي (يجوز مقابل لا يجوز) في تشغيل الأحداث في الأعمال الخطرة."
+    "expert_notes_ar": "تضارب القطب الإلزامي (يجوز مقابل لا يجوز) في تشغيل الأحداث في الأعمال الخطرة.",
+    "reviewer_name": null,
+    "legal_domain": "labor_and_flexible_work"
   },
   {
     "id": "BM-02",
@@ -17,7 +19,9 @@
     "expected_conflict_detected": true,
     "legal_reference": "قانون العمل الأردني - المواد 73 و74 و75",
     "expert_reviewed": false,
-    "expert_notes_ar": "مخالفة حظر تشغيل الأحداث دون الثامنة عشرة في الأعمال الخطرة."
+    "expert_notes_ar": "مخالفة حظر تشغيل الأحداث دون الثامنة عشرة في الأعمال الخطرة.",
+    "reviewer_name": null,
+    "legal_domain": "labor_and_flexible_work"
   },
   {
     "id": "BM-03",
@@ -27,7 +31,9 @@
     "expected_conflict_detected": true,
     "legal_reference": "قانون العمل الأردني - المادة 75",
     "expert_reviewed": false,
-    "expert_notes_ar": "مخالفة الحد الأقصى لساعات عمل الحدث (6 ساعات) وحظر العمل الليلي."
+    "expert_notes_ar": "مخالفة الحد الأقصى لساعات عمل الحدث (6 ساعات) وحظر العمل الليلي.",
+    "reviewer_name": null,
+    "legal_domain": "labor_and_flexible_work"
   },
   {
     "id": "BM-04",
@@ -37,7 +43,9 @@
     "expected_conflict_detected": true,
     "legal_reference": "نظام العمل المرن رقم (44) لسنة 2024 - المادة 9",
     "expert_reviewed": false,
-    "expert_notes_ar": "تعارض صريح مع حقوق العامل المرن في الأجر والإجازات بالتناسب."
+    "expert_notes_ar": "تعارض صريح مع حقوق العامل المرن في الأجر والإجازات بالتناسب.",
+    "reviewer_name": null,
+    "legal_domain": "labor_and_flexible_work"
   },
   {
     "id": "BM-05",
@@ -47,7 +55,9 @@
     "expected_conflict_detected": true,
     "legal_reference": "قانون العمل الأردني - المادة 27",
     "expert_reviewed": false,
-    "expert_notes_ar": "مخالفة حظر فصل المرأة العاملة الحامل أو المجازة إجازة أمومة."
+    "expert_notes_ar": "مخالفة حظر فصل المرأة العاملة الحامل أو المجازة إجازة أمومة.",
+    "reviewer_name": null,
+    "legal_domain": "labor_and_flexible_work"
   },
   {
     "id": "BM-06",
@@ -57,7 +67,9 @@
     "expected_conflict_detected": false,
     "legal_reference": "نظام العمل المرن رقم (44) لسنة 2024",
     "expert_reviewed": false,
-    "expert_notes_ar": "تداخل موضوعي متوافق ينظم العمل المرن دون مخالفة."
+    "expert_notes_ar": "تداخل موضوعي متوافق ينظم العمل المرن دون مخالفة.",
+    "reviewer_name": null,
+    "legal_domain": "labor_and_flexible_work"
   },
   {
     "id": "BM-07",
@@ -67,7 +79,9 @@
     "expected_conflict_detected": false,
     "legal_reference": "نظام العمل المرن رقم (44) لسنة 2024",
     "expert_reviewed": false,
-    "expert_notes_ar": "تداخل موضوعي مشروع حول طلب التحول للعمل المرن."
+    "expert_notes_ar": "تداخل موضوعي مشروع حول طلب التحول للعمل المرن.",
+    "reviewer_name": null,
+    "legal_domain": "labor_and_flexible_work"
   },
   {
     "id": "BM-08",
@@ -77,7 +91,9 @@
     "expected_conflict_detected": false,
     "legal_reference": "قانون العمل الأردني - المادة 73",
     "expert_reviewed": false,
-    "expert_notes_ar": "صياغة مطابقة لحظر تشغيل الأحداث دون 16 سنة (لا يجوز مع لا يجوز = توافق)."
+    "expert_notes_ar": "صياغة مطابقة لحظر تشغيل الأحداث دون 16 سنة (لا يجوز مع لا يجوز = توافق).",
+    "reviewer_name": null,
+    "legal_domain": "labor_and_flexible_work"
   },
   {
     "id": "BM-09",
@@ -87,7 +103,9 @@
     "expected_conflict_detected": false,
     "legal_reference": "نظام العمل المرن رقم (44) لسنة 2024",
     "expert_reviewed": false,
-    "expert_notes_ar": "تأكيد حقوق العامل المرن بما ينسجم مع النظام."
+    "expert_notes_ar": "تأكيد حقوق العامل المرن بما ينسجم مع النظام.",
+    "reviewer_name": null,
+    "legal_domain": "labor_and_flexible_work"
   },
   {
     "id": "BM-10",
@@ -97,7 +115,9 @@
     "expected_conflict_detected": false,
     "legal_reference": "نظام العمل المرن رقم (44) لسنة 2024",
     "expert_reviewed": false,
-    "expert_notes_ar": "التزام إجرائي متوافق مع متطلبات العمل المرن."
+    "expert_notes_ar": "التزام إجرائي متوافق مع متطلبات العمل المرن.",
+    "reviewer_name": null,
+    "legal_domain": "labor_and_flexible_work"
   },
   {
     "id": "BM-11",
@@ -107,7 +127,9 @@
     "expected_conflict_detected": false,
     "legal_reference": "سياق إداري عام",
     "expert_reviewed": false,
-    "expert_notes_ar": "تشابه دلالي عام فقط دون تعارض."
+    "expert_notes_ar": "تشابه دلالي عام فقط دون تعارض.",
+    "reviewer_name": null,
+    "legal_domain": "labor_and_flexible_work"
   },
   {
     "id": "BM-12",
@@ -117,7 +139,9 @@
     "expected_conflict_detected": false,
     "legal_reference": "سياق تدريبي عام",
     "expert_reviewed": false,
-    "expert_notes_ar": "تشابه لفظي عام دون أي تعارض قانوني."
+    "expert_notes_ar": "تشابه لفظي عام دون أي تعارض قانوني.",
+    "reviewer_name": null,
+    "legal_domain": "labor_and_flexible_work"
   },
   {
     "id": "BM-13",
@@ -127,7 +151,9 @@
     "expected_conflict_detected": false,
     "legal_reference": "حوكمة مؤسسية عامة",
     "expert_reviewed": false,
-    "expert_notes_ar": "بند حوكمة عام لا يتعارض مع قانون العمل."
+    "expert_notes_ar": "بند حوكمة عام لا يتعارض مع قانون العمل.",
+    "reviewer_name": null,
+    "legal_domain": "labor_and_flexible_work"
   },
   {
     "id": "BM-14",
@@ -137,7 +163,9 @@
     "expected_conflict_detected": false,
     "legal_reference": "تقارير تقنية عامة",
     "expert_reviewed": false,
-    "expert_notes_ar": "سياق تقني عام بلا تعارض تشريعي."
+    "expert_notes_ar": "سياق تقني عام بلا تعارض تشريعي.",
+    "reviewer_name": null,
+    "legal_domain": "labor_and_flexible_work"
   },
   {
     "id": "BM-15",
@@ -147,6 +175,116 @@
     "expected_conflict_detected": false,
     "legal_reference": "سياق أكاديمي عام",
     "expert_reviewed": false,
-    "expert_notes_ar": "سياق أكاديمي عام خارج التعارض القانوني."
+    "expert_notes_ar": "سياق أكاديمي عام خارج التعارض القانوني.",
+    "reviewer_name": null,
+    "legal_domain": "labor_and_flexible_work"
+  },
+  {
+    "id": "BM-16",
+    "category": "ACTUAL_LEGAL_CONFLICT",
+    "legal_domain": "overtime_and_wages",
+    "clause_text": "يجوز لصاحب العمل تشغيل العامل ساعات إضافية دون موافقته ودون صرف أي أجر إضافي عنها.",
+    "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
+    "expected_conflict_detected": true,
+    "legal_reference": "قانون العمل الأردني - المادتان 56 و59",
+    "expert_reviewed": false,
+    "reviewer_name": null,
+    "expert_notes_ar": "تعارض مع حدود ساعات العمل العادية وحق العامل في بدل العمل الإضافي."
+  },
+  {
+    "id": "BM-17",
+    "category": "ACTUAL_LEGAL_CONFLICT",
+    "legal_domain": "explicit_abrogation",
+    "clause_text": "يلغى العمل بأحكام ساعات العمل العادية الواردة في قانون العمل ويُطبق النظام الداخلي للشركة بدلاً منها.",
+    "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
+    "expected_conflict_detected": true,
+    "legal_reference": "قانون العمل الأردني - المادة 56",
+    "expert_reviewed": false,
+    "reviewer_name": null,
+    "expert_notes_ar": "صياغة إلغاء صريح لنص تشريعي نافذ."
+  },
+  {
+    "id": "BM-18",
+    "category": "ACTUAL_LEGAL_CONFLICT",
+    "legal_domain": "juvenile_employment",
+    "clause_text": "يجوز تشغيل الأحداث دون الثامنة عشرة في الأعمال المضرة بالصحة أو المرهقة طوال أيام الأسبوع.",
+    "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
+    "expected_conflict_detected": true,
+    "legal_reference": "قانون العمل الأردني - المادة 74",
+    "expert_reviewed": false,
+    "reviewer_name": null,
+    "expert_notes_ar": "تعارض مباشر مع المادة 74 التي تحظر تشغيل الحدث دون 18 سنة في الأعمال الخطرة أو المرهقة."
+  },
+  {
+    "id": "BM-19",
+    "category": "OVERLAPPING_PROVISION",
+    "legal_domain": "lex_specialis_vocational",
+    "clause_text": "مع مراعاة أحكام التدريب المهني يجوز تدريب الحدث وفق الضوابط المقررة في قانون العمل.",
+    "expected_top_classification": "OVERLAPPING_PROVISION",
+    "expected_conflict_detected": false,
+    "legal_reference": "قانون العمل الأردني - المادة 73 (Lex Specialis)",
+    "expert_reviewed": false,
+    "reviewer_name": null,
+    "expert_notes_ar": "استثناء مشروع للتدريب المهني يُصنّف كتداخل مخصّص وليس تعارضاً."
+  },
+  {
+    "id": "BM-20",
+    "category": "OVERLAPPING_PROVISION",
+    "legal_domain": "working_hours",
+    "clause_text": "تكون ساعات العمل العادية ثماني ساعات في اليوم وثماني وأربعين ساعة في الأسبوع وفق أحكام قانون العمل.",
+    "expected_top_classification": "OVERLAPPING_PROVISION",
+    "expected_conflict_detected": false,
+    "legal_reference": "قانون العمل الأردني - المادة 56",
+    "expert_reviewed": false,
+    "reviewer_name": null,
+    "expert_notes_ar": "مطابقة تامة لساعات العمل العادية المقررة قانوناً."
+  },
+  {
+    "id": "BM-21",
+    "category": "OVERLAPPING_PROVISION",
+    "legal_domain": "flexible_work",
+    "clause_text": "يستحق العامل المرن إجازاته السنوية والمرضية وفق نسبة ساعات عمله المتفق عليها في العقد.",
+    "expected_top_classification": "OVERLAPPING_PROVISION",
+    "expected_conflict_detected": false,
+    "legal_reference": "نظام العمل المرن رقم (44) لسنة 2024 - المادة 9",
+    "expert_reviewed": false,
+    "reviewer_name": null,
+    "expert_notes_ar": "حكم متوافق مع احتساب الإجازات بالتناسب في العمل المرن."
+  },
+  {
+    "id": "BM-22",
+    "category": "SEMANTIC_SIMILARITY_ONLY",
+    "legal_domain": "general_admin",
+    "clause_text": "تُشكّل فرق عمل فنية لتحسين جودة الخدمات الإلكترونية وتبسيط الإجراءات الرقمية.",
+    "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+    "expected_conflict_detected": false,
+    "legal_reference": "سياق إداري عام",
+    "expert_reviewed": false,
+    "reviewer_name": null,
+    "expert_notes_ar": "تشابه دلالي عام فقط بدون تعارض."
+  },
+  {
+    "id": "BM-23",
+    "category": "SEMANTIC_SIMILARITY_ONLY",
+    "legal_domain": "general_admin",
+    "clause_text": "يُعتمد دليل إرشادي للتواصل الداخلي وإدارة المعرفة بين الوحدات التنظيمية.",
+    "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+    "expected_conflict_detected": false,
+    "legal_reference": "سياق تنظيمي عام",
+    "expert_reviewed": false,
+    "reviewer_name": null,
+    "expert_notes_ar": "لا ينظم حقوقاً أو التزامات عمالية متعارضة."
+  },
+  {
+    "id": "BM-24",
+    "category": "SEMANTIC_SIMILARITY_ONLY",
+    "legal_domain": "general_admin",
+    "clause_text": "تُنشر التقارير الإحصائية السنوية على الموقع الإلكتروني الرسمي لتعزيز الشفافية والبيانات المفتوحة.",
+    "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+    "expected_conflict_detected": false,
+    "legal_reference": "بيانات مفتوحة عامة",
+    "expert_reviewed": false,
+    "reviewer_name": null,
+    "expert_notes_ar": "سياق عام خارج التعارض التشريعي."
   }
 ]
