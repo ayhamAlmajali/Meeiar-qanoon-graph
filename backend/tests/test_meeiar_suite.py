@@ -6,7 +6,7 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from fastapi.testclient import TestClient
-from app import app
+from app import app, enrich_article_with_source
 from benchmark_eval import evaluate_benchmark
 from conflict_analyzer import extract_deontic_modality
 from source_verifier import verify_articles_sources
@@ -52,7 +52,8 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
         "source_file": "نظام_العمل_المرن_رقم_(44)_لسنة_2024.md",
     }
 
-    src_list = verify_articles_sources([sample_article])
+    enriched_sample = enrich_article_with_source(sample_article)
+    src_list = verify_articles_sources([enriched_sample])
     assert src_list[0]["verification_status"] == "VERIFIED_OFFICIAL"
 
     eff_list, eff_summary = track_articles_effective_dates([sample_article])
