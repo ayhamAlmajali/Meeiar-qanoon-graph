@@ -193,7 +193,7 @@ Meeiar-qanoon-graph/
 |   |-- ai_ingest.py          # Multi-backend PDF extractor & Gemini text restoration
 |   |-- llm_client.py         # Google Gemini API client & 384-D embedding generator
 |   |-- reranker.py           # Arabic-aware hybrid lexical/semantic result reranker
-|   |-- test_system.py        # Automated 30-query IR benchmark & API verification suite
+|   |-- test_system.py        # Automated 250-case IR, graph impact & OOD reliability benchmark suite
 |   +-- requirements.txt      # Pinned Python dependencies
 |-- data/                     # Structured corpus & vector index
 |   |-- legislations.json     # 204 structured Jordanian legal articles & metadata
@@ -264,7 +264,7 @@ Start the FastAPI backend server:
 uvicorn app:app --reload --port 8000
 ```
 
-### Step 2 ? Run the Automated 30-Query Benchmark & Test Suite
+### Step 2 ? Run the Automated 250-Case Benchmark & Test Suite
 
 ```bash
 python backend/test_system.py
