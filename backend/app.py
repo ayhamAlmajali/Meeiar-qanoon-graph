@@ -430,13 +430,21 @@ def _raw_audit_clause_or_draft(payload: AuditRequest) -> dict[str, Any]:
 
 
 
-@app.post("/audit")
+@app.post("/audit", dependencies=[Depends(enforce_rate_limit)])
 def audit_clause_or_draft(payload: AuditRequest) -> dict[str, Any]:
     _res = _raw_audit_clause_or_draft(payload)
     if isinstance(_res, dict):
-        _draft_q = getattr(payload, "draft_text", None) or getattr(payload, "text", None) or getattr(payload, "query", "")
+        _draft_q = (getattr(payload, "clause_text", None) or "").strip()
         _eng = get_engine()
-        _cands = _res.get("related_articles") or _res.get("matches") or _res.get("articles") or _eng.search_articles(_draft_q)[:8]
+        _cands = _eng.search_articles(_draft_q, min_score=2.0)[:8]
+        _sim_map = {
+            r.get("id"): r.get("similarity", 0.0)
+            for r in (_res.get("referenced_articles") or [])
+            if isinstance(r, dict)
+        }
+        for _c in _cands:
+            if _c.get("id") in _sim_map and _sim_map[_c["id"]]:
+                _c["similarity"] = _sim_map[_c["id"]]
         _analyzed = analyze_draft_against_candidates(_draft_q, _cands)
         _res["conflict_analysis"] = _analyzed
         _res["conflict_summary"] = {
