@@ -122,6 +122,20 @@ When a user submits a query to `/ask` or `/audit`, `graph_engine.py`, `llm_clien
 
 ---
 
+---
+
+## Legal Conflict Detection vs. Semantic Similarity (`conflict_analyzer.py`)
+
+High vector similarity between two statutory articles does **not** imply a legal contradiction. **Ma'yar** implements a deterministic **Deontic & Quantitative Legal Conflict Analyzer** (`backend/conflict_analyzer.py`) integrated into `POST /audit` that explicitly separates retrieved provisions into three distinct legal tiers with side-by-side clause evidence:
+
+| Tier | Classification | Legal Criteria | Example Outcome |
+| :--- | :--- | :--- | :--- |
+| **1** | `ACTUAL_LEGAL_CONFLICT` (`HIGH`) | **Deontic Polarity Clash** (`????` vs `????`/`?? ????`), **Unit-Matched Quantitative Discrepancy** (e.g., `10 hours` vs `8 hours`), or **Explicit Abrogation** without a *Lex Specialis* exception clause. | Draft permitting hazardous juvenile labor conflicts with Labor Law Art. 75 (`???? ????? ?????`). |
+| **2** | `OVERLAPPING_PROVISION` (`LOW`/`MEDIUM`) | Shared statutory subject and legal actors with compatible obligations, executive detailing, or valid *Lex Specialis* exception clauses (`?? ?????? ?????...`). | Draft detailing written flexible-work schedules complements Flexible Work Regulation No. 44 of 2024 Art. 6. |
+| **3** | `SEMANTIC_SIMILARITY_ONLY` (`NONE`) | General administrative/terminological proximity without regulating the same legal act or imposing conflicting obligations. | Draft establishing a digital archiving committee shares administrative vocabulary (`????`) with Safety Committee Reg. No. 33 of 2023 without legal overlap. |
+
+---
+
 ## 6. AI-Assisted PDF Ingestion & Text Restoration
 
 Implemented in `backend/ai_ingest.py`, the ingestion module allows expanding the knowledge base with new Jordanian laws or regulations via `/ingest/file` or `/ingest/text`:
@@ -190,6 +204,7 @@ FastAPI automatically serves interactive Swagger UI at `/docs` and ReDoc at `/re
 Meeiar-qanoon-graph/
 |-- backend/                  # FastAPI server, Knowledge Graph engine & AI pipeline
 |   |-- app.py                # REST API endpoints, CORS middleware & request validation
+|   |-- conflict_analyzer.py  # 3-tier Deontic conflict vs. overlap vs. similarity engine
 |   |-- graph_engine.py       # 3-tier Knowledge Graph builder, BFS impact tracer & GraphRAG
 |   |-- ai_ingest.py          # Multi-backend PDF extractor & Gemini text restoration
 |   |-- llm_client.py         # Google Gemini API client & 384-D embedding generator
