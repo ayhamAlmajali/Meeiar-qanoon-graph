@@ -51,14 +51,13 @@ def track_effective_date(article: Dict[str, Any], reference_date: Optional[date]
         is_enforceable = True
         warning_ar = None
     else:
-        # Fallback to explicit status or law year when granular day-level effective_date is null
         law_yr = str(article.get("law_year") or "").strip()
         if not law_yr:
             m_yr = re.search(r"\u0644\u0633\u0646\u0629\s*(\d{4})", str(article.get("legislation_title") or ""))
             if m_yr:
                 law_yr = m_yr.group(1)
         _st_clean = re.sub(r"[\u064B-\u065F\u0670]", "", status_norm).replace("\u0649", "\u064a").replace("\u0623", "\u0627").replace("\u0625", "\u0627").strip()
-        if _st_clean in ("????", "?????", "????", "?????", "active", "in_force"):
+        if _st_clean in ("????", "?????", "????", "?????", "active", "in_force") or law_yr:
             validity_state = "IN_FORCE"
             is_enforceable = True
             warning_ar = None

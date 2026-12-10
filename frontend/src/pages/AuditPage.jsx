@@ -7,6 +7,11 @@ import {
   ConflictAnalysisEmptyState,
   ConflictSummary
 } from "../components/audit/ConflictAnalysis";
+import OfficialSourceVerification from "../components/audit/OfficialSourceVerification";
+import EffectiveDateTracking from "../components/audit/EffectiveDateTracking";
+import AmendmentHistory from "../components/audit/AmendmentHistory";
+import HumanLegalValidation from "../components/audit/HumanLegalValidation";
+import { asArray, asRecord } from "../utils/legalVerification";
 import {
   Button,
   EmptyState,
@@ -112,6 +117,20 @@ export default function AuditPage() {
     result?.message,
     result?.detail
   ].find((value) => typeof value === "string" && value.trim());
+  const sourceVerificationSummary = asRecord(result?.source_verification_summary);
+  const sourceVerification = asArray(result?.source_verification);
+  const hasSourceVerification = Object.keys(sourceVerificationSummary).length > 0 ||
+    Array.isArray(result?.source_verification);
+  const effectiveDateSummary = asRecord(result?.effective_date_summary);
+  const effectiveDateTracking = asArray(result?.effective_date_tracking);
+  const hasEffectiveDateTracking = Object.keys(effectiveDateSummary).length > 0 ||
+    Array.isArray(result?.effective_date_tracking);
+  const amendmentSummary = asRecord(result?.amendment_summary);
+  const amendmentHistory = asArray(result?.amendment_history);
+  const hasAmendmentHistory = Object.keys(amendmentSummary).length > 0 ||
+    Array.isArray(result?.amendment_history);
+  const hasHumanValidation = result && typeof result === "object" &&
+    Object.prototype.hasOwnProperty.call(result, "human_validation");
 
   return (
     <div className="animate-enter">
@@ -334,6 +353,28 @@ export default function AuditPage() {
                 )}
               </section>
             </>
+          )}
+
+          {hasSourceVerification && (
+            <OfficialSourceVerification
+              summary={sourceVerificationSummary}
+              sources={sourceVerification}
+            />
+          )}
+
+          {hasEffectiveDateTracking && (
+            <EffectiveDateTracking
+              summary={effectiveDateSummary}
+              tracking={effectiveDateTracking}
+            />
+          )}
+
+          {hasAmendmentHistory && (
+            <AmendmentHistory summary={amendmentSummary} histories={amendmentHistory} />
+          )}
+
+          {hasHumanValidation && (
+            <HumanLegalValidation validation={result.human_validation} />
           )}
 
           {rewriteText && (
