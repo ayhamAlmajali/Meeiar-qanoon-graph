@@ -65,7 +65,7 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
     hist_list = hist_res[0] if isinstance(hist_res, tuple) else hist_res
     assert len(hist_list) == 1
 
-    hv = build_initial_legal_validation()
+    hv = build_initial_legal_validation(0, 1, False)
     assert isinstance(hv, dict)
     assert "validation_status" in hv
 
