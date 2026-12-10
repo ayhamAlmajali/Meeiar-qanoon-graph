@@ -70,29 +70,29 @@ Evaluated via `backend/test_system.py` across **30 diverse legal queries** and t
 ## Project Structure
 
 ```text
-qanoon-graph/
-??? backend/                  # FastAPI server, Knowledge Graph engine & AI pipeline
-?   ??? app.py                # REST API endpoints (/graph, /ask, /audit, /timeline, /ingest)
-?   ??? graph_engine.py       # Knowledge Graph builder, relation extractor & Hybrid GraphRAG
-?   ??? ai_ingest.py          # PDF text extraction & AI-assisted text restoration
-?   ??? llm_client.py         # Google Gemini client & 384-D embedding generation
-?   ??? reranker.py           # Hybrid semantic/lexical result reranker
-?   ??? test_system.py        # Automated 30-query IR benchmark & API verification suite
-?   ??? requirements.txt      # Python dependencies
-??? data/                     # Structured corpus & vector index
-?   ??? legislations.json     # 204 structured Jordanian legal articles & metadata
-?   ??? embeddings_index.json # Homogenized 384-D vector embeddings index
-?   ??? ingested_files.json   # Registry of processed source documents
-??? frontend/                 # Interactive SPA (React 19 + Vite + Cytoscape.js)
-    ??? public/assets/        # Optimized brand assets
-    ??? src/
-        ??? components/       # Reusable UI components, badges & article detail dialogs
-        ??? config/           # Legal relation definitions, colors & Arabic descriptions
-        ??? context/          # Global application & page-action contexts
-        ??? pages/            # Dashboard, Interactive Graph, Ask, Audit & Timeline views
-        ??? services/         # Typed API client layer
-        ??? styles/           # Custom RTL design system
-        ??? utils/            # Graph visibility & isolated-node filtering helpers
+Meeiar-qanoon-graph/
+|-- backend/                  # FastAPI server, Knowledge Graph engine & AI pipeline
+|   |-- app.py                # REST API endpoints (/graph, /ask, /audit, /timeline, /ingest)
+|   |-- graph_engine.py       # Knowledge Graph builder, relation extractor & Hybrid GraphRAG
+|   |-- ai_ingest.py          # PDF text extraction & AI-assisted text restoration
+|   |-- llm_client.py         # Google Gemini client & 384-D embedding generation
+|   |-- reranker.py           # Hybrid semantic/lexical result reranker
+|   |-- test_system.py        # Automated 30-query IR benchmark & API verification suite
+|   +-- requirements.txt      # Python dependencies
+|-- data/                     # Structured corpus & vector index
+|   |-- legislations.json     # 204 structured Jordanian legal articles & metadata
+|   |-- embeddings_index.json # Homogenized 384-D vector embeddings index
+|   +-- ingested_files.json   # Registry of processed source documents
++-- frontend/                 # Interactive SPA (React 19 + Vite + Cytoscape.js)
+    |-- public/assets/        # Optimized brand assets
+    +-- src/
+        |-- components/       # Reusable UI components, badges & article detail dialogs
+        |-- config/           # Legal relation definitions, colors & Arabic descriptions
+        |-- context/          # Global application & page-action contexts
+        |-- pages/            # Dashboard, Interactive Graph, Ask, Audit & Timeline views
+        |-- services/         # Typed API client layer
+        |-- styles/           # Custom RTL design system
+        +-- utils/            # Graph visibility & isolated-node filtering helpers
 ```
 
 ---
