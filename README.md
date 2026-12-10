@@ -136,7 +136,8 @@ Implemented in `backend/ai_ingest.py`, the ingestion module allows expanding the
 
 | Metric | Value | Description |
 | :--- | :--- | :--- |
-| **Total Indexed Articles** | **204** | Clean, deduplicated Jordanian statutory articles |
+| **Total Indexed Articles (Production Corpus)** | **204** | Clean, deduplicated Jordanian statutory articles in `data/legislations.json` |
+| **Connected Graph Nodes (Active Topology)** | **180** | Articles actively linked by at least one legal relation (`24` standalone clauses pruned from visual clutter) |
 | **Total Directed Relations** | **182** | Verified & classified legal edges |
 | **Thematic Overlaps (`overlaps_with`)** | **122** | Cross-legislation semantic intersections |
 | **Regulatory References (`references`)** | **25** | Explicit statutory cross-references |
