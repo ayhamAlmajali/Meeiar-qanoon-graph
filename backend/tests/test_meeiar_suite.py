@@ -11,7 +11,7 @@ from benchmark_eval import evaluate_benchmark
 from conflict_analyzer import extract_deontic_modality
 from source_verifier import verify_articles_sources
 from effective_date_tracker import track_articles_effective_dates
-from amendment_history import build_article_amendment_history
+from amendment_history import extract_articles_amendment_histories
 from human_validation import build_initial_human_validation, apply_human_validation
 
 
@@ -60,8 +60,9 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
     assert eff_list[0]["is_enforceable"] is True
     assert eff_summary["in_force"] == 1
 
-    hist = build_article_amendment_history(sample_article, relations=[], articles_by_id={})
-    assert "version_label" in hist
+    hist_list, hist_summary = extract_articles_amendment_histories([sample_article], relations=[], articles_by_id={})
+    assert "version_label" in hist_list[0]
+    assert "total_amendment_events" in hist_summary
 
     hv = build_initial_human_validation(
         compliance_status="compliant",
