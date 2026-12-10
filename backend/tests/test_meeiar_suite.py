@@ -72,7 +72,7 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
     client = TestClient(app)
     res = client.post(
         "/audit/validate",
-        json={'decision': 'APPROVED_BY_LEGAL', 'reviewer_name': 'مستشار قانوني', 'reviewer_role': 'مدقق تشريعي', 'notes_ar': 'اعتماد نهائي'},
+        json={'validation_status': 'APPROVED_BY_LEGAL', 'reviewer_name': 'مستشار قانوني', 'reviewer_role': 'مدقق تشريعي', 'notes_ar': 'اعتماد نهائي'},
     )
     assert res.status_code == 200, f"Unexpected status {res.status_code}: {res.text}"
     body = res.json()
