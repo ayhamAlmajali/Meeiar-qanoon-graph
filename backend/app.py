@@ -18,6 +18,7 @@ from ai_ingest import (
     rebuild_all_embeddings,
 )
 from conflict_analyzer import analyze_draft_against_candidates
+from source_verifier import verify_official_source
 from graph_engine import PROJECT_ROOT, QanoonGraphEngine, enrich_article_with_source, load_legislations
 from llm_client import generate_json
 
@@ -456,6 +457,17 @@ def audit_clause_or_draft(payload: AuditRequest) -> dict[str, Any]:
             "actual_conflicts": sum(1 for x in _analyzed if x["classification"] == "ACTUAL_LEGAL_CONFLICT"),
             "overlapping_provisions": sum(1 for x in _analyzed if x["classification"] == "OVERLAPPING_PROVISION"),
             "semantic_similarity_only": sum(1 for x in _analyzed if x["classification"] == "SEMANTIC_SIMILARITY_ONLY"),
+        }
+        _verifications = []
+        for _c in _cands:
+            _v = verify_official_source(_c)
+            _v["article_id"] = _c.get("id")
+            _verifications.append(_v)
+        _res["source_verification"] = _verifications
+        _res["source_verification_summary"] = {
+            "verified_official": sum(1 for x in _verifications if x["verification_status"] == "VERIFIED_OFFICIAL"),
+            "partial_source": sum(1 for x in _verifications if x["verification_status"] == "PARTIAL_SOURCE"),
+            "unverified_source": sum(1 for x in _verifications if x["verification_status"] == "UNVERIFIED_SOURCE"),
         }
     return _res
 
