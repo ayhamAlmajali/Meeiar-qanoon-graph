@@ -61,7 +61,7 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
     assert eff_list[0]["validity_state"] == "IN_FORCE"
     assert eff_list[0]["is_enforceable"] is True
 
-    hist_res = extract_articles_amendment_histories([enriched_sample], relations=[], articles_by_id={})
+    hist_res = extract_articles_amendment_histories([enriched_sample])
     hist_list = hist_res[0] if isinstance(hist_res, tuple) else hist_res
     assert len(hist_list) == 1
 
