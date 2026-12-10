@@ -12,7 +12,7 @@ from conflict_analyzer import extract_deontic_modality
 from source_verifier import verify_articles_sources
 from effective_date_tracker import track_articles_effective_dates
 from amendment_history import extract_articles_amendment_histories
-from human_validation import build_initial_legal_validation, apply_human_validation
+from human_validation import build_initial_legal_validation, record_human_legal_validation
 
 
 def test_benchmark_zero_false_positives_and_negatives():
@@ -70,7 +70,7 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
         amendment_summary={"articles_with_amendments": 0, "total_amendment_events": 0},
         effective_date_summary={"in_force": 1, "not_yet_in_force": 0, "repealed_or_expired": 0, "unspecified": 0},
     )
-    approved = apply_human_validation(
+    approved = record_human_legal_validation(
         hv,
         decision="APPROVED_BY_LEGAL",
         reviewer_name="مستشار قانوني",
