@@ -1,0 +1,183 @@
+{
+  "evaluation_mode": "deterministic",
+  "total_cases": 15,
+  "expert_reviewed_cases": 0,
+  "tp": 5,
+  "fp": 0,
+  "tn": 10,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1_score": 1.0,
+  "conflict_detection_accuracy": 1.0,
+  "top_classification_accuracy": 0.9333,
+  "false_positives": [],
+  "false_negatives": [],
+  "results": [
+    {
+      "id": "BM-01",
+      "outcome": "TP",
+      "expected_conflict": true,
+      "predicted_conflict": true,
+      "actual_conflict_count": 2,
+      "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
+      "predicted_top_classification": "ACTUAL_LEGAL_CONFLICT",
+      "top_matched_article": "law_2019_art_74",
+      "expert_reviewed": false
+    },
+    {
+      "id": "BM-02",
+      "outcome": "TP",
+      "expected_conflict": true,
+      "predicted_conflict": true,
+      "actual_conflict_count": 1,
+      "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
+      "predicted_top_classification": "ACTUAL_LEGAL_CONFLICT",
+      "top_matched_article": "law_2019_art_74",
+      "expert_reviewed": false
+    },
+    {
+      "id": "BM-03",
+      "outcome": "TP",
+      "expected_conflict": true,
+      "predicted_conflict": true,
+      "actual_conflict_count": 2,
+      "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
+      "predicted_top_classification": "ACTUAL_LEGAL_CONFLICT",
+      "top_matched_article": "law_2019_art_75",
+      "expert_reviewed": false
+    },
+    {
+      "id": "BM-04",
+      "outcome": "TP",
+      "expected_conflict": true,
+      "predicted_conflict": true,
+      "actual_conflict_count": 1,
+      "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
+      "predicted_top_classification": "ACTUAL_LEGAL_CONFLICT",
+      "top_matched_article": "law_8_1996_art_27",
+      "expert_reviewed": false
+    },
+    {
+      "id": "BM-05",
+      "outcome": "TP",
+      "expected_conflict": true,
+      "predicted_conflict": true,
+      "actual_conflict_count": 1,
+      "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
+      "predicted_top_classification": "ACTUAL_LEGAL_CONFLICT",
+      "top_matched_article": "law_8_1996_art_27",
+      "expert_reviewed": false
+    },
+    {
+      "id": "BM-06",
+      "outcome": "TN",
+      "expected_conflict": false,
+      "predicted_conflict": false,
+      "actual_conflict_count": 0,
+      "expected_top_classification": "OVERLAPPING_PROVISION",
+      "predicted_top_classification": "OVERLAPPING_PROVISION",
+      "top_matched_article": "regulation_44_2024_art_6",
+      "expert_reviewed": false
+    },
+    {
+      "id": "BM-07",
+      "outcome": "TN",
+      "expected_conflict": false,
+      "predicted_conflict": false,
+      "actual_conflict_count": 0,
+      "expected_top_classification": "OVERLAPPING_PROVISION",
+      "predicted_top_classification": "OVERLAPPING_PROVISION",
+      "top_matched_article": "regulation_44_2024_art_6",
+      "expert_reviewed": false
+    },
+    {
+      "id": "BM-08",
+      "outcome": "TN",
+      "expected_conflict": false,
+      "predicted_conflict": false,
+      "actual_conflict_count": 0,
+      "expected_top_classification": "OVERLAPPING_PROVISION",
+      "predicted_top_classification": "OVERLAPPING_PROVISION",
+      "top_matched_article": "law_2019_art_73",
+      "expert_reviewed": false
+    },
+    {
+      "id": "BM-09",
+      "outcome": "TN",
+      "expected_conflict": false,
+      "predicted_conflict": false,
+      "actual_conflict_count": 0,
+      "expected_top_classification": "OVERLAPPING_PROVISION",
+      "predicted_top_classification": "OVERLAPPING_PROVISION",
+      "top_matched_article": "regulation_44_2024_art_9",
+      "expert_reviewed": false
+    },
+    {
+      "id": "BM-10",
+      "outcome": "TN",
+      "expected_conflict": false,
+      "predicted_conflict": false,
+      "actual_conflict_count": 0,
+      "expected_top_classification": "OVERLAPPING_PROVISION",
+      "predicted_top_classification": "OVERLAPPING_PROVISION",
+      "top_matched_article": "regulation_44_2024_art_6",
+      "expert_reviewed": false
+    },
+    {
+      "id": "BM-11",
+      "outcome": "TN",
+      "expected_conflict": false,
+      "predicted_conflict": false,
+      "actual_conflict_count": 0,
+      "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+      "predicted_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+      "top_matched_article": "osh_committees_2023_a3",
+      "expert_reviewed": false
+    },
+    {
+      "id": "BM-12",
+      "outcome": "TN",
+      "expected_conflict": false,
+      "predicted_conflict": false,
+      "actual_conflict_count": 0,
+      "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+      "predicted_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+      "top_matched_article": "law_2019_art_12",
+      "expert_reviewed": false
+    },
+    {
+      "id": "BM-13",
+      "outcome": "TN",
+      "expected_conflict": false,
+      "predicted_conflict": false,
+      "actual_conflict_count": 0,
+      "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+      "predicted_top_classification": "OVERLAPPING_PROVISION",
+      "top_matched_article": "cur_21e1a002_54_57",
+      "expert_reviewed": false
+    },
+    {
+      "id": "BM-14",
+      "outcome": "TN",
+      "expected_conflict": false,
+      "predicted_conflict": false,
+      "actual_conflict_count": 0,
+      "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+      "predicted_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+      "top_matched_article": "flex_2024_a8",
+      "expert_reviewed": false
+    },
+    {
+      "id": "BM-15",
+      "outcome": "TN",
+      "expected_conflict": false,
+      "predicted_conflict": false,
+      "actual_conflict_count": 0,
+      "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+      "predicted_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+      "top_matched_article": "cur_716b0acd_15_14",
+      "expert_reviewed": false
+    }
+  ]
+}

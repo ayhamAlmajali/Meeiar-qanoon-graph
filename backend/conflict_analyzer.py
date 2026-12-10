@@ -75,7 +75,7 @@ UNIT_PATTERNS = {
 def normalize_ar(text: str) -> str:
     text = re.sub(r"[\u064B-\u065F\u0670]", "", text or "")
     text = re.sub(r"[\u0625\u0623\u0622\u0627]", "\u0627", text)
-    text = text.replace("\u0627\u0627\u0644", "\u0627\u0644").replace("\u0627\u0644\u0627", "\u0627\u0644")
+    text = text.replace("\u0627\u0627\u0644", "\u0627\u0644")
     text = text.replace("\u0649", "\u064a").replace("\u0624", "\u0621").replace("\u0626", "\u0621")
     return re.sub(r"\s+", " ", text).strip()
 
@@ -89,7 +89,11 @@ def extract_deontic_modality(text: str) -> Dict[str, Any]:
     for mod, phrases in DEONTIC_WORDS.items():
         for p in phrases:
             np = normalize_ar(p)
-            if f" {np} " in padded or f" {np}," in padded or f" {np}\u060c" in padded:
+            if mod == "PERMISSION" and np == "\u064a\u062c\u0648\u0632":
+                pat = r"(?<!\b\u0644\u0627\s)(?<!\b\u0627\u0644\s)\b\u064a\u062c\u0648\u0632\b"
+            else:
+                pat = r"(?:^|\s)" + re.escape(np) + r"(?:$|\s|,|\u060c)"
+            if re.search(pat, padded):
                 modalities.append(mod)
                 triggers.append(p)
 
@@ -148,8 +152,8 @@ def classify_legal_relationship(
     exist_mods = set(exist_meta["modalities"])
 
     polarity_clash = (
-        ("PROHIBITION" in draft_mods and bool(exist_mods & {"PERMISSION", "OBLIGATION"}))
-        or ("PROHIBITION" in exist_mods and bool(draft_mods & {"PERMISSION", "OBLIGATION"}))
+        ("PROHIBITION" in draft_mods and "PERMISSION" in exist_mods)
+        or ("PROHIBITION" in exist_mods and "PERMISSION" in draft_mods)
     )
 
     # Compare quantitative thresholds ONLY when sharing the exact same unit of measurement

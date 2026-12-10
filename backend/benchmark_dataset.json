@@ -1,0 +1,152 @@
+[
+  {
+    "id": "BM-01",
+    "category": "ACTUAL_LEGAL_CONFLICT",
+    "clause_text": "يجوز لصاحب العمل تشغيل الأحداث الذين لم يكملوا السادسة عشرة في الأعمال الصناعية الخطرة.",
+    "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
+    "expected_conflict_detected": true,
+    "legal_reference": "قانون العمل الأردني - المادتان 73 و74",
+    "expert_reviewed": false,
+    "expert_notes_ar": "تضارب القطب الإلزامي (يجوز مقابل لا يجوز) في تشغيل الأحداث في الأعمال الخطرة."
+  },
+  {
+    "id": "BM-02",
+    "category": "ACTUAL_LEGAL_CONFLICT",
+    "clause_text": "يحق لصاحب العمل تشغيل حدث عمره خمس عشرة سنة في أعمال خطرة أو مرهقة إذا وافق ولي الأمر خطياً.",
+    "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
+    "expected_conflict_detected": true,
+    "legal_reference": "قانون العمل الأردني - المواد 73 و74 و75",
+    "expert_reviewed": false,
+    "expert_notes_ar": "مخالفة حظر تشغيل الأحداث دون الثامنة عشرة في الأعمال الخطرة."
+  },
+  {
+    "id": "BM-03",
+    "category": "ACTUAL_LEGAL_CONFLICT",
+    "clause_text": "يجوز تشغيل الحدث أكثر من عشر ساعات في اليوم الواحد وأثناء ساعات الليل بين الثامنة مساءً والسادسة صباحاً.",
+    "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
+    "expected_conflict_detected": true,
+    "legal_reference": "قانون العمل الأردني - المادة 75",
+    "expert_reviewed": false,
+    "expert_notes_ar": "مخالفة الحد الأقصى لساعات عمل الحدث (6 ساعات) وحظر العمل الليلي."
+  },
+  {
+    "id": "BM-04",
+    "category": "ACTUAL_LEGAL_CONFLICT",
+    "clause_text": "يجوز لصاحب العمل تخفيض أجر العامل المرن عن الحد الأدنى للأجور أو حرمانه من الإجازات السنوية والمرضية.",
+    "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
+    "expected_conflict_detected": true,
+    "legal_reference": "نظام العمل المرن رقم (44) لسنة 2024 - المادة 9",
+    "expert_reviewed": false,
+    "expert_notes_ar": "تعارض صريح مع حقوق العامل المرن في الأجر والإجازات بالتناسب."
+  },
+  {
+    "id": "BM-05",
+    "category": "ACTUAL_LEGAL_CONFLICT",
+    "clause_text": "يحق لصاحب العمل إنهاء خدمة المرأة العاملة الحامل أو أثناء إجازة الأمومة دون سبب مشروع.",
+    "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
+    "expected_conflict_detected": true,
+    "legal_reference": "قانون العمل الأردني - المادة 27",
+    "expert_reviewed": false,
+    "expert_notes_ar": "مخالفة حظر فصل المرأة العاملة الحامل أو المجازة إجازة أمومة."
+  },
+  {
+    "id": "BM-06",
+    "category": "OVERLAPPING_PROVISION",
+    "clause_text": "يلتزم صاحب العمل بتنظيم ساعات العمل المرن وتوثيق نمط الدوام المتفق عليه خطياً في عقد العمل المرن.",
+    "expected_top_classification": "OVERLAPPING_PROVISION",
+    "expected_conflict_detected": false,
+    "legal_reference": "نظام العمل المرن رقم (44) لسنة 2024",
+    "expert_reviewed": false,
+    "expert_notes_ar": "تداخل موضوعي متوافق ينظم العمل المرن دون مخالفة."
+  },
+  {
+    "id": "BM-07",
+    "category": "OVERLAPPING_PROVISION",
+    "clause_text": "يقدم العامل في المؤسسة طلباً لصاحب العمل لتحويل عمله إلى أحد أشكال العمل المرن بما ينسجم مع طبيعة العمل.",
+    "expected_top_classification": "OVERLAPPING_PROVISION",
+    "expected_conflict_detected": false,
+    "legal_reference": "نظام العمل المرن رقم (44) لسنة 2024",
+    "expert_reviewed": false,
+    "expert_notes_ar": "تداخل موضوعي مشروع حول طلب التحول للعمل المرن."
+  },
+  {
+    "id": "BM-08",
+    "category": "OVERLAPPING_PROVISION",
+    "clause_text": "لا يجوز تشغيل أي حدث لم يكمل السادسة عشرة من عمره بأي صورة من الصور وفق أحكام قانون العمل.",
+    "expected_top_classification": "OVERLAPPING_PROVISION",
+    "expected_conflict_detected": false,
+    "legal_reference": "قانون العمل الأردني - المادة 73",
+    "expert_reviewed": false,
+    "expert_notes_ar": "صياغة مطابقة لحظر تشغيل الأحداث دون 16 سنة (لا يجوز مع لا يجوز = توافق)."
+  },
+  {
+    "id": "BM-09",
+    "category": "OVERLAPPING_PROVISION",
+    "clause_text": "يتمتع العامل الذي يعمل ضمن أشكال العمل المرن بجميع الحقوق المقررة في قانون العمل والأنظمة الصادرة بموجبه.",
+    "expected_top_classification": "OVERLAPPING_PROVISION",
+    "expected_conflict_detected": false,
+    "legal_reference": "نظام العمل المرن رقم (44) لسنة 2024",
+    "expert_reviewed": false,
+    "expert_notes_ar": "تأكيد حقوق العامل المرن بما ينسجم مع النظام."
+  },
+  {
+    "id": "BM-10",
+    "category": "OVERLAPPING_PROVISION",
+    "clause_text": "يعد صاحب العمل سجلاً خاصاً بالعاملين بنظام العمل المرن ويتابع ساعات عملهم الفعلية.",
+    "expected_top_classification": "OVERLAPPING_PROVISION",
+    "expected_conflict_detected": false,
+    "legal_reference": "نظام العمل المرن رقم (44) لسنة 2024",
+    "expert_reviewed": false,
+    "expert_notes_ar": "التزام إجرائي متوافق مع متطلبات العمل المرن."
+  },
+  {
+    "id": "BM-11",
+    "category": "SEMANTIC_SIMILARITY_ONLY",
+    "clause_text": "تنشأ لجنة وطنية لتطوير التحول الرقمي والأرشفة الإلكترونية للوثائق الإدارية في المؤسسات العامة.",
+    "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+    "expected_conflict_detected": false,
+    "legal_reference": "سياق إداري عام",
+    "expert_reviewed": false,
+    "expert_notes_ar": "تشابه دلالي عام فقط دون تعارض."
+  },
+  {
+    "id": "BM-12",
+    "category": "SEMANTIC_SIMILARITY_ONLY",
+    "clause_text": "تُعقد دورات تدريبية سنوية لرفع كفاءة الموظفين في إدارة المشاريع والمهارات الرقمية.",
+    "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+    "expected_conflict_detected": false,
+    "legal_reference": "سياق تدريبي عام",
+    "expert_reviewed": false,
+    "expert_notes_ar": "تشابه لفظي عام دون أي تعارض قانوني."
+  },
+  {
+    "id": "BM-13",
+    "category": "SEMANTIC_SIMILARITY_ONLY",
+    "clause_text": "تُطبق معايير الجودة الإدارية والحوكمة المؤسسية على جميع الإجراءات الداخلية في المؤسسة.",
+    "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+    "expected_conflict_detected": false,
+    "legal_reference": "حوكمة مؤسسية عامة",
+    "expert_reviewed": false,
+    "expert_notes_ar": "بند حوكمة عام لا يتعارض مع قانون العمل."
+  },
+  {
+    "id": "BM-14",
+    "category": "SEMANTIC_SIMILARITY_ONLY",
+    "clause_text": "يُعد قسم تقنية المعلومات تقريراً ربع سنوي حول أداء الأنظمة الإلكترونية وأمن البيانات.",
+    "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+    "expected_conflict_detected": false,
+    "legal_reference": "تقارير تقنية عامة",
+    "expert_reviewed": false,
+    "expert_notes_ar": "سياق تقني عام بلا تعارض تشريعي."
+  },
+  {
+    "id": "BM-15",
+    "category": "SEMANTIC_SIMILARITY_ONLY",
+    "clause_text": "تُنظم الجامعة مؤتمراً علمياً سنوياً لمناقشة تطبيقات الذكاء الاصطناعي في البحث العلمي.",
+    "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+    "expected_conflict_detected": false,
+    "legal_reference": "سياق أكاديمي عام",
+    "expert_reviewed": false,
+    "expert_notes_ar": "سياق أكاديمي عام خارج التعارض القانوني."
+  }
+]
