@@ -7,6 +7,7 @@ DEONTIC_WORDS = {
         "\u064a\u062d\u0638\u0631",
         "\u064a\u0645\u0646\u0639",
         "\u0644\u0627 \u064a\u062c\u0648\u0632",
+        "\u0627\u0644 \u064a\u062c\u0648\u0632",
         "\u064a\u0645\u062a\u0646\u0639",
         "\u063a\u064a\u0631 \u062c\u0627\u0626\u0632",
     ],
@@ -74,6 +75,7 @@ UNIT_PATTERNS = {
 def normalize_ar(text: str) -> str:
     text = re.sub(r"[\u064B-\u065F\u0670]", "", text or "")
     text = re.sub(r"[\u0625\u0623\u0622\u0627]", "\u0627", text)
+    text = text.replace("\u0627\u0627\u0644", "\u0627\u0644").replace("\u0627\u0644\u0627", "\u0627\u0644")
     text = text.replace("\u0649", "\u064a").replace("\u0624", "\u0621").replace("\u0626", "\u0621")
     return re.sub(r"\s+", " ", text).strip()
 
