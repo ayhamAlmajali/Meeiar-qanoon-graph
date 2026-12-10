@@ -20,6 +20,8 @@ from ai_ingest import (
 from conflict_analyzer import analyze_draft_against_candidates
 from source_verifier import verify_official_source
 from effective_date_tracker import track_effective_date
+from amendment_history import extract_amendment_history
+from human_validation import build_initial_legal_validation, record_human_legal_validation
 from graph_engine import PROJECT_ROOT, QanoonGraphEngine, enrich_article_with_source, load_legislations
 from llm_client import generate_json
 
@@ -478,6 +480,17 @@ def audit_clause_or_draft(payload: AuditRequest) -> dict[str, Any]:
             "repealed_or_expired": sum(1 for x in _date_tracking if x["validity_state"] == "REPEALED_OR_EXPIRED"),
             "unspecified": sum(1 for x in _date_tracking if x["validity_state"] == "EFFECTIVE_DATE_UNSPECIFIED"),
         }
+        _amend_hist = [extract_amendment_history(_c, engine=_eng) for _c in _cands]
+        _res["amendment_history"] = _amend_hist
+        _res["amendment_summary"] = {
+            "articles_with_amendments": sum(1 for x in _amend_hist if x["has_amendment_history"]),
+            "total_amendment_events": sum(int(x["amendment_count"]) for x in _amend_hist),
+        }
+        _res["human_validation"] = build_initial_legal_validation(
+            actual_conflicts=_res["conflict_summary"]["actual_conflicts"],
+            overlapping_provisions=_res["conflict_summary"]["overlapping_provisions"],
+            has_amendments=_res["amendment_summary"]["articles_with_amendments"] > 0,
+        )
     return _res
 
 @app.post("/ingest/text", dependencies=[Depends(verify_admin_access)])
@@ -545,3 +558,24 @@ def rebuild_embeddings_endpoint(
         return {"status": "queued"}
     total = rebuild_all_embeddings()
     return {"status": "ok", "embedded_articles": total}
+
+class HumanValidationRequest(BaseModel):
+    validation_status: str = Field(..., min_length=3, max_length=64)
+    reviewer_name: str = Field(..., min_length=2, max_length=120)
+    reviewer_role: str = Field(default="\u0645\u0633\u062a\u0634\u0627\u0631 \u0642\u0627\u0646\u0648\u0646\u064a", max_length=120)
+    notes_ar: str = Field(default="", max_length=1000)
+    audit_trail: list[dict[str, Any]] = Field(default_factory=list)
+
+
+@app.post("/audit/validate", dependencies=[Depends(enforce_rate_limit)])
+def validate_audit_human(req: HumanValidationRequest) -> dict[str, Any]:
+    try:
+        return record_human_legal_validation(
+            validation_status=req.validation_status,
+            reviewer_name=req.reviewer_name,
+            notes_ar=req.notes_ar,
+            reviewer_role=req.reviewer_role,
+            existing_trail=req.audit_trail,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
