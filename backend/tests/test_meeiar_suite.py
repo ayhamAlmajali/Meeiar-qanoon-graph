@@ -12,7 +12,7 @@ from conflict_analyzer import extract_deontic_modality
 from source_verifier import verify_articles_sources
 from effective_date_tracker import track_articles_effective_dates
 from amendment_history import extract_articles_amendment_histories
-from human_validation import build_initial_human_validation, apply_human_validation
+from human_validation import build_initial_legal_validation, apply_human_validation
 
 
 def test_benchmark_zero_false_positives_and_negatives():
@@ -64,7 +64,7 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
     assert "version_label" in hist_list[0]
     assert "total_amendment_events" in hist_summary
 
-    hv = build_initial_human_validation(
+    hv = build_initial_legal_validation(
         compliance_status="compliant",
         conflict_summary={"actual_conflicts": 0, "overlapping_provisions": 1, "semantic_similarity_only": 0},
         amendment_summary={"articles_with_amendments": 0, "total_amendment_events": 0},
