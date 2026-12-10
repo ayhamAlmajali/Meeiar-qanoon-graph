@@ -72,14 +72,9 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
     client = TestClient(app)
     res = client.post(
         "/audit/validate",
-        json={
-            "decision": "APPROVED_BY_LEGAL",
-            "reviewer_name": "\u0645\u0633\u062a\u0634\u0627\u0631 \u0642\u0627\u0646\u0648\u0646\u064a",
-            "reviewer_role": "\u0645\u062f\u0642\u0642 \u062a\u0634\u0631\u064a\u0639\u064a",
-            "notes_ar": "\u0627\u0639\u062a\u0645\u0627\u062f \u0646\u0647\u0627\u0626\u064a",
-        },
+        json={'decision': 'APPROVED_BY_LEGAL', 'reviewer_name': 'مستشار قانوني', 'reviewer_role': 'مدقق تشريعي', 'notes_ar': 'اعتماد نهائي'},
     )
-    assert res.status_code == 200
+    assert res.status_code == 200, f"Unexpected status {res.status_code}: {res.text}"
     body = res.json()
     val_block = body.get("human_validation") or body.get("legal_validation") or body
     assert val_block["validation_status"] == "APPROVED_BY_LEGAL"
