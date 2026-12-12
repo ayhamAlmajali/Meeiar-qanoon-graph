@@ -35,3 +35,5 @@ frontend/dist/
 
 # Local backups
 backups/
+backend/data/*.db
+backend/data/*.db-journal

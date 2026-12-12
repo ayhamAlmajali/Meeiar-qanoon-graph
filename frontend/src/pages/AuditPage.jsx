@@ -104,6 +104,7 @@ export default function AuditPage() {
     const existingValidation = asRecord(result.human_validation);
     const payload = buildHumanValidationPayload({
       ...review,
+      auditId: result.audit_id || existingValidation.audit_id || "",
       auditTrail: asArray(existingValidation.audit_trail)
     });
 

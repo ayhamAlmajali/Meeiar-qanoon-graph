@@ -82,6 +82,8 @@ export function getHumanValidationMeta(value) {
 }
 
 export function buildHumanValidationPayload({
+  auditId,
+  reviewerToken,
   validationStatus,
   reviewerName,
   reviewerRole,
@@ -95,6 +97,10 @@ export function buildHumanValidationPayload({
     notes_ar: trimText(notes),
     audit_trail: asArray(auditTrail)
   };
+  const cleanAuditId = trimText(auditId);
+  if (cleanAuditId) payload.audit_id = cleanAuditId;
+  const cleanToken = trimText(reviewerToken);
+  if (cleanToken) payload.reviewer_token = cleanToken;
   const role = trimText(reviewerRole);
   if (role) payload.reviewer_role = role;
   return payload;

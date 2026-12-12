@@ -21,7 +21,11 @@ from conflict_analyzer import analyze_draft_against_candidates
 from source_verifier import verify_official_source
 from effective_date_tracker import track_effective_date
 from amendment_history import extract_amendment_history
-from human_validation import build_initial_legal_validation, record_human_legal_validation
+from human_validation import (
+    build_initial_legal_validation,
+    record_human_legal_validation,
+    register_audit_session,
+)
 from graph_engine import PROJECT_ROOT, QanoonGraphEngine, enrich_article_with_source, load_legislations
 from llm_client import generate_json
 from impact_simulator import simulate_legislative_impact
@@ -487,10 +491,17 @@ def audit_clause_or_draft(payload: AuditRequest) -> dict[str, Any]:
             "articles_with_amendments": sum(1 for x in _amend_hist if x["has_amendment_history"]),
             "total_amendment_events": sum(int(x["amendment_count"]) for x in _amend_hist),
         }
+        _audit_id = register_audit_session(
+            mode=req.mode,
+            clause_text=req.clause_text,
+            compliance_status=str(_res.get("compliance_status") or ""),
+        )
+        _res["audit_id"] = _audit_id
         _res["human_validation"] = build_initial_legal_validation(
             actual_conflicts=_res["conflict_summary"]["actual_conflicts"],
             overlapping_provisions=_res["conflict_summary"]["overlapping_provisions"],
             has_amendments=_res["amendment_summary"]["articles_with_amendments"] > 0,
+            audit_id=_audit_id,
         )
     return _res
 
@@ -561,6 +572,8 @@ def rebuild_embeddings_endpoint(
     return {"status": "ok", "embedded_articles": total}
 
 class HumanValidationRequest(BaseModel):
+    audit_id: str | None = Field(default=None, max_length=128)
+    reviewer_token: str | None = Field(default=None, max_length=256)
     validation_status: str = Field(..., min_length=3, max_length=64)
     reviewer_name: str = Field(..., min_length=2, max_length=120)
     reviewer_role: str = Field(default="\u0645\u0633\u062a\u0634\u0627\u0631 \u0642\u0627\u0646\u0648\u0646\u064a", max_length=120)
@@ -569,7 +582,9 @@ class HumanValidationRequest(BaseModel):
 
 
 @app.post("/audit/validate", dependencies=[Depends(enforce_rate_limit)])
-def validate_audit_human(req: HumanValidationRequest) -> dict[str, Any]:
+def validate_audit_human(req: HumanValidationRequest, request: Request) -> dict[str, Any]:
+    header_token = request.headers.get("X-Reviewer-Token") or request.headers.get("Authorization", "").removeprefix("Bearer ").strip()
+    token = (req.reviewer_token or header_token or "").strip() or None
     try:
         return record_human_legal_validation(
             validation_status=req.validation_status,
@@ -577,7 +592,11 @@ def validate_audit_human(req: HumanValidationRequest) -> dict[str, Any]:
             notes_ar=req.notes_ar,
             reviewer_role=req.reviewer_role,
             existing_trail=req.audit_trail,
+            audit_id=req.audit_id,
+            reviewer_token=token,
         )
+    except PermissionError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

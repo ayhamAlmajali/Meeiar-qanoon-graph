@@ -66,6 +66,7 @@ export default function HumanLegalValidation({
   const [form, setForm] = useState({
     validationStatus: "",
     reviewerName: "",
+    reviewerToken: "",
     reviewerRole: "",
     notes: ""
   });
@@ -112,6 +113,7 @@ export default function HumanLegalValidation({
     onSubmit?.({
       validationStatus: form.validationStatus,
       reviewerName,
+      reviewerToken: form.reviewerToken.trim(),
       reviewerRole: form.reviewerRole.trim(),
       notes: form.notes.trim()
     });

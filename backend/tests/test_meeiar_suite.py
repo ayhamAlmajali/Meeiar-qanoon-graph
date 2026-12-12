@@ -97,9 +97,24 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
     assert "validation_status" in hv
 
     client = TestClient(app)
+    # Unauthenticated approval attempt must be rejected (401)
+    unauth_res = client.post(
+        "/audit/validate",
+        json={
+            "audit_id": "aud_test_session_01",
+            "validation_status": "APPROVED_BY_LEGAL",
+            "reviewer_name": "\u0645\u0633\u062a\u0634\u0627\u0631 \u0642\u0627\u0646\u0648\u0646\u064a",
+            "reviewer_role": "\u0645\u062f\u0642\u0642 \u062a\u0634\u0631\u064a\u0639\u064a",
+            "notes_ar": "\u0627\u0639\u062a\u0645\u0627\u062f \u063a\u064a\u0631 \u0645\u0635\u0627\u062f\u0642",
+        },
+    )
+    assert unauth_res.status_code == 401
+
     res = client.post(
         "/audit/validate",
         json={
+            "audit_id": "aud_test_session_01",
+            "reviewer_token": "MEEIAR-LEGAL-AUTH-2026",
             "validation_status": "APPROVED_BY_LEGAL",
             "reviewer_name": "\u0645\u0633\u062a\u0634\u0627\u0631 \u0642\u0627\u0646\u0648\u0646\u064a",
             "reviewer_role": "\u0645\u062f\u0642\u0642 \u062a\u0634\u0631\u064a\u0639\u064a",
@@ -110,6 +125,8 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
     body = res.json()
     val_block = body.get("human_validation") or body.get("legal_validation") or body
     assert val_block["validation_status"] == "APPROVED_BY_LEGAL"
+    assert val_block["audit_id"] == "aud_test_session_01"
+    assert len(val_block["audit_trail"]) >= 1
 
 
 def test_what_happens_if_impact_simulator_and_deduplication():
