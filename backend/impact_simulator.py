@@ -109,17 +109,40 @@ def simulate_legislative_impact(
     tid = target["id"]
     chain = engine.trace_impact_chain(tid, max_depth=max_depth)
 
+    def _canon_rel(rel: str) -> str:
+        return rel.removeprefix("incoming_") if rel else "related"
+
+    def _pair_key(a: str, b: str, rel: str) -> tuple:
+        crel = _canon_rel(rel)
+        # Symmetric relations like overlaps_with should never appear twice in opposite directions
+        if crel == "overlaps_with":
+            return (tuple(sorted((a, b))), crel)
+        return ((a, b), crel)
+
     candidates: dict[str, dict[str, Any]] = {}
-    paths: list[dict[str, Any]] = list(chain.get("impact_paths", []))
-    seen_path_keys = {(p.get("from"), p.get("to"), p.get("relation_type")) for p in paths}
+    paths: list[dict[str, Any]] = []
+    seen_path_keys: set[tuple] = set()
 
     for n in chain.get("impacted_nodes", []):
         candidates[n["id"]] = {"node": n, "relations": set(), "depth": 1, "notes": []}
 
-    for p in paths:
+    for p in chain.get("impact_paths", []):
+        src_lbl = (p.get("from") or "").strip()
+        tgt_lbl = (p.get("to") or "").strip()
+        rtype = p.get("relation_type", "related")
+        pkey = _pair_key(src_lbl, tgt_lbl, rtype)
+        if pkey not in seen_path_keys:
+            seen_path_keys.add(pkey)
+            paths.append({
+                "from": src_lbl,
+                "to": tgt_lbl,
+                "relation_type": rtype,
+                "note": p.get("note", ""),
+                "depth": int(p.get("depth", 1)),
+            })
         for nid, entry in candidates.items():
-            if entry["node"].get("label") == p.get("to") or nid == p.get("to"):
-                entry["relations"].add(p.get("relation_type", "related"))
+            if entry["node"].get("label") == tgt_lbl or nid == tgt_lbl:
+                entry["relations"].add(rtype)
                 entry["depth"] = min(entry["depth"], int(p.get("depth", 1)))
                 if p.get("note"):
                     entry["notes"].append(p["note"])
@@ -136,9 +159,9 @@ def simulate_legislative_impact(
             if edge.get("note"):
                 entry["notes"].append(edge["note"])
 
-            src_lbl = edge.get("source_label") or target.get("label") or tid
-            tgt_lbl = edge.get("target_label") or engine.nodes[nxt].get("label") or nxt
-            pkey = (src_lbl, tgt_lbl, rtype)
+            src_lbl = (edge.get("source_label") or target.get("label") or tid).strip()
+            tgt_lbl = (edge.get("target_label") or engine.nodes[nxt].get("label") or nxt).strip()
+            pkey = _pair_key(src_lbl, tgt_lbl, rtype)
             if pkey not in seen_path_keys:
                 seen_path_keys.add(pkey)
                 paths.append({
