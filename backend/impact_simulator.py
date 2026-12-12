@@ -52,8 +52,7 @@ def _synthesize_impact_brief_ar(
         try:
             from groq import Groq
             client = Groq(api_key=api_key)
-            top_lines = "
-".join(
+            top_lines = "\n".join(
                 f"- {i['legislation_title']} (?????? {i['article_number']}): ????? {i['severity']}? ?????? {','.join(i['relation_types'])}"
                 for i in impacted_items[:8]
             )
