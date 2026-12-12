@@ -20,7 +20,6 @@ def _resolve_target_node(engine: Any, node_id: str | None, article_number: str |
     clean_title = (legislation_title or "").strip()
 
     if clean_num:
-        # Prefer nodes that have outgoing/incoming graph edges when duplicate IDs exist
         matches = []
         for node in engine.nodes.values():
             art_num = str(node.get("article_number", "")).strip()
@@ -53,22 +52,16 @@ def _synthesize_impact_brief_ar(
             from groq import Groq
             client = Groq(api_key=api_key)
             top_lines = "\n".join(
-                f"- {i['legislation_title']} (?????? {i['article_number']}): ????? {i['severity']}? ?????? {','.join(i['relation_types'])}"
+                f"- {i['legislation_title']} (\u0627\u0644\u0645\u0627\u062f\u0629 {i['article_number']}): \u062a\u0635\u0646\u064a\u0641 {i['severity']}\u060c \u0639\u0644\u0627\u0642\u0627\u062a {','.join(i['relation_types'])}"
                 for i in impacted_items[:8]
             )
             prompt = (
-                "??? ?????? ?????? ????? ????. ???? ??????? ???????? ?????? (3 ??? 4 ??? ????? ?????) ???? ??? ????? ?????? ????????? ??? ???????? ????????? ????????.
-"
-                f"?????? ?????????: ?????? ({target.get('article_number')}) ?? {target.get('legislation_title')}
-"
-                f"???? ??????: {(target.get('text') or '')[:350]}
-"
-                f"?? ??????? ???????: {proposed_amendment or '????? ?????? ??? ??? ????? ??????'}
-"
-                f"???? ?????? ???????? ???????? ({len(impacted_items)} ???????):
-{top_lines}
-"
-                "???? ?????: (1) ??????? ??? ???????/????????? ????????? ?? ?????? ???????? (2) ??????? ???????? ?????? ?????? ??? ????? ???????."
+                "\u0623\u0646\u062a \u0645\u0633\u062a\u0634\u0627\u0631 \u062a\u0634\u0631\u064a\u0639\u064a \u0623\u0631\u062f\u0646\u064a \u062e\u0628\u064a\u0631. \u0627\u0643\u062a\u0628 \u062a\u062d\u0644\u064a\u0644\u0627\u064b \u062a\u0646\u0641\u064a\u0630\u064a\u0627\u064b \u0645\u0648\u062c\u0632\u0627\u064b (3 \u0625\u0644\u0649 4 \u062c\u0645\u0644 \u0639\u0631\u0628\u064a\u0629 \u062f\u0642\u064a\u0642\u0629) \u064a\u0634\u0631\u062d \u0623\u062b\u0631 \u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0645\u0627\u062f\u0629 \u0627\u0644\u0645\u0633\u062a\u0647\u062f\u0641\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u0638\u0648\u0645\u0629 \u0627\u0644\u062a\u0634\u0631\u064a\u0639\u064a\u0629 \u0627\u0644\u0645\u0631\u062a\u0628\u0637\u0629.\n"
+                f"\u0627\u0644\u0645\u0627\u062f\u0629 \u0627\u0644\u0645\u0633\u062a\u0647\u062f\u0641\u0629: \u0627\u0644\u0645\u0627\u062f\u0629 ({target.get('article_number')}) \u0645\u0646 {target.get('legislation_title')}\n"
+                f"\u0646\u0635\u0647\u0627 \u0627\u0644\u062d\u0627\u0644\u064a: {(target.get('text') or '')[:350]}\n"
+                f"\u0646\u0635 \u0627\u0644\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0645\u0642\u062a\u0631\u062d: {proposed_amendment or '\u062a\u0639\u062f\u064a\u0644 \u062a\u0634\u0631\u064a\u0639\u064a \u0639\u0627\u0645 \u0639\u0644\u0649 \u0623\u062d\u0643\u0627\u0645 \u0627\u0644\u0645\u0627\u062f\u0629'}\n"
+                f"\u0623\u0628\u0631\u0632 \u0627\u0644\u0645\u0648\u0627\u062f \u0648\u0627\u0644\u0623\u0646\u0638\u0645\u0629 \u0627\u0644\u0645\u062a\u0623\u062b\u0631\u0629 ({len(impacted_items)} \u0625\u062c\u0645\u0627\u0644\u0627\u064b):\n{top_lines}\n"
+                "\u0627\u0630\u0643\u0631 \u0628\u0648\u0636\u0648\u062d: (1) \u0627\u0644\u0645\u062e\u0627\u0637\u0631 \u0639\u0644\u0649 \u0627\u0644\u0623\u0646\u0638\u0645\u0629/\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a \u0627\u0644\u062a\u0646\u0641\u064a\u0630\u064a\u0629 \u0623\u0648 \u0627\u0644\u0645\u0648\u0627\u062f \u0627\u0644\u0645\u062d\u064a\u0644\u0629\u060c (2) \u0627\u0644\u0625\u062c\u0631\u0627\u0621 \u0627\u0644\u062a\u0634\u0631\u064a\u0639\u064a \u0627\u0644\u0648\u0627\u062c\u0628 \u0627\u062a\u062e\u0627\u0630\u0647 \u0642\u0628\u0644 \u0625\u0642\u0631\u0627\u0631 \u0627\u0644\u062a\u0639\u062f\u064a\u0644."
             )
             resp = client.chat.completions.create(
                 model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
@@ -84,20 +77,20 @@ def _synthesize_impact_brief_ar(
 
     if not impacted_items:
         return (
-            f"????? ?????? ({target.get('article_number')}) ?? ({target.get('legislation_title')}) ?? ???? ???????? ??????? ?????? ?? ????? ??????? ??????? "
-            "??? ??? ????? ??????? ???????? ???????? ??? ????? ??? ????? ?? ??????? ???????."
+            f"\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0645\u0627\u062f\u0629 ({target.get('article_number')}) \u0645\u0646 ({target.get('legislation_title')}) \u0644\u0627 \u064a\u0638\u0647\u0631 \u0627\u0631\u062a\u0628\u0627\u0637\u0627\u062a \u062a\u0634\u0631\u064a\u0639\u064a\u0629 \u0645\u0628\u0627\u0634\u0631\u0629 \u0641\u064a \u0627\u0644\u0631\u0633\u0645 \u0627\u0644\u0628\u064a\u0627\u0646\u064a \u0627\u0644\u062d\u0627\u0644\u064a\u060c "
+            "\u0648\u0645\u0639 \u0630\u0644\u0643 \u064a\u064f\u0648\u0635\u0649 \u0628\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u0642\u0631\u0627\u0631\u0627\u062a \u0627\u0644\u0648\u0632\u0627\u0631\u064a\u0629 \u0630\u0627\u062a \u0627\u0644\u0635\u0644\u0629 \u0642\u0628\u0644 \u0627\u0644\u0646\u0634\u0631 \u0641\u064a \u0627\u0644\u062c\u0631\u064a\u062f\u0629 \u0627\u0644\u0631\u0633\u0645\u064a\u0629."
         )
 
     parts = [
-        f"???? ????? ????? ???????? ?????? ?????? ({target.get('article_number')}) ?? ({target.get('legislation_title')}) ?? ???? ({len(impacted_items)}) ?? ?????? ?????."
+        f"\u064a\u0643\u0634\u0641 \u062a\u062d\u0644\u064a\u0644 \u0627\u0644\u0623\u062b\u0631 \u0627\u0644\u062a\u0634\u0631\u064a\u0639\u064a \u0644\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0645\u0627\u062f\u0629 ({target.get('article_number')}) \u0645\u0646 ({target.get('legislation_title')}) \u0639\u0646 \u062a\u0623\u062b\u0631 ({len(impacted_items)}) \u0646\u0635 \u062a\u0634\u0631\u064a\u0639\u064a \u0645\u0631\u062a\u0628\u0637."
     ]
     if critical:
-        sample = "? ".join(f"?????? ({x['article_number']}) ?? {x['legislation_title']}" for x in critical[:2])
-        parts.append(f"???? ({len(critical)}) ???? ???? ?????? ?????? ???????? ????? ????? ???????? ??? ??? ?????? ?? ?????? ?? ??????? ???????? ??????: {sample}.")
+        sample = "\u060c ".join(f"\u0627\u0644\u0645\u0627\u062f\u0629 ({x['article_number']}) \u0645\u0646 {x['legislation_title']}" for x in critical[:2])
+        parts.append(f"\u062a\u0648\u062c\u062f ({len(critical)}) \u062d\u0627\u0644\u0629 \u062d\u0631\u062c\u0629 \u062a\u0633\u062a\u0648\u062c\u0628 \u062a\u062f\u062e\u0644\u0627\u064b \u0625\u0644\u0632\u0627\u0645\u064a\u0627\u064b \u0644\u0623\u0646\u0647\u0627 \u062a\u0633\u062a\u0646\u062f \u062a\u0646\u0641\u064a\u0630\u064a\u0627\u064b \u0625\u0644\u0649 \u0647\u0630\u0647 \u0627\u0644\u0645\u0627\u062f\u0629 \u0623\u0648 \u062a\u062a\u0639\u0627\u0631\u0636 \u0645\u0639 \u0627\u0644\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0645\u0642\u062a\u0631\u062d\u060c \u0623\u0628\u0631\u0632\u0647\u0627: {sample}.")
     if high:
-        parts.append(f"??? ????? ({len(high)}) ???? ??? ?????? ????? ????? ?????? ????? ?? ??????? ??????? ?????? ????? ???????.")
+        parts.append(f"\u0643\u0645\u0627 \u0631\u064f\u0635\u062f\u062a ({len(high)}) \u0645\u0627\u062f\u0629 \u0630\u0627\u062a \u0623\u0648\u0644\u0648\u064a\u0629 \u0639\u0627\u0644\u064a\u0629 \u062a\u062a\u0636\u0645\u0646 \u0625\u062d\u0627\u0644\u0627\u062a \u0635\u0631\u064a\u062d\u0629 \u0623\u0648 \u062a\u0639\u062f\u064a\u0644\u0627\u062a \u0645\u062a\u0628\u0627\u062f\u0644\u0629 \u062a\u0633\u062a\u0648\u062c\u0628 \u062a\u0648\u062d\u064a\u062f \u0627\u0644\u0635\u064a\u0627\u063a\u0629.")
     if advisory and not critical and not high:
-        parts.append(f"???? ?????????? ???????? ({len(advisory)}) ???? ??????? ??????? ?????? ?????? ???????? ????? ?????? ??????.")
+        parts.append(f"\u062c\u0645\u064a\u0639 \u0627\u0644\u0627\u0631\u062a\u0628\u0627\u0637\u0627\u062a \u0627\u0644\u0645\u0631\u0635\u0648\u062f\u0629 ({len(advisory)}) \u062a\u0645\u062b\u0644 \u062a\u0642\u0627\u0637\u0639\u0627\u062a \u0645\u0648\u0636\u0648\u0639\u064a\u0629 \u062a\u0633\u062a\u062f\u0639\u064a \u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0633\u062a\u0634\u0627\u0631\u064a\u0629 \u0644\u0636\u0645\u0627\u0646 \u0627\u0646\u0633\u062c\u0627\u0645 \u0627\u0644\u0646\u0635\u0648\u0635.")
     return " ".join(parts)
 
 
@@ -111,7 +104,7 @@ def simulate_legislative_impact(
 ) -> dict[str, Any]:
     target = _resolve_target_node(engine, node_id, article_number, legislation_title)
     if not target:
-        raise ValueError("???? ?????? ??? ?????? ????????? ???????? ?? ????? ???????? ?????????.")
+        raise ValueError("\u062a\u0639\u0630\u0631 \u0627\u0644\u0639\u062b\u0648\u0631 \u0639\u0644\u0649 \u0627\u0644\u0645\u0627\u062f\u0629 \u0627\u0644\u0645\u0633\u062a\u0647\u062f\u0641\u0629 \u0628\u0627\u0644\u062a\u0639\u062f\u064a\u0644 \u0641\u064a \u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u062a\u0634\u0631\u064a\u0639\u064a\u0629.")
 
     tid = target["id"]
     chain = engine.trace_impact_chain(tid, max_depth=max_depth)
@@ -131,7 +124,6 @@ def simulate_legislative_impact(
                 if p.get("note"):
                     entry["notes"].append(p["note"])
 
-    # Include ALL direct neighbors (implements, incoming_implements, references, incoming_references, overlaps_with, etc.)
     for edge in engine.adjacency.get(tid, []):
         nxt = edge.get("target")
         if nxt and nxt in engine.nodes and nxt != tid:
@@ -178,15 +170,16 @@ def simulate_legislative_impact(
         if has_deontic_clash or any(r in rels for r in ("incoming_implements", "implements", "incoming_issued_under")):
             severity = "CRITICAL_REVIEW"
             if has_deontic_clash:
-                action_ar = f"????? ?????? ????? ?? ??????? ???????: {deontic_finding.get('explanation_ar') or '??? ????? ???? ?? ??????? ??? ?????? ??????.'}"
+                expl = deontic_finding.get("explanation_ar") or "\u064a\u062c\u0628 \u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0646\u0635 \u0623\u0648 \u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u0647\u0630\u0647 \u0627\u0644\u0645\u0627\u062f\u0629 \u0635\u0631\u0627\u062d\u0629\u064b."
+                action_ar = f"\u062a\u0639\u0627\u0631\u0636 \u062f\u064a\u0648\u0646\u062a\u064a \u0645\u0628\u0627\u0634\u0631 \u0645\u0639 \u0627\u0644\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0645\u0642\u062a\u0631\u062d: {expl}"
             else:
-                action_ar = "?????? ???????: ???? ????? ?? ??????? ????? ???????? ???? ?????? ??? ???? ????? ???????? ??? ???????."
+                action_ar = "\u0645\u0631\u0627\u062c\u0639\u0629 \u0625\u0644\u0632\u0627\u0645\u064a\u0629: \u062a\u0648\u062c\u062f \u0623\u0646\u0638\u0645\u0629 \u0623\u0648 \u062a\u0639\u0644\u064a\u0645\u0627\u062a \u0635\u0627\u062f\u0631\u0629 \u0627\u0633\u062a\u0646\u0627\u062f\u0627\u064b \u0644\u0647\u0630\u0647 \u0627\u0644\u0645\u0627\u062f\u0629 \u0648\u0642\u062f \u062a\u0641\u0642\u062f \u0633\u0646\u062f\u0647\u0627 \u0627\u0644\u062a\u0634\u0631\u064a\u0639\u064a \u0639\u0646\u062f \u0627\u0644\u062a\u0639\u062f\u064a\u0644."
         elif any(r in rels for r in ("amends", "incoming_amends", "repeals", "incoming_repeals", "contradicts", "possible_implicit_repeal", "references", "incoming_references")):
             severity = "HIGH_REVIEW"
-            action_ar = "?????? ?????? ????? ????????: ???? ????? ??????? ?? ????? ????? ?????? ????? ???????? ?????? ?????????."
+            action_ar = "\u0645\u0631\u0627\u062c\u0639\u0629 \u0635\u064a\u0627\u063a\u064a\u0629 \u0639\u0627\u0644\u064a\u0629 \u0627\u0644\u0623\u0648\u0644\u0648\u064a\u0629: \u064a\u0648\u062c\u062f \u0625\u062d\u0627\u0644\u0629 \u062a\u0634\u0631\u064a\u0639\u064a\u0629 \u0623\u0648 \u062a\u0639\u062f\u064a\u0644 \u0645\u0631\u062a\u0628\u0637 \u064a\u0633\u062a\u0648\u062c\u0628 \u062a\u062d\u062f\u064a\u062b \u0627\u0644\u0625\u062d\u0627\u0644\u0627\u062a \u0648\u062a\u0648\u062d\u064a\u062f \u0627\u0644\u0645\u0635\u0637\u0644\u062d\u0627\u062a."
         else:
             severity = "ADVISORY_REVIEW"
-            action_ar = "?????? ????????: ????? ?????? ?? ?????? ????????? ???????? ????? ??? ??????????."
+            action_ar = "\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0633\u062a\u0634\u0627\u0631\u064a\u0629: \u062a\u0642\u0627\u0637\u0639 \u0645\u0648\u0636\u0648\u0639\u064a \u0645\u0639 \u0627\u0644\u0645\u0627\u062f\u0629 \u0627\u0644\u0645\u0633\u062a\u0647\u062f\u0641\u0629 \u0628\u0627\u0644\u062a\u0639\u062f\u064a\u0644 \u0644\u0636\u0645\u0627\u0646 \u0639\u062f\u0645 \u0627\u0644\u0627\u0632\u062f\u0648\u0627\u062c\u064a\u0629."
 
         impacted_items.append({
             "article_id": nid,
