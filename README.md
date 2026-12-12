@@ -204,6 +204,7 @@ FastAPI automatically serves interactive Swagger UI at `/docs` and ReDoc at `/re
 | `GET` | `/articles` | Search and filter articles by keyword, legislation title, or status |
 | `GET` | `/articles/{identifier}` | Retrieve full text, metadata, and direct relations for a single article |
 | `POST` | `/ask` | Grounded Hybrid GraphRAG legal Q&A endpoint |
+| `POST` | `/impact/simulate` | Simulate downstream & upstream legislative ripple effects (*"What Happens If?"*) |
 | `POST` | `/audit` | AI conflict & overlap audit for proposed legislative draft text |
 | `POST` | `/ingest/text` | Ingest raw Arabic legislative text, segment into articles, and update graph |
 | `POST` | `/ingest/file` | Upload a PDF legislation file for extraction, AI repair, and indexing |
@@ -217,6 +218,7 @@ FastAPI automatically serves interactive Swagger UI at `/docs` and ReDoc at `/re
 Meeiar-qanoon-graph/
 |-- backend/                  # FastAPI server, Knowledge Graph engine & AI pipeline
 |   |-- app.py                # REST API endpoints, CORS middleware & request validation
+|   |-- impact_simulator.py   # "What Happens If?" legislative amendment ripple-effect simulator
 |   |-- conflict_analyzer.py  # 3-tier Deontic conflict vs. overlap vs. similarity engine
 |   |-- graph_engine.py       # 3-tier Knowledge Graph builder, BFS impact tracer & GraphRAG
 |   |-- ai_ingest.py          # Multi-backend PDF extractor & Groq text restoration

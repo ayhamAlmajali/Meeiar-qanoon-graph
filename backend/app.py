@@ -579,3 +579,26 @@ def validate_audit_human(req: HumanValidationRequest) -> dict[str, Any]:
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+class ImpactSimulationRequest(BaseModel):
+    node_id: str | None = Field(default=None, max_length=120)
+    article_number: str | None = Field(default=None, max_length=40)
+    legislation_title: str | None = Field(default=None, max_length=240)
+    proposed_amendment_text: str = Field(default="", max_length=4000)
+    max_depth: int = Field(default=3, ge=1, le=5)
+
+
+@app.post("/impact/simulate", dependencies=[Depends(enforce_rate_limit)])
+def simulate_impact_endpoint(req: ImpactSimulationRequest) -> dict[str, Any]:
+    try:
+        return simulate_legislative_impact(
+            engine=get_engine(),
+            node_id=req.node_id,
+            article_number=req.article_number,
+            legislation_title=req.legislation_title,
+            proposed_amendment_text=req.proposed_amendment_text,
+            max_depth=req.max_depth,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

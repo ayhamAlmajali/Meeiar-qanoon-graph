@@ -80,8 +80,30 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
     assert val_block["validation_status"] == "APPROVED_BY_LEGAL"
 
 
+
+
+def test_what_happens_if_impact_simulator():
+    client = TestClient(app)
+    res = client.post(
+        "/impact/simulate",
+        json={
+            "article_number": "5",
+            "legislation_title": "\u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0639\u0645\u0644",
+            "proposed_amendment_text": "\u064a\u062c\u0648\u0632 \u062a\u0646\u0638\u064a\u0645 \u0634\u0631\u0648\u0637 \u0627\u0644\u0639\u0645\u0644 \u0627\u0644\u0645\u0631\u0646 \u0628\u0645\u0648\u062c\u0628 \u062a\u0639\u0644\u064a\u0645\u0627\u062a \u062e\u0627\u0635\u0629.",
+            "max_depth": 3,
+        },
+    )
+    assert res.status_code == 200, f"Unexpected status {res.status_code}: {res.text}"
+    body = res.json()
+    assert body["scenario"] == "WHAT_HAPPENS_IF"
+    assert "target_article" in body
+    assert "metrics" in body
+    assert isinstance(body["impacted_provisions"], list)
+
+
 if __name__ == "__main__":
     test_benchmark_zero_false_positives_and_negatives()
     test_deontic_negation_guard()
     test_four_validation_pillars_and_human_signoff_endpoint()
-    print("ALL 3 MEEIAR REGRESSION & VERIFICATION TESTS PASSED!")
+    test_what_happens_if_impact_simulator()
+    print("ALL 4 MEEIAR REGRESSION & VERIFICATION TESTS PASSED!")
