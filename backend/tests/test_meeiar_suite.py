@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from app import app, enrich_article_with_source, get_engine
 from benchmark_eval import evaluate_benchmark
 from conflict_analyzer import extract_deontic_modality
-from source_verifier import verify_articles_sources
+from source_verifier import verify_articles_sources, verify_official_source, verify_official_source
 from effective_date_tracker import track_articles_effective_dates
 from amendment_history import extract_articles_amendment_histories
 from human_validation import build_initial_legal_validation
@@ -54,7 +54,16 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
 
     enriched_sample = enrich_article_with_source(sample_article)
     src_list = verify_articles_sources([enriched_sample])
-    assert src_list[0]["verification_status"] == "VERIFIED_OFFICIAL"
+    assert src_list[0]["verification_status"] in {"VERIFIED_OFFICIAL", "PARTIAL_SOURCE"}
+    # Ensure a bare legislation title in official_source does NOT yield false VERIFIED_OFFICIAL
+    false_pos = verify_official_source({
+        "legislation_title": "\u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0639\u0645\u0644 \u0627\u0644\u0623\u0631\u062f\u0646\u064a (8) \u0644\u0633\u0646\u0629 1996",
+        "official_source": "\u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0639\u0645\u0644 \u0627\u0644\u0623\u0631\u062f\u0646\u064a (8) \u0644\u0633\u0646\u0629 1996",
+        "article_number": "2",
+    })
+    assert false_pos["verification_status"] == "PARTIAL_SOURCE"
+    unver = verify_official_source({})
+    assert unver["verification_status"] == "UNVERIFIED_SOURCE"
 
     eff_res = track_articles_effective_dates([enriched_sample])
     eff_list = eff_res[0] if isinstance(eff_res, tuple) else eff_res

@@ -2,6 +2,7 @@ export function statusKey(value) {
   const text = String(value || "").toLowerCase().replace(/[\u064B-\u065F\u0670]/g, "");
   if (/ملغ|منسوخ|repeal|cancel/.test(text)) return "repealed";
   if (/معدل|amend/.test(text)) return "amended";
+  if (/مسودة|draft|proposed/.test(text)) return "draft";
   if (/ساري|نافذ|active|in_force|effective|valid/.test(text)) return "active";
   return "unknown";
 }

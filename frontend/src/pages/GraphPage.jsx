@@ -66,7 +66,11 @@ function nodeLabel(node) {
 
 function nodeStatusClass(status) {
   const key = statusKey(status);
-  return key === "repealed" ? "node-repealed" : key === "amended" ? "node-amended" : key === "active" ? "node-active" : "node-unknown";
+  if (key === "repealed") return "node-repealed";
+  if (key === "amended") return "node-amended";
+  if (key === "draft") return "node-draft";
+  if (key === "active") return "node-active";
+  return "node-unknown";
 }
 
 function applyImpactHighlight(graph, selectedId, impact, nodeMap) {
@@ -306,12 +310,12 @@ function GraphCanvas({
           selector: "node",
           style: {
             "shape": "round-rectangle",
-            "background-color": "#EAF5EF",
-            "border-color": "#2E785D",
-            "border-width": 1.6,
+            "background-color": "#FFFFFF",
+            "border-color": "#233863",
+            "border-width": 2,
             "label": "data(label)",
             "font-family": "IBM Plex Sans Arabic, sans-serif",
-            "font-size": 13.5,
+            "font-size": 14,
             "font-weight": 600,
             "color": "#162544",
             "text-wrap": "wrap",
@@ -321,7 +325,8 @@ function GraphCanvas({
             "width": `mapData(degree, 0, ${maxDegree}, 228, 270)`,
             "height": `mapData(degree, 0, ${maxDegree}, 88, 100)`,
             "padding": "10px",
-            "text-outline-width": 0,
+            "text-outline-width": 1,
+            "text-outline-color": "#FFFFFF",
             "overlay-opacity": 0,
             "transition-property": "background-color, border-color, border-width, opacity",
             "transition-duration": "160ms"
@@ -332,8 +337,16 @@ function GraphCanvas({
           style: { "background-color": "#FCECEB", "border-color": "#A63A31", "color": "#73231C" }
         },
         {
+          selector: "node.node-active",
+          style: { "background-color": "#EAF5EF", "border-color": "#1F5E48", "color": "#162544" }
+        },
+        {
           selector: "node.node-amended",
           style: { "background-color": "#FDF4E3", "border-color": "#B48332", "color": "#6E4810" }
+        },
+        {
+          selector: "node.node-draft",
+          style: { "background-color": "#EEF0FA", "border-color": "#5D6BA3", "border-style": "dashed", "color": "#2D3564" }
         },
         {
           selector: "node.node-unknown",
@@ -381,6 +394,8 @@ function GraphCanvas({
         { selector: "edge.edge-overlap", style: { "line-color": "#7957A4", "target-arrow-color": "#7957A4", "width": 1.9, "line-style": "solid" } },
         { selector: "edge.edge-reference", style: { "line-color": "#315F9E", "target-arrow-color": "#315F9E", "width": 2.1, "line-style": "dotted" } },
         { selector: "edge.edge-implementation", style: { "line-color": "#23816B", "target-arrow-color": "#23816B", "width": 2.2, "line-style": "dashed" } },
+        { selector: "edge.edge-contradiction", style: { "line-color": "#932E26", "target-arrow-color": "#932E26", "width": 3, "line-style": "solid" } },
+        { selector: "edge.edge-link", style: { "line-color": "#718096", "target-arrow-color": "#718096", "width": 1.8, "line-style": "dotted" } },
         { selector: "node:selected", style: { "border-color": "#162544", "border-width": 4, "background-blacken": -0.05 } },
         { selector: "node.hovered", style: { "border-color": "#B48332", "border-width": 3, "z-index": 7 } },
         { selector: "node.impact-node", style: { "background-color": "#DFF2E8", "border-color": "#1F5E48", "border-width": 3, "z-index": 5 } },
@@ -566,7 +581,7 @@ export default function GraphPage() {
   }, [nodes, search]);
 
   const visibleStats = useMemo(() => {
-    const stats = { active: 0, amended: 0, repealed: 0, external: 0 };
+    const stats = { active: 0, amended: 0, repealed: 0, draft: 0, external: 0 };
     visibleNodes.forEach((node) => {
       if (node.kind === "external_ref") {
         stats.external += 1;
@@ -576,6 +591,7 @@ export default function GraphPage() {
       if (key === "active") stats.active += 1;
       else if (key === "amended") stats.amended += 1;
       else if (key === "repealed") stats.repealed += 1;
+      else if (key === "draft") stats.draft += 1;
     });
     return stats;
   }, [visibleNodes]);
@@ -783,6 +799,8 @@ export default function GraphPage() {
   const resetGraph = () => {
     const graph = graphRef.current;
     if (!graph) return;
+    resetFilters();
+    clearGraphSelection();
     startVisibleLayout(graph, visibleLayoutRef);
   };
 
@@ -907,6 +925,7 @@ export default function GraphPage() {
                 <option value="active">ساري</option>
                 <option value="amended">معدّل</option>
                 <option value="repealed">ملغى</option>
+                <option value="draft">مسودة</option>
               </select>
             </label>
             <label className="filter-field">
@@ -1071,16 +1090,27 @@ export default function GraphPage() {
               </div>
               {fullscreenError && <p className="inline-error mt-2" role="alert">{fullscreenError}</p>}
 
-              <div className="graph-legend">
-                <span><i className="legend-node legend-active" />مادة سارية</span>
-                <span><i className="legend-node legend-amended" />معدّلة</span>
-                <span><i className="legend-node legend-repealed" />ملغاة</span>
-                <span><i className="legend-node legend-external" />مرجع خارجي</span>
-                <span><i className="legend-line legend-repeal" />إلغاء / نسخ</span>
-                <span><i className="legend-line legend-amendment" />تعديل</span>
-                <span><i className="legend-line legend-overlap" />تداخل</span>
-                <span><i className="legend-line legend-reference" />إحالة</span>
-                <span><i className="legend-line legend-implementation" />تنفيذ / تطبيق</span>
+              <div className="graph-legend" aria-label="مفتاح الخريطة">
+                <section className="graph-legend-section">
+                  <strong>حالة العقد</strong>
+                  <div>
+                    <span><i className="legend-node legend-active" />سارية</span>
+                    <span><i className="legend-node legend-amended" />معدّلة</span>
+                    <span><i className="legend-node legend-repealed" />ملغاة</span>
+                    <span><i className="legend-node legend-draft" />مسودة</span>
+                    <span><i className="legend-node legend-external" />مرجع خارجي</span>
+                  </div>
+                </section>
+                <section className="graph-legend-section">
+                  <strong>أنواع العلاقات</strong>
+                  <div>
+                    <span><i className="legend-line legend-repeal" />إلغاء / نسخ</span>
+                    <span><i className="legend-line legend-amendment" />تعديل</span>
+                    <span><i className="legend-line legend-overlap" />تداخل</span>
+                    <span><i className="legend-line legend-reference" />إحالة</span>
+                    <span><i className="legend-line legend-implementation" />تنفيذ / تطبيق</span>
+                  </div>
+                </section>
               </div>
 
               <details className="graph-accessible-list">
@@ -1171,6 +1201,10 @@ export default function GraphPage() {
                       <div className="flex items-center justify-between rounded-lg bg-[#fceceb] px-3 py-2 text-[#a63a31]">
                         <span>ملغاة</span>
                         <strong>{visibleStats.repealed.toLocaleString("ar")}</strong>
+                      </div>
+                      <div className="flex items-center justify-between rounded-lg bg-[#eef0fa] px-3 py-2 text-[#4e5687]">
+                        <span>مسودة</span>
+                        <strong>{visibleStats.draft.toLocaleString("ar")}</strong>
                       </div>
                       <div className="flex items-center justify-between rounded-lg bg-[#edf2fa] px-3 py-2 text-[#23477c]">
                         <span>مراجع خارجية</span>

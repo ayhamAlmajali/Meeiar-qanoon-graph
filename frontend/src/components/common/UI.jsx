@@ -174,6 +174,7 @@ const statusMeta = [
   { match: /ساري|نافذ|active|in_force|effective|valid/i, label: "ساري", className: "badge-success" },
   { match: /ملغ|منسوخ|repeal|cancel|inactive/i, label: "ملغى", className: "badge-danger" },
   { match: /معدل|معدّل|amend/i, label: "معدّل", className: "badge-warning" },
+  { match: /مسودة|draft|proposed/i, label: "مسودة", className: "badge-info" },
   { match: /مرجع خارجي/i, label: "مرجع خارجي", className: "badge-neutral" }
 ];
 

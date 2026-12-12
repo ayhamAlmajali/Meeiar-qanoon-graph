@@ -23,6 +23,21 @@ const RELATION_METADATA = Object.freeze({
     shortDefinition: "تعديل تشريعي: نص يُغيّر صياغة أو نطاق أو شروط المادة السابقة دون إلغائها بالكامل.",
     detectionBasis: "تم الاستخراج آلياً من نص المادة لوجود صيغة تعديل أو استبدال صريحة.",
     detectionMethod: "rule_based"
+  }),
+  contradicts: Object.freeze({
+    shortDefinition: "تعارض تشريعي: يختلف النصان في ترتيب أو حظر أو إلزام لا يجتمعان في التطبيق.",
+    detectionBasis: "تم استنتاج التعارض من تحليل الصياغة الديونتية أو نصوص الإلغاء والتعارض المسجلة.",
+    detectionMethod: "rule_based"
+  }),
+  issued_under: Object.freeze({
+    shortDefinition: "صدور بمقتضى: مادة تنفيذية أو أداة فرعية صدرت استناداً إلى مادة تشريع رئيسية.",
+    detectionBasis: "ربط هيكلي موثق بين الأداة التنفيذية والتشريع الذي أنشأ صلاحية إصدارها.",
+    detectionMethod: "structural"
+  }),
+  details_or_links: Object.freeze({
+    shortDefinition: "تفصيل أو ارتباط تشريعي: تربط المادة مادة أخرى للتنظيم أو التفصيل دون تصنيف إلغاء أو تعديل صريح.",
+    detectionBasis: "تم الاستخراج من بنية النصوص أو ارتباطاتها المسجلة في قاعدة المعرفة.",
+    detectionMethod: "rule_based"
   })
 });
 
@@ -96,6 +111,41 @@ const RELATION_CONFIG = Object.freeze({
     edgeClassName: "edge-amendment",
     color: "#B48332",
     direction: "علاقة واردة"
+  },
+  contradicts: {
+    label: "يتعارض مع",
+    className: "relation-contradiction",
+    edgeClassName: "edge-contradiction",
+    color: "#932E26",
+    direction: "جهة التعارض"
+  },
+  incoming_contradicts: {
+    label: "يتعارض معه",
+    className: "relation-contradiction",
+    edgeClassName: "edge-contradiction",
+    color: "#932E26",
+    direction: "علاقة واردة"
+  },
+  issued_under: {
+    label: "صدر بمقتضى",
+    className: "relation-implementation",
+    edgeClassName: "edge-implementation",
+    color: "#23816B",
+    direction: "جهة الصدور"
+  },
+  incoming_issued_under: {
+    label: "صدر بمقتضاه",
+    className: "relation-implementation",
+    edgeClassName: "edge-implementation",
+    color: "#23816B",
+    direction: "علاقة واردة"
+  },
+  details_or_links: {
+    label: "تفصيل أو ارتباط",
+    className: "relation-links",
+    edgeClassName: "edge-link",
+    color: "#718096",
+    direction: "ربط تشريعي"
   }
 });
 

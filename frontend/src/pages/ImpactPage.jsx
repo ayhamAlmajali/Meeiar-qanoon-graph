@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { usePageActions } from "../context/PageActionsContext";
 import { api, getErrorMessage, simulateLegislativeImpact } from "../services/api";
-import { getRelationMetadata } from "../config/relations";
 import {
   Button,
   EmptyState,
@@ -15,9 +14,9 @@ import {
 } from "../components/common/UI";
 
 const presets = [
-  { title: "تعديل المادة 5 من قانون العمل الأردني", legislation_title: "قانون العمل", article_number: "2" },
-  { title: "تعديل المادة 75 من قانون العمل (تشغيل الأحداث)", legislation_title: "قانون العمل", article_number: "78" },
-  { title: "تعديل المادة 6 من نظام العمل المرن", legislation_title: "نظام العمل المرن", article_number: "9" }
+  { title: "تعديل المادة 5 من قانون العمل الأردني", legislation_title: "قانون العمل", article_number: "5" },
+  { title: "تعديل المادة 75 من قانون العمل (تشغيل الأحداث)", legislation_title: "قانون العمل", article_number: "75" },
+  { title: "تعديل المادة 6 من نظام العمل المرن", legislation_title: "نظام العمل المرن", article_number: "6" }
 ];
 
 const severityMeta = {
@@ -110,7 +109,6 @@ function ImpactPathFlow({ paths, nodes, provisions, onOpen, onSelect }) {
     return <EmptyState title="لا توجد سلاسل أثر مسجلة" description="لم تُرجع الخدمة مسارات انتشار لهذه المحاكاة." icon="timeline" />;
   }
 
-  const nodeMap = new Map(nodes.map((node) => [String(node.id), node]));
   const labelMap = new Map(nodes.map((node) => [String(node.label || ""), node]));
 
   const findIdentifier = (label) => {
@@ -138,7 +136,6 @@ function ImpactPathFlow({ paths, nodes, provisions, onOpen, onSelect }) {
           <div className="impact-depth-heading"><span>العمق {depth.toLocaleString("ar")}</span></div>
           <div className="impact-path-grid">
             {entries.map(({ path, index }) => {
-              const relation = getRelationMetadata(path?.relation_type);
               const sourceId = findIdentifier(path?.from);
               const targetId = findIdentifier(path?.to);
               return (
