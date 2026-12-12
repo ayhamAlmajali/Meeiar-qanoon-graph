@@ -6,13 +6,13 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from fastapi.testclient import TestClient
-from app import app, enrich_article_with_source
+from app import app, enrich_article_with_source, get_engine
 from benchmark_eval import evaluate_benchmark
 from conflict_analyzer import extract_deontic_modality
 from source_verifier import verify_articles_sources
 from effective_date_tracker import track_articles_effective_dates
 from amendment_history import extract_articles_amendment_histories
-from human_validation import build_initial_legal_validation, record_human_legal_validation
+from human_validation import build_initial_legal_validation
 
 
 def test_benchmark_zero_false_positives_and_negatives():
@@ -29,15 +29,15 @@ def test_benchmark_zero_false_positives_and_negatives():
 
 
 def test_deontic_negation_guard():
-    prohibited = extract_deontic_modality("لا يجوز تشغيل الحدث في الأعمال الخطرة.")
+    prohibited = extract_deontic_modality("\u0644\u0627 \u064a\u062c\u0648\u0632 \u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u062d\u062f\u062b \u0641\u064a \u0627\u0644\u0623\u0639\u0645\u0627\u0644 \u0627\u0644\u062e\u0637\u0631\u0629.")
     assert "PROHIBITION" in prohibited["modalities"]
     assert "PERMISSION" not in prohibited["modalities"]
 
-    ocr_prohibited = extract_deontic_modality("ال يجوز بأي حال تشغيل الحدث.")
+    ocr_prohibited = extract_deontic_modality("\u0627\u0644 \u064a\u062c\u0648\u0632 \u0628\u0623\u064a \u062d\u0627\u0644 \u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u062d\u062f\u062b.")
     assert "PROHIBITION" in ocr_prohibited["modalities"]
     assert "PERMISSION" not in ocr_prohibited["modalities"]
 
-    permitted = extract_deontic_modality("يجوز للعامل تقديم طلب العمل المرن.")
+    permitted = extract_deontic_modality("\u064a\u062c\u0648\u0632 \u0644\u0644\u0639\u0627\u0645\u0644 \u062a\u0642\u062f\u064a\u0645 \u0637\u0644\u0628 \u0627\u0644\u0639\u0645\u0644 \u0627\u0644\u0645\u0631\u0646.")
     assert "PERMISSION" in permitted["modalities"]
 
 
@@ -72,7 +72,12 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
     client = TestClient(app)
     res = client.post(
         "/audit/validate",
-        json={'validation_status': 'APPROVED_BY_LEGAL', 'reviewer_name': 'مستشار قانوني', 'reviewer_role': 'مدقق تشريعي', 'notes_ar': 'اعتماد نهائي'},
+        json={
+            "validation_status": "APPROVED_BY_LEGAL",
+            "reviewer_name": "\u0645\u0633\u062a\u0634\u0627\u0631 \u0642\u0627\u0646\u0648\u0646\u064a",
+            "reviewer_role": "\u0645\u062f\u0642\u0642 \u062a\u0634\u0631\u064a\u0639\u064a",
+            "notes_ar": "\u0627\u0639\u062a\u0645\u0627\u062f \u0646\u0647\u0627\u0626\u064a",
+        },
     )
     assert res.status_code == 200, f"Unexpected status {res.status_code}: {res.text}"
     body = res.json()
@@ -80,14 +85,12 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
     assert val_block["validation_status"] == "APPROVED_BY_LEGAL"
 
 
-
-
-def test_what_happens_if_impact_simulator():
+def test_what_happens_if_impact_simulator_and_deduplication():
     client = TestClient(app)
     res = client.post(
         "/impact/simulate",
         json={
-            "article_number": "5",
+            "article_number": "2",
             "legislation_title": "\u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0639\u0645\u0644",
             "proposed_amendment_text": "\u064a\u062c\u0648\u0632 \u062a\u0646\u0638\u064a\u0645 \u0634\u0631\u0648\u0637 \u0627\u0644\u0639\u0645\u0644 \u0627\u0644\u0645\u0631\u0646 \u0628\u0645\u0648\u062c\u0628 \u062a\u0639\u0644\u064a\u0645\u0627\u062a \u062e\u0627\u0635\u0629.",
             "max_depth": 3,
@@ -96,14 +99,34 @@ def test_what_happens_if_impact_simulator():
     assert res.status_code == 200, f"Unexpected status {res.status_code}: {res.text}"
     body = res.json()
     assert body["scenario"] == "WHAT_HAPPENS_IF"
-    assert "target_article" in body
-    assert "metrics" in body
-    assert isinstance(body["impacted_provisions"], list)
+    assert body["metrics"]["total_impacted"] >= 1
+    assert len(body["impact_paths"]) >= 1
+
+    seen = set()
+    for p in body["impact_paths"]:
+        rel = (p.get("relation_type") or "").removeprefix("incoming_")
+        pair = tuple(sorted((p["from"], p["to"]))) if rel == "overlaps_with" else (p["from"], p["to"])
+        key = (pair, rel)
+        assert key not in seen, f"Duplicate impact path detected: {p}"
+        seen.add(key)
+
+
+def test_graph_label_edge_deduplication():
+    eng = get_engine()
+    seen = set()
+    for edge in eng.edges:
+        rtype = edge["relation_type"]
+        s_lbl = edge["source_label"]
+        t_lbl = edge["target_label"]
+        key = (tuple(sorted((s_lbl, t_lbl))), rtype) if rtype == "overlaps_with" else (s_lbl, t_lbl, rtype)
+        assert key not in seen, f"Duplicate label-level graph edge found: {edge}"
+        seen.add(key)
 
 
 if __name__ == "__main__":
     test_benchmark_zero_false_positives_and_negatives()
     test_deontic_negation_guard()
     test_four_validation_pillars_and_human_signoff_endpoint()
-    test_what_happens_if_impact_simulator()
-    print("ALL 4 MEEIAR REGRESSION & VERIFICATION TESTS PASSED!")
+    test_what_happens_if_impact_simulator_and_deduplication()
+    test_graph_label_edge_deduplication()
+    print("ALL 5 MEEIAR REGRESSION & VERIFICATION TESTS PASSED!")
