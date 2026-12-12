@@ -334,6 +334,19 @@ Open `http://localhost:5173` in your browser to explore **Ma'yar**.
 
 ---
 
+## Benchmark, System Suite & Recent Updates
+
+- **Full-Corpus System Suite (`backend/test_system.py`):** **250 test cases** evaluating Information Retrieval (`IR`), Knowledge Graph traversal, and Out-of-Distribution (`OOD`) guard behavior across the legislative corpus.
+- **Conflict & Classification Benchmark (`backend/benchmark_dataset.json` & `backend/benchmark_report.json`):** **29 deterministic cases** covering actual legal conflicts (`ACTUAL_LEGAL_CONFLICT`), overlapping provisions (`OVERLAPPING_PROVISION`), and non-conflicting similarity (`SEMANTIC_SIMILARITY_ONLY`), including held-out cases (`BM-HO-01` to `BM-HO-05`) and source/rationale metadata:
+  - **Expert-Reviewed Cases:** `0 / 29` (pending formal legal expert sign-off; results reflect internal deterministic evaluation rather than certified legal validation).
+  - **Conflict Detection Matrix:** `TP = 8`, `FP = 0`, `TN = 21`, `FN = 0`.
+  - **Metrics:** `Precision = 1.0`, `Recall = 1.0`, `F1 Score = 1.0`, `Conflict Detection Accuracy = 1.0`, `Top Classification Accuracy = 0.931`.
+- **Recent Platform Refinements:**
+  - Fixed quick-simulation presets and `node_id` / `article_number` resolution in `ImpactPage.jsx`.
+  - Hardened backend reachability handling in `AppContext.jsx` (`offline` when primary and fallback probes fail) and configured `VITE_API_URL` support in `api.js` for Vercel deployment.
+
+---
+
 ## Author
 
 **Ayham Al-Majali**
