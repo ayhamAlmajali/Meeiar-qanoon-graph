@@ -24,6 +24,7 @@ from amendment_history import extract_amendment_history
 from human_validation import build_initial_legal_validation, record_human_legal_validation
 from graph_engine import PROJECT_ROOT, QanoonGraphEngine, enrich_article_with_source, load_legislations
 from llm_client import generate_json
+from impact_simulator import simulate_legislative_impact
 
 try:
     from reranker import get_reranker, rerank_articles
