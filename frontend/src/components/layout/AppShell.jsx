@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import { PageActionsProvider } from "../../context/PageActionsContext";
+import { api } from "../../services/api";
 import ArticleDetailDialog from "../legislation/ArticleDetailDialog";
 import { Icon, NavLinkItem } from "../common/UI";
 
@@ -118,14 +119,24 @@ export default function AppShell() {
             </div>
           </header>
 
-          {health.status === "offline" && (
+          {!api.baseUrl ? (
+            <div className="connection-banner" role="alert">
+              <div className="connection-banner-body">
+                <Icon name="alert" size={20} />
+                <div>
+                  <strong>إعداد عنوان خدمة الواجهة غير مكتمل</strong>
+                  <p>اضبط متغير البيئة VITE_API_URL بعنوان خادم الواجهة الخلفية، ثم أعد بناء الواجهة.</p>
+                </div>
+              </div>
+            </div>
+          ) : health.status === "offline" && (
             <div className="connection-banner" role="alert">
               <div className="connection-banner-body">
                 <Icon name="alert" size={20} />
                 <div>
                   <strong>تعذّر الوصول إلى خدمة معيار</strong>
                   <p>
-                    تحقق من تشغيل FastAPI على <bdi dir="ltr">{import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}</bdi>. ستُحدّث حالة الاتصال تلقائياً.
+                    تحقق من تشغيل FastAPI على <bdi dir="ltr">{api.baseUrl}</bdi>. ستُحدّث حالة الاتصال تلقائياً.
                   </p>
                 </div>
               </div>

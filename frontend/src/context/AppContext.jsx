@@ -4,45 +4,48 @@ import { api } from "../services/api";
 const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
-  const [health, setHealth] = useState({ status: "online", checkedAt: Date.now() });
+  const [health, setHealth] = useState({ status: "checking", checkedAt: null });
   const [refreshVersion, setRefreshVersion] = useState(0);
 
   const refreshData = useCallback(() => setRefreshVersion((value) => value + 1), []);
 
   useEffect(() => {
     let active = true;
-    let controller;
-    let timeoutId;
+    let activeController = null;
+    let checkInProgress = false;
+
+    const checkEndpoint = async (check) => {
+      activeController = new AbortController();
+      const timeoutId = window.setTimeout(() => activeController?.abort(), 15000);
+      try {
+        const result = await check({ signal: activeController.signal });
+        if (result?.status !== "ok" && result?.status !== "running") {
+          throw new Error("استجابة فحص الخدمة غير صالحة.");
+        }
+      } finally {
+        window.clearTimeout(timeoutId);
+        activeController = null;
+      }
+    };
 
     const checkHealth = async () => {
-      controller = new AbortController();
-      timeoutId = window.setTimeout(() => controller.abort(), 15000);
+      if (!active || checkInProgress) return;
+      checkInProgress = true;
+      setHealth((current) => ({ ...current, status: "checking" }));
       try {
-        const result = await api.health({ signal: controller.signal });
-        window.clearTimeout(timeoutId);
-        if (active) {
-          setHealth({
-            status: result?.status === "ok" || result?.status === "running" ? "online" : "online",
-            checkedAt: Date.now()
-          });
-        }
-      } catch (_err) {
-        window.clearTimeout(timeoutId);
         try {
-          const fallbackRes = await fetch("https://qanoon-graph.onrender.com/health", {
-            method: "GET",
-            cache: "no-store"
-          });
-          if (active && fallbackRes.ok) {
-            setHealth({ status: "online", checkedAt: Date.now() });
-            return;
-          }
-        } catch (_fallbackErr) {
-          // ignore
+          await checkEndpoint(api.health);
+        } catch (_primaryError) {
+          if (!active) return;
+          await checkEndpoint(api.fallbackHealth);
         }
         if (active) {
           setHealth({ status: "online", checkedAt: Date.now() });
         }
+      } catch (_error) {
+        if (active) setHealth({ status: "offline", checkedAt: Date.now() });
+      } finally {
+        checkInProgress = false;
       }
     };
 
@@ -50,9 +53,8 @@ export function AppProvider({ children }) {
     const interval = window.setInterval(checkHealth, 30000);
     return () => {
       active = false;
-      window.clearTimeout(timeoutId);
       window.clearInterval(interval);
-      controller?.abort();
+      activeController?.abort();
     };
   }, [refreshVersion]);
 

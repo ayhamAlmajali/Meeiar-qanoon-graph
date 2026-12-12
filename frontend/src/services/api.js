@@ -1,4 +1,10 @@
-const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
+const LOCAL_API_BASE_URL = "http://127.0.0.1:8000";
+const FALLBACK_API_BASE_URL = "https://qanoon-graph.onrender.com";
+const configuredApiUrl = typeof import.meta.env.VITE_API_URL === "string"
+  ? import.meta.env.VITE_API_URL.trim()
+  : "";
+const API_BASE_URL = (configuredApiUrl || (import.meta.env.DEV ? LOCAL_API_BASE_URL : "")).replace(/\/+$/, "");
+const API_CONFIGURATION_ERROR = "إعداد واجهة الخدمة غير مكتمل. اضبط VITE_API_URL ضمن متغيرات بيئة الإنتاج ثم أعد بناء الواجهة.";
 
 class ApiError extends Error {
   constructor(message, status = 0, details = null) {
@@ -29,9 +35,13 @@ function graphRequest(options = {}) {
   return request(`/graph?${params.toString()}`, { ...requestOptions, signal });
 }
 
-async function request(path, { method = "GET", body, signal } = {}) {
+async function request(path, { method = "GET", body, signal, baseUrl = API_BASE_URL, cache } = {}) {
+  if (!baseUrl) {
+    throw new ApiError(API_CONFIGURATION_ERROR);
+  }
+
   const headers = { Accept: "application/json" };
-  const options = { method, headers, signal };
+  const options = { method, headers, signal, ...(cache ? { cache } : {}) };
   if (body instanceof FormData) {
     options.body = body;
   } else if (body !== undefined) {
@@ -41,7 +51,7 @@ async function request(path, { method = "GET", body, signal } = {}) {
 
   let response;
   try {
-    response = await fetch(API_BASE_URL + path, options);
+    response = await fetch(baseUrl + path, options);
   } catch (error) {
     if (error?.name === "AbortError") throw error;
     throw new ApiError("تعذّر الاتصال بالخادم. تحقق من اتصال الشبكة وحالة واجهة الخدمة.");
@@ -75,7 +85,8 @@ async function request(path, { method = "GET", body, signal } = {}) {
 
 export const api = {
   baseUrl: API_BASE_URL,
-  health: (options) => request("/health", options),
+  health: (options) => request("/health", { ...options, cache: "no-store" }),
+  fallbackHealth: (options) => request("/health", { ...options, baseUrl: FALLBACK_API_BASE_URL, cache: "no-store" }),
   summary: (options) => request("/graph/summary", options),
   graph: graphRequest,
   changes: (options) => request("/graph/changes", options),
