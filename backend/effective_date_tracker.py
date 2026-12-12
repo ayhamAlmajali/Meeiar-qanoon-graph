@@ -3,6 +3,82 @@ from datetime import date, datetime
 from typing import Any, Dict, List, Optional
 
 
+_ARABIC_DIACRITICS_RE = re.compile(r"[ً-ٰٟ]")
+_LAW_YEAR_RE = re.compile(r"لسنة\s*(\d{4})")
+_ISO_DATE_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
+
+
+def normalize_legislation_status(status: Any) -> str:
+    """Normalize Arabic or English legislative status strings into canonical keys:
+    'repealed', 'amended', 'active', 'draft', or 'unknown'.
+    """
+    raw = str(status or "").strip().lower()
+    if not raw:
+        return "unknown"
+
+    cleaned = _ARABIC_DIACRITICS_RE.sub("", raw)
+    cleaned = (
+        cleaned.replace("أ", "ا")
+        .replace("إ", "ا")
+        .replace("آ", "ا")
+        .replace("ى", "ي")
+        .replace("ة", "ه")
+    )
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+
+    if any(
+        tok in cleaned
+        for tok in (
+            "ملغي",      # ???? / ???? / ????? (??? ???????)
+            "ملغاه",  # ?????
+            "منسوخ",  # ?????
+            "الغاء",  # ?????
+            "repeal",
+            "abrogat",
+            "annul",
+            "void",
+        )
+    ):
+        return "repealed"
+
+    if any(
+        tok in cleaned
+        for tok in (
+            "معدل",      # ???? / ????? / ?????
+            "تعديل",  # ?????
+            "amend",
+        )
+    ):
+        return "amended"
+
+    if any(
+        tok in cleaned
+        for tok in (
+            "مسوده",  # ?????
+            "draft",
+            "propos",
+        )
+    ):
+        return "draft"
+
+    if any(
+        tok in cleaned
+        for tok in (
+            "ساري",      # ????
+            "نافذ",      # ????
+            "فعال",      # ????
+            "active",
+            "in_force",
+            "in force",
+            "effective",
+            "valid",
+        )
+    ):
+        return "active"
+
+    return "unknown"
+
+
 def _parse_iso_date(val: Any) -> Optional[date]:
     if not val:
         return None
@@ -18,7 +94,7 @@ def _parse_iso_date(val: Any) -> Optional[date]:
             return datetime.strptime(s[:10], fmt).date()
         except ValueError:
             continue
-    m = re.search(r"(\d{4})-(\d{2})-(\d{2})", s)
+    m = _ISO_DATE_RE.search(s)
     if m:
         try:
             return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
@@ -30,51 +106,65 @@ def _parse_iso_date(val: Any) -> Optional[date]:
 def track_effective_date(article: Dict[str, Any], reference_date: Optional[date] = None) -> Dict[str, Any]:
     ref_dt = reference_date or date.today()
     status_raw = str(article.get("status") or "").strip()
-    status_norm = status_raw.lower()
+    normalized_status = normalize_legislation_status(status_raw)
     eff_raw = article.get("effective_date")
     eff_dt = _parse_iso_date(eff_raw)
 
-    is_repealed = any(tok in status_norm for tok in ("???", "repeal", "abrogat", "????")) or any(
-        tok in str(article.get("text") or "") for tok in ("????", "?????")
-    ) and "???" in status_norm
-
-    if is_repealed:
+    if normalized_status == "repealed":
         validity_state = "REPEALED_OR_EXPIRED"
         is_enforceable = False
-        warning_ar = "\u062a\u0646\u0628\u064a\u0647: \u0647\u0630\u0647 \u0627\u0644\u0645\u0627\u062f\u0629 \u0645\u0644\u063a\u0627\u0629 \u0623\u0648 \u063a\u064a\u0631 \u0646\u0627\u0641\u0630\u0629 \u0641\u064a \u0627\u0644\u062d\u0627\u0644\u0629 \u0627\u0644\u0631\u0627\u0647\u0646\u0629."
+        warning_ar = (
+            "تنبيه: هذه المادة ملغاة "
+            "وليست سارية في الحالة الراهنة."
+        )
     elif eff_dt and eff_dt > ref_dt:
         validity_state = "NOT_YET_IN_FORCE"
         is_enforceable = False
-        warning_ar = f"\u062a\u0646\u0628\u064a\u0647: \u062a\u0627\u0631\u064a\u062e \u0646\u0641\u0627\u0630 \u0647\u0630\u0647 \u0627\u0644\u0645\u0627\u062f\u0629 ({eff_dt.isoformat()}) \u0644\u0627\u062d\u0642 \u0644\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0641\u062d\u0635 ({ref_dt.isoformat()})."
+        warning_ar = (
+            f"تنبيه: تاريخ نفاذ هذه المادة "
+            f"({eff_dt.isoformat()}) لاحق لتاريخ الفحص ({ref_dt.isoformat()})."
+        )
     elif eff_dt and eff_dt <= ref_dt:
         validity_state = "IN_FORCE"
         is_enforceable = True
         warning_ar = None
+    elif normalized_status in ("active", "amended"):
+        validity_state = "IN_FORCE"
+        is_enforceable = True
+        warning_ar = None
     else:
-        law_yr = str(article.get("law_year") or "").strip()
-        if not law_yr:
-            m_yr = re.search(r"\u0644\u0633\u0646\u0629\s*(\d{4})", str(article.get("legislation_title") or ""))
-            if m_yr:
-                law_yr = m_yr.group(1)
-        _st_clean = re.sub(r"[\u064B-\u065F\u0670]", "", status_norm).replace("\u0649", "\u064a").replace("\u0623", "\u0627").replace("\u0625", "\u0627").strip()
-        if _st_clean in ("????", "?????", "????", "?????", "active", "in_force") or law_yr:
-            validity_state = "IN_FORCE"
-            is_enforceable = True
-            warning_ar = None
-        else:
-            validity_state = "EFFECTIVE_DATE_UNSPECIFIED"
-            is_enforceable = True
-            warning_ar = "\u0645\u0644\u0627\u062d\u0638\u0629: \u0644\u0645 \u064a\u064f\u062d\u062f\u062f \u062a\u0627\u0631\u064a\u062e \u0646\u0641\u0627\u0630 \u064a\u0648\u0645\u064a \u0645\u0633\u062a\u0642\u0644 \u0644\u0647\u0630\u0647 \u0627\u0644\u0645\u0627\u062f\u0629."
+        validity_state = "EFFECTIVE_DATE_UNSPECIFIED"
+        is_enforceable = normalized_status != "draft"
+        warning_ar = (
+            "ملاحظة: لم يُحدد تاريخ نفاذ يومي "
+            "مستقل أو حالة سريان صريحة لهذه المادة."
+        )
 
-    effective_date_display = eff_dt.isoformat() if eff_dt else (str(article.get("law_year") or "\u063a\u064a\u0631 \u0645\u062d\u062f\u062f"))
+    law_yr = str(article.get("law_year") or "").strip()
+    if not law_yr:
+        m_yr = _LAW_YEAR_RE.search(str(article.get("legislation_title") or ""))
+        if m_yr:
+            law_yr = m_yr.group(1)
+
+    effective_date_display = eff_dt.isoformat() if eff_dt else (law_yr or "غير محدد")
+
+    if status_raw:
+        status_display = status_raw
+    elif normalized_status == "repealed":
+        status_display = "ملغى"
+    elif is_enforceable:
+        status_display = "ساري"
+    else:
+        status_display = "غير نافذ"
 
     return {
         "article_id": article.get("id"),
         "article_number": str(article.get("article_number") or ""),
         "legislation_title": str(article.get("legislation_title") or ""),
+        "normalized_status": normalized_status,
         "validity_state": validity_state,
         "is_enforceable": is_enforceable,
-        "status": status_raw or ("\u0633\u0627\u0631\u064a" if is_enforceable else "\u063a\u064a\u0631 \u0646\u0627\u0641\u0630"),
+        "status": status_display,
         "effective_date": effective_date_display,
         "reference_date": ref_dt.isoformat(),
         "warning_ar": warning_ar,

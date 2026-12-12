@@ -10,7 +10,7 @@ from app import app, enrich_article_with_source, get_engine
 from benchmark_eval import evaluate_benchmark
 from conflict_analyzer import extract_deontic_modality
 from source_verifier import verify_articles_sources, verify_official_source, verify_official_source
-from effective_date_tracker import track_articles_effective_dates
+from effective_date_tracker import track_articles_effective_dates, track_effective_date
 from amendment_history import extract_articles_amendment_histories
 from human_validation import build_initial_legal_validation
 
@@ -68,6 +68,24 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
     eff_res = track_articles_effective_dates([enriched_sample])
     eff_list = eff_res[0] if isinstance(eff_res, tuple) else eff_res
     assert eff_list[0]["validity_state"] == "IN_FORCE"
+    # Repealed article must be REPEALED_OR_EXPIRED even with an old law_year or legislation title year
+    repealed_art = track_effective_date({
+        "id": "rep-1",
+        "article_number": "10",
+        "legislation_title": "\u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0639\u0645\u0644 \u0644\u0633\u0646\u0629 1996",
+        "law_year": "1996",
+        "status": "\u0645\u0644\u063a\u0649",
+    })
+    assert repealed_art["validity_state"] == "REPEALED_OR_EXPIRED"
+    assert repealed_art["is_enforceable"] is False
+    # Year-only without explicit active status should not falsely assume IN_FORCE
+    year_only_art = track_effective_date({
+        "id": "yr-1",
+        "article_number": "5",
+        "legislation_title": "\u0646\u0638\u0627\u0645 \u0644\u0633\u0646\u0629 2017",
+        "law_year": "2017",
+    })
+    assert year_only_art["validity_state"] == "EFFECTIVE_DATE_UNSPECIFIED"
     assert eff_list[0]["is_enforceable"] is True
 
     hist_res = extract_articles_amendment_histories([enriched_sample])
