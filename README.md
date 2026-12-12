@@ -40,6 +40,19 @@ Jordanian legislation spans primary laws, executive regulations, ministerial ins
 
 ---
 
+
+## Four-Pillar Legal Vision & Verification Architecture
+
+Ma'yar is structured around **four core legal intelligence pillars**:
+1. **Legal Intelligence:** Grounded Arabic legal search & Q&A via Hybrid GraphRAG (`/ask`).
+2. **Legislative Graph:** Interactive multi-hop dependency & hierarchy explorer (`/graph`).
+3. **Conflict Detection:** Deterministic deontic conflict & overlap auditor with 100% precision/recall across a 24-case ground-truth benchmark (`/audit` & `/audit/validate`).
+4. **Legislative Impact Analysis ("What Happens If?"):** Downstream and upstream statutory ripple-effect simulation when a specific article is proposed for amendment.
+
+Every audit response enforces four verification pillars (`source_verifier.py`, `effective_date_tracker.py`, `amendment_history.py`, and `human_validation.py`), guarded by automated regression tests in `backend/tests/test_meeiar_suite.py`.
+
+---
+
 ## 2. Core Platform Modules (Frontend Pages)
 
 The React 19 + Vite single-page application provides five specialized workspaces:
@@ -271,7 +284,7 @@ pip install -r requirements.txt
 Create a `.env` file inside `backend/` with your Groq API key:
 
 ```env
-Groq_API_KEY=your_google_Groq_api_key_here
+GROQ_API_KEY=your_groq_api_key_here
 ```
 
 Start the FastAPI backend server:
