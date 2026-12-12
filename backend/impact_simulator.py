@@ -77,8 +77,9 @@ def simulate_legislative_impact(
     if clean_amendment and candidates:
         cand_articles = [entry["node"] for entry in candidates.values()]
         deontic_res = analyze_draft_against_candidates(clean_amendment, cand_articles)
-        for item in deontic_res.get("findings", []):
-            aid = item.get("article_id")
+        findings = deontic_res if isinstance(deontic_res, list) else deontic_res.get("findings", [])
+        for item in findings:
+            aid = item.get("article_id") or item.get("id")
             if aid:
                 conflict_by_id[aid] = item
 
