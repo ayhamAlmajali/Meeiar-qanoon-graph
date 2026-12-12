@@ -96,6 +96,7 @@ export const api = {
   ask: (payload, options) => request("/ask", { ...options, method: "POST", body: payload }),
   audit: (payload, options) => request("/audit", { ...options, method: "POST", body: payload }),
   auditValidate: (payload, options) => request("/audit/validate", { ...options, method: "POST", body: payload }),
+  impactSimulate: (payload, options) => request("/impact/simulate", { ...options, method: "POST", body: payload }),
   ingestText: (payload, options) => request("/ingest/text", { ...options, method: "POST", body: payload }),
   ingestFile: (file, options) => {
     const formData = new FormData();
@@ -104,6 +105,10 @@ export const api = {
   },
   rebuildEmbeddings: (options) => request("/embeddings/rebuild", { ...options, method: "POST" })
 };
+
+export function simulateLegislativeImpact(payload, options) {
+  return request("/impact/simulate", { ...options, method: "POST", body: payload });
+}
 
 export function getErrorMessage(error, fallback = "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.") {
   return error instanceof Error && error.message ? error.message : fallback;

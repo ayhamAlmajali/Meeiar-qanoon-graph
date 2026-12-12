@@ -55,7 +55,7 @@ Every audit response enforces four verification pillars (`source_verifier.py`, `
 
 ## 2. Core Platform Modules (Frontend Pages)
 
-The React 19 + Vite single-page application provides five specialized workspaces:
+The React 19 + Vite single-page application provides six specialized workspaces:
 
 1. **Executive Dashboard (`/`)**
    - Displays real-time knowledge graph KPIs (total indexed articles, active/amended/repealed counts, total legal relations, and relation type distribution).
@@ -71,6 +71,11 @@ The React 19 + Vite single-page application provides five specialized workspaces
    - Automatically detects potential conflicts (`repeals`/`contradicts`), redundancies (`overlaps_with`), and missing references against existing Jordanian legislation, generating a structured legal audit report with actionable recommendations.
 5. **Legislative Evolution Timeline (`/timeline`)**
    - Visualizes the chronological progression of Jordanian laws, regulations, and instructions, linking parent laws to their subsequent amendments and implementing instruments.
+6. **Legislative Impact Analysis — What Happens If? (`/impact`)**
+   - Simulates the downstream and upstream effect of amending a selected legislative provision through `POST /impact/simulate`.
+   - Accepts an article number, legislation title, optional proposed amendment text, and propagation depth from 1 to 3 levels.
+   - Classifies affected provisions as `CRITICAL_REVIEW`, `HIGH_REVIEW`, or `ADVISORY_REVIEW`, and presents executive metrics, filtered provision cards, and directional propagation paths.
+   - Uses optional proposed-amendment analysis to detect `ACTUAL_LEGAL_CONFLICT` findings separately from general legislative relationships.
 
 ---
 
@@ -252,7 +257,8 @@ Meeiar-qanoon-graph/
         |   |-- GraphPage.jsx          # Interactive Cytoscape.js graph explorer
         |   |-- AskPage.jsx            # Hybrid GraphRAG legal Q&A interface
         |   |-- AuditPage.jsx          # Legislative draft conflict auditor
-        |   +-- TimelinePage.jsx       # Chronological legislative evolution view
+        |   |-- TimelinePage.jsx       # Chronological legislative evolution view
+        |   +-- ImpactPage.jsx         # Legislative impact simulation and propagation workspace
         |-- services/
         |   +-- api.js        # Centralized HTTP client with error handling
         |-- styles/

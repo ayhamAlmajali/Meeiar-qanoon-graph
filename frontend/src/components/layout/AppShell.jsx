@@ -10,7 +10,8 @@ const pageTitles = {
   "/ask": "الاستعلام التشريعي",
   "/audit": "مدقق الامتثال والمسودات",
   "/graph": "الخريطة التشريعية",
-  "/timeline": "الجدول الزمني"
+  "/timeline": "الجدول الزمني",
+  "/impact": "محاكي الأثر التشريعي"
 };
 
 export default function AppShell() {
@@ -62,6 +63,7 @@ export default function AppShell() {
               <NavLinkItem to="/audit" icon="audit" onClick={closeMobileMenu}>مدقق الامتثال والمسودات</NavLinkItem>
               <NavLinkItem to="/graph" icon="graph" onClick={closeMobileMenu}>الخريطة التشريعية</NavLinkItem>
               <NavLinkItem to="/timeline" icon="timeline" onClick={closeMobileMenu}>الجدول الزمني</NavLinkItem>
+              <NavLinkItem to="/impact" icon="scale" badge="جديد" onClick={closeMobileMenu}>محاكي الأثر التشريعي</NavLinkItem>
             </nav>
           </div>
 
