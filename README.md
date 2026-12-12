@@ -2,7 +2,7 @@
 
 <img src="frontend/public/assets/maeyar-logo.png" alt="Ma'yar Logo" width="120" />
 
-# Ma'yar (????? | Qanoon Graph)
+# Ma'yar (معيار | Qanoon Graph)
 ### Intelligent Jordanian Legislative Knowledge Graph, Conflict Detection, Verification & Impact Simulation Platform
 
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?style=flat-square&logo=fastapi)](https://fastapi.tiangolo.com/)
@@ -34,11 +34,11 @@
 
 Jordanian legislation spans primary laws, executive regulations, ministerial instructions, and amendments published across scattered PDFs and static archives. Legal practitioners, lawmakers, and legislative drafters face four persistent challenges:
 - **Hidden Cross-Statute Dependencies:** An amendment or repeal in one statute can silently invalidate implementing regulations or alter linked articles across the legal system.
-- **Drafting Conflicts & Deontic Clashes:** New legislative drafts risk contradicting active statutory prohibitions (`?? ????` / `????`) or duplicating existing provisions.
+- **Drafting Conflicts & Deontic Clashes:** New legislative drafts risk contradicting active statutory prohibitions (`لا يجوز` / `يحظر`) or duplicating existing provisions.
 - **Unverified Sources & Temporal Ambiguity:** Legal advice requires confirming official gazette/source authenticity, enforcement dates, and cumulative amendment history.
 - **Keyword-Only Search Limitations:** Traditional text search fails to connect conceptually overlapping articles phrased with different Arabic legal terminology.
 
-**Ma'yar (?????)** transforms static Jordanian legislative texts into a structured, queryable **Legal Knowledge Graph** backed by **Hybrid GraphRAG** (combining rule-based Arabic legal NLP, dense `384-D` semantic embeddings, lexical-semantic reranking, deterministic deontic conflict verification, and Groq LLM synthesis).
+**Ma'yar (معيار)** transforms static Jordanian legislative texts into a structured, queryable **Legal Knowledge Graph** backed by **Hybrid GraphRAG** (combining rule-based Arabic legal NLP, dense `384-D` semantic embeddings, lexical-semantic reranking, deterministic deontic conflict verification, and Groq LLM synthesis).
 
 ---
 
@@ -49,7 +49,7 @@ Ma'yar is architected around **four core legal intelligence pillars**:
 1. **Legal Intelligence (`/ask`):** Grounded Arabic legal Q&A via Hybrid GraphRAG, citing exact article numbers, statutes, and enforcement statuses.
 2. **Legislative Graph (`/graph` & `/timeline`):** Interactive multi-hop dependency, hierarchy, and chronological evolution explorer powered by Cytoscape.js.
 3. **Conflict & Compliance Auditor (`/audit` & `/audit/validate`):** Deterministic deontic conflict, quantitative discrepancy, and semantic overlap auditor achieving **100% precision and 100% recall** (`0` false positives, `0` false negatives) on the ground-truth benchmark.
-4. **Legislative Impact Simulator ? "What Happens If?" (`/impact`):** Downstream and upstream statutory ripple-effect simulation (`POST /impact/simulate`) that traces multi-hop dependencies (1?3 levels), classifies affected provisions (`CRITICAL_REVIEW`, `HIGH_REVIEW`, `ADVISORY_REVIEW`), checks proposed amendment text for direct deontic clashes, and synthesizes an executive Arabic legal brief.
+4. **Legislative Impact Simulator ? "What Happens If?" (`/impact`):** Downstream and upstream statutory ripple-effect simulation (`POST /impact/simulate`) that traces multi-hop dependencies (1-3 levels), classifies affected provisions (`CRITICAL_REVIEW`, `HIGH_REVIEW`, `ADVISORY_REVIEW`), checks proposed amendment text for direct deontic clashes, and synthesizes an executive Arabic legal brief.
 
 ### Four Mandatory Legal Verification Safeguards
 Every audit response enforces four verifiable legal trust layers (`backend/`):
@@ -75,7 +75,7 @@ The React 19 + Vite RTL Arabic application provides six specialized workspaces:
 5. **Legislative Evolution Timeline (`/timeline` ? `TimelinePage.jsx`):**
    - Visualizes the chronological progression of Jordanian laws and regulations from issuance through subsequent amendments and repeals.
 6. **Legislative Impact Simulator ? "What Happens If?" (`/impact` ? `ImpactPage.jsx`):**
-   - Simulates proposing an amendment to any article (with one-click presets for high-connectivity articles such as Labor Law Art. 2, Labor Law Art. 78, and Flexible Work Regulation Art. 9), displaying severity counts, Groq executive synthesis, affected provision cards, and a directional propagation map across depth levels 1?3.
+   - Simulates proposing an amendment to any article (with one-click presets for high-connectivity articles such as Labor Law Art. 2, Labor Law Art. 78, and Flexible Work Regulation Art. 9), displaying severity counts, Groq executive synthesis, affected provision cards, and a directional propagation map across depth levels 1-3.
 
 ---
 
@@ -141,9 +141,9 @@ High semantic similarity does **not** imply a legal contradiction. `conflict_ana
 
 | Tier | Classification | Legal Criteria | Example Outcome |
 | :--- | :--- | :--- | :--- |
-| **1** | `ACTUAL_LEGAL_CONFLICT` (`HIGH`) | **Deontic Polarity Clash** (`????` vs `????`/`?? ????`), **Unit-Matched Quantitative Discrepancy** (`10 hours` vs `8 hours`), or **Explicit Abrogation** without a *Lex Specialis* exception clause. | Draft permitting hazardous juvenile labor conflicts with Labor Law Art. 75 (`???? ????? ?????`). |
-| **2** | `OVERLAPPING_PROVISION` (`LOW`/`MEDIUM`) | Shared statutory subject and legal actors with compatible obligations, executive detailing, or valid *Lex Specialis* exception clauses (`?? ?????? ?????...`). | Draft detailing written flexible-work schedules complements Flexible Work Regulation No. 44 of 2024 Art. 6. |
-| **3** | `SEMANTIC_SIMILARITY_ONLY` (`NONE`) | Shared administrative vocabulary without regulating the same legal act or imposing conflicting obligations. | Draft establishing a digital archiving committee shares administrative terms (`????`) with Safety Committee Reg. No. 33 of 2023 without conflict. |
+| **1** | `ACTUAL_LEGAL_CONFLICT` (`HIGH`) | **Deontic Polarity Clash** (`يجوز` vs `يحظر`/`لا يجوز`), **Unit-Matched Quantitative Discrepancy** (`10 hours` vs `8 hours`), or **Explicit Abrogation** without a *Lex Specialis* exception clause. | Draft permitting hazardous juvenile labor conflicts with Labor Law Art. 75 (`يحظر تشغيل الحدث`). |
+| **2** | `OVERLAPPING_PROVISION` (`LOW`/`MEDIUM`) | Shared statutory subject and legal actors with compatible obligations, executive detailing, or valid *Lex Specialis* exception clauses (`مع مراعاة أحكام...`). | Draft detailing written flexible-work schedules complements Flexible Work Regulation No. 44 of 2024 Art. 6. |
+| **3** | `SEMANTIC_SIMILARITY_ONLY` (`NONE`) | Shared administrative vocabulary without regulating the same legal act or imposing conflicting obligations. | Draft establishing a digital archiving committee shares administrative terms (`لجنة`) with Safety Committee Reg. No. 33 of 2023 without conflict. |
 
 ---
 
@@ -151,7 +151,7 @@ High semantic similarity does **not** imply a legal contradiction. `conflict_ana
 
 Implemented in `backend/ai_ingest.py`, the ingestion module allows expanding the knowledge base via `POST /ingest/file` or `POST /ingest/text`:
 - **Multi-Engine PDF Extraction:** Extracts text sequentially via `PyMuPDF (fitz)`, `pdfplumber`, and `pypdf` for complex Arabic PDF layouts.
-- **AI Text Restoration & Indexing:** Uses Groq to repair broken Arabic ligatures/OCR artifacts, segment raw text into individual articles (`?????? 1`, `?????? 2`, ...), infer metadata, generate `384-D` embeddings, and rebuild graph edges automatically.
+- **AI Text Restoration & Indexing:** Uses Groq to repair broken Arabic ligatures/OCR artifacts, segment raw text into individual articles (`المادة 1`, `المادة 2`, ...), infer metadata, generate `384-D` embeddings, and rebuild graph edges automatically.
 
 ---
 
@@ -184,7 +184,7 @@ Implemented in `backend/ai_ingest.py`, the ingestion module allows expanding the
 
 ### 8.3 Deontic Conflict & Verification Regression Suite (`backend/tests/test_meeiar_suite.py`)
 - **Ground-Truth Conflict Benchmark (`benchmark_eval.py`):** `Precision = 1.00`, `Recall = 1.00`, `F1 = 1.00` (`0` False Positives, `0` False Negatives across 24 test cases).
-- **Deontic Negation & OCR Guard:** Verifies `?? ????` and OCR-corrupted `?? ????` map strictly to `PROHIBITION` without leaking `PERMISSION`.
+- **Deontic Negation & OCR Guard:** Verifies `لا يجوز` and OCR-corrupted `ال يجوز` map strictly to `PROHIBITION` without leaking `PERMISSION`.
 - **Four-Pillar Verification & Human Sign-Off:** End-to-end verification of `source_verifier`, `effective_date_tracker`, `amendment_history`, and `POST /audit/validate`.
 - **Impact Simulator & Edge Deduplication:** Verifies `POST /impact/simulate` multi-hop ripple-effect propagation and guarantees zero duplicate label-level edges across the graph and simulator.
 
@@ -239,7 +239,7 @@ Meeiar-qanoon-graph/
 |   |   +-- test_meeiar_suite.py      # Automated 5-test regression & verification test suite
 |   +-- requirements.txt              # Pinned Python dependencies
 |-- data/                             # Structured corpus & vector index
-|   |-- legislations.json     # 204 structured Jordanian legal articles & metadata
+|   |-- legislations.json             # 204 structured Jordanian legal articles & metadata
 |   |-- embeddings_index.json         # Homogenized 384-D vector embeddings index
 |   +-- ingested_files.json           # Registry of processed source documents
 +-- frontend/                         # Interactive SPA (React 19 + Vite + Cytoscape.js)
