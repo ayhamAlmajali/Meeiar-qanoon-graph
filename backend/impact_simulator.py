@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from typing import Any
-from conflict_analyzer import analyze_draft_against_articles
+from conflict_analyzer import analyze_draft_against_candidates
 
 
 SEVERITY_ORDER = {
@@ -76,7 +76,7 @@ def simulate_legislative_impact(
     clean_amendment = (proposed_amendment_text or "").strip()
     if clean_amendment and candidates:
         cand_articles = [entry["node"] for entry in candidates.values()]
-        deontic_res = analyze_draft_against_articles(clean_amendment, cand_articles)
+        deontic_res = analyze_draft_against_candidates(clean_amendment, cand_articles)
         for item in deontic_res.get("findings", []):
             aid = item.get("article_id")
             if aid:
