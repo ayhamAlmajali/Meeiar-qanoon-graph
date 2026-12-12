@@ -282,6 +282,7 @@ class QanoonGraphEngine:
             }
 
         seen_edges: set[tuple[str, str, str]] = set()
+        seen_label_edges: set[tuple] = set()
 
         def _register_edge(src_id: str, tgt_id: str, r_type: str, r_note: str) -> None:
             if not src_id or not tgt_id or src_id == tgt_id:
@@ -289,7 +290,6 @@ class QanoonGraphEngine:
             key = (src_id, tgt_id, r_type)
             if key in seen_edges:
                 return
-            seen_edges.add(key)
 
             if tgt_id not in self.nodes:
                 self.nodes[tgt_id] = {
@@ -303,11 +303,21 @@ class QanoonGraphEngine:
                     "text": r_note,
                 }
 
+            src_lbl = (self.nodes[src_id].get("label") or src_id).strip()
+            tgt_lbl = (self.nodes[tgt_id].get("label") or tgt_id).strip()
+            if src_lbl == tgt_lbl:
+                return
+            lkey = (tuple(sorted((src_lbl, tgt_lbl))), r_type) if r_type == "overlaps_with" else (src_lbl, tgt_lbl, r_type)
+            if lkey in seen_label_edges:
+                return
+            seen_edges.add(key)
+            seen_label_edges.add(lkey)
+
             edge = {
                 "source": src_id,
-                "source_label": self.nodes[src_id]["label"],
+                "source_label": src_lbl,
                 "target": tgt_id,
-                "target_label": self.nodes[tgt_id]["label"],
+                "target_label": tgt_lbl,
                 "relation_type": r_type,
                 "note": r_note,
             }
@@ -599,8 +609,15 @@ class QanoonGraphEngine:
 
     def detect_conflicts_and_changes(self) -> dict[str, list[dict[str, Any]]]:
         repeals, amendments, contradictions, overlaps, subordinate_links = [], [], [], [], []
+        seen_change_keys: set[tuple] = set()
         for edge in self.edges:
             rtype = edge["relation_type"]
+            s_lbl = (edge.get("source_label") or edge.get("source") or "").strip()
+            t_lbl = (edge.get("target_label") or edge.get("target") or "").strip()
+            ckey = (tuple(sorted((s_lbl, t_lbl))), rtype) if rtype == "overlaps_with" else (s_lbl, t_lbl, rtype)
+            if ckey in seen_change_keys:
+                continue
+            seen_change_keys.add(ckey)
             if rtype in {"repeals", "possible_implicit_repeal"}:
                 repeals.append(edge)
             elif rtype == "amends":
