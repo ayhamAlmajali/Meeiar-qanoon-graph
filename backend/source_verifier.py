@@ -1,6 +1,7 @@
 import re
-from urllib.parse import urlparse
-from typing import Any, Dict, List, Optional
+import unicodedata
+from urllib.parse import unquote, urlparse
+from typing import Any, Dict, List
 
 OFFICIAL_HOSTS = {
     "lob.gov.jo",
@@ -9,9 +10,19 @@ OFFICIAL_HOSTS = {
     "parliament.jo",
 }
 
+_ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+_STOPWORDS = {"قانون", "نظام", "تعليمات", "رقم", "لسنة", "وتعديلاته", "الأردني", "الاردني", "في", "من", "على", "عن"}
+
 
 def _clean_str(val: Any) -> str:
     return str(val).strip() if val is not None else ""
+
+
+def _norm_ar(text: str) -> str:
+    s = unicodedata.normalize("NFKC", _clean_str(text)).translate(_ARABIC_DIGITS).lower()
+    s = re.sub(r"[\u064B-\u065F\u0670]", "", s)
+    s = s.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ى", "ي").replace("ة", "ه")
+    return re.sub(r"\s+", " ", s).strip()
 
 
 def _normalize_host(source_url: str) -> str:
@@ -30,23 +41,34 @@ def _normalize_host(source_url: str) -> str:
 
 
 def _is_official_host(host: str) -> bool:
-    if not host:
+    return bool(host and host in OFFICIAL_HOSTS)
+
+
+def _has_document_path(source_url: str) -> bool:
+    if not source_url:
         return False
-    return host in OFFICIAL_HOSTS
+    try:
+        parsed = urlparse(source_url)
+    except Exception:
+        return False
+    path = unquote(parsed.path or "").strip("/")
+    query = (parsed.query or "").strip()
+    return bool((path and len(path) >= 3) or (query and len(query) >= 2))
 
 
 def _extract_law_meta(article: Dict[str, Any]) -> Dict[str, str]:
     title = _clean_str(article.get("legislation_title") or article.get("title"))
-    law_num = _clean_str(article.get("law_number"))
-    law_year = _clean_str(article.get("law_year"))
+    norm_title = _norm_ar(title)
+    law_num = _clean_str(article.get("law_number")).translate(_ARABIC_DIGITS)
+    law_year = _clean_str(article.get("law_year")).translate(_ARABIC_DIGITS)
 
     if not law_num:
-        m_num = re.search(r"\(\s*(\d+)\s*\)", title)
+        m_num = re.search(r"\(\s*(\d+)\s*\)", norm_title)
         if m_num:
             law_num = m_num.group(1)
 
     if not law_year:
-        m_yr = re.search(r"\u0644\u0633\u0646\u0629\s*(\d{4})", title)
+        m_yr = re.search(r"لسنه\s*(\d{4})", norm_title)
         if m_yr:
             law_year = m_yr.group(1)
 
@@ -58,16 +80,17 @@ def _extract_law_meta(article: Dict[str, Any]) -> Dict[str, str]:
     }
 
 
-def _has_consistent_legal_reference(
+def _document_matches_source(
     meta: Dict[str, str],
-    article_number: str,
-    text_content: str,
+    source_label: str,
+    raw_official: str,
     source_url: str,
 ) -> bool:
-    has_identity = bool(
-        meta["legislation_title"]
-        and (meta["law_number"] or meta["law_year"] or meta["canonical_law_id"])
-    )
+    title = meta["legislation_title"]
+    if not title:
+        return False
+
+    has_identity = bool(meta["law_number"] or meta["law_year"] or meta["canonical_law_id"])
     if not has_identity:
         return False
 
@@ -79,32 +102,39 @@ def _has_consistent_legal_reference(
         except ValueError:
             return False
 
-    if article_number and text_content:
-        art_norm = re.sub(r"[^\w\u0600-\u06FF]+", "", article_number)
-        if art_norm and len(text_content.strip()) < 10:
+    ref_pool = _norm_ar(" ".join(x for x in (source_label, raw_official, unquote(source_url)) if x))
+    if not ref_pool:
+        return False
+
+    if meta["law_year"] and re.search(r"\b\d{4}\b", ref_pool) and meta["law_year"] not in ref_pool:
+        return False
+    if meta["law_number"] and re.search(r"\(\s*\d+\s*\)|رقم\s*\d+", ref_pool):
+        if not re.search(rf"(?:\(|رقم\s*){re.escape(meta['law_number'])}(?:\)|\b)", ref_pool):
             return False
 
-    if source_url and not _is_official_host(_normalize_host(source_url)):
+    title_tokens = [
+        tok for tok in re.findall(r"[\u0600-\u06FF]{3,}", _norm_ar(title))
+        if tok not in _STOPWORDS
+    ]
+    if not title_tokens:
+        return True
+    matched_tokens = sum(1 for tok in title_tokens if tok in ref_pool)
+    return matched_tokens >= min(2, len(title_tokens))
+
+
+def _article_matches_provision(article_number: str, text_content: str) -> bool:
+    art_norm = re.sub(r"[^\w\u0600-\u06FF]+", "", _norm_ar(article_number))
+    if not art_norm:
+        return False
+    clean_body = _norm_ar(text_content)
+    if len(clean_body) < 10:
         return False
 
+    m_head = re.match(r"^(?:الماده|ماده)\s*\(?\s*(\d+)\s*\)?", clean_body)
+    m_arg = re.match(r"^(\d+)", art_norm)
+    if m_head and m_arg and m_head.group(1) != m_arg.group(1):
+        return False
     return True
-
-
-def _has_verified_official_proof(
-    source_url: str,
-    meta: Dict[str, str],
-    article_number: str,
-    text_content: str,
-) -> bool:
-    host = _normalize_host(source_url)
-    if not _is_official_host(host):
-        return False
-    return _has_consistent_legal_reference(
-        meta=meta,
-        article_number=article_number,
-        text_content=text_content,
-        source_url=source_url,
-    )
 
 
 def verify_official_source(article: Dict[str, Any]) -> Dict[str, Any]:
@@ -120,12 +150,18 @@ def verify_official_source(article: Dict[str, Any]) -> Dict[str, Any]:
         or article.get("provision_text")
     )
 
-    has_official_proof = _has_verified_official_proof(
-        source_url=source_url,
+    host = _normalize_host(source_url)
+    official_host_ok = _is_official_host(host)
+    doc_path_ok = _has_document_path(source_url)
+    doc_matched = _document_matches_source(
         meta=meta,
-        article_number=article_number,
-        text_content=text_content,
+        source_label=source_label,
+        raw_official=raw_official,
+        source_url=source_url,
     )
+    art_matched = _article_matches_provision(article_number=article_number, text_content=text_content)
+
+    has_official_proof = official_host_ok and doc_path_ok and doc_matched and art_matched
     has_file_or_ref = bool(source_label or raw_official or source_url)
 
     if has_official_proof:
@@ -133,26 +169,36 @@ def verify_official_source(article: Dict[str, Any]) -> Dict[str, Any]:
         confidence = "HIGH"
         ref_text = source_url or source_label or raw_official
         summary_ar = (
-            f"\u0645\u0635\u062f\u0631 \u0631\u0633\u0645\u064a \u0645\u062b\u0628\u062a: {meta['legislation_title']}"
-            + (f" \u0631\u0642\u0645 ({meta['law_number']})" if meta["law_number"] else "")
-            + (f" \u0644\u0633\u0646\u0629 {meta['law_year']}" if meta["law_year"] else "")
-            + f" \u2014 \u0627\u0644\u0645\u0631\u062c\u0639: {ref_text}"
+            f"مصدر رسمي مثبت ومطابق للوثيقة والمادة: {meta['legislation_title']}"
+            + (f" رقم ({meta['law_number']})" if meta["law_number"] else "")
+            + (f" لسنة {meta['law_year']}" if meta["law_year"] else "")
+            + (f" — مادة ({article_number})" if article_number else "")
+            + f" — المرجع: {ref_text}"
         )
-    elif has_file_or_ref or meta["legislation_title"]:
+    elif (doc_matched and art_matched) or has_file_or_ref or meta["legislation_title"]:
         verification_status = "PARTIAL_SOURCE"
-        confidence = "LOW"
+        confidence = "MEDIUM" if (doc_matched and art_matched) else "LOW"
         summary_ar = (
-            f"\u0645\u0635\u062f\u0631 \u062c\u0632\u0626\u064a (\u063a\u064a\u0631 \u0645\u062b\u0628\u062a \u0631\u0633\u0645\u064a\u0627\u064b): {meta['legislation_title'] or '\u062a\u0634\u0631\u064a\u0639 \u063a\u064a\u0631 \u0645\u0633\u0645\u0649'} "
-            "(\u064a\u0646\u0635\u062d \u0628\u0645\u0637\u0627\u0628\u0642\u0629 \u0646\u0635\u0647 \u0645\u0639 \u0627\u0644\u062c\u0631\u064a\u062f\u0629 \u0627\u0644\u0631\u0633\u0645\u064a\u0629)."
+            f"مصدر جزئي (مطابق للوثيقة محلياً دون رابط بوابة رسمية مباشر): {meta['legislation_title'] or 'تشريع غير مسمى'} "
+            "(يُنصح بمطابقة نصه مع الجريدة الرسمية)."
         )
     else:
         verification_status = "UNVERIFIED_SOURCE"
         confidence = "NONE"
-        summary_ar = "\u0644\u0645 \u064a\u062a\u0645 \u062a\u062d\u062f\u064a\u062f \u0645\u0635\u062f\u0631 \u0631\u0633\u0645\u064a \u0645\u0648\u062b\u0642 \u0644\u0647\u0630\u0647 \u0627\u0644\u0645\u0627\u062f\u0629."
+        summary_ar = "لم يتم تحديد مصدر رسمي موثق أو مطابقة صالحة لهذه المادة."
 
     return {
         "verification_status": verification_status,
         "confidence": confidence,
+        "document_verified": doc_matched,
+        "article_verified": art_matched,
+        "has_document_path": doc_path_ok,
+        "verification_checks": {
+            "official_host": official_host_ok,
+            "document_path": doc_path_ok,
+            "document_match": doc_matched,
+            "article_match": art_matched,
+        },
         "summary_ar": summary_ar,
         "legislation_title": meta["legislation_title"],
         "law_number": meta["law_number"],
