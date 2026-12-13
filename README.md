@@ -183,7 +183,7 @@ Implemented in `backend/ai_ingest.py`, the ingestion module allows expanding the
 | **Out-of-Domain Rejection Guard (`n=20`)** | **100.0%** | **20 / 20** unrelated queries properly bounded |
 
 ### 8.3 Deontic Conflict & Verification Regression Suite (`backend/tests/test_meeiar_suite.py`)
-- **Ground-Truth Conflict Benchmark (`benchmark_eval.py`):** `Precision = 1.00`, `Recall = 1.00`, `F1 = 1.00` (`0` False Positives, `0` False Negatives across 24 test cases).
+- **Ground-Truth Conflict Benchmark (`benchmark_eval.py`):** `Precision = 1.00`, `Recall = 1.00`, `F1 = 1.00` (`0` False Positives, `0` False Negatives across 40 test cases (30 dev + 10 held-out)).
 - **Deontic Negation & OCR Guard:** Verifies `لا يجوز` and OCR-corrupted `ال يجوز` map strictly to `PROHIBITION` without leaking `PERMISSION`.
 - **Four-Pillar Verification & Human Sign-Off:** End-to-end verification of `source_verifier`, `effective_date_tracker`, `amendment_history`, and `POST /audit/validate`.
 - **Impact Simulator & Edge Deduplication:** Verifies `POST /impact/simulate` multi-hop ripple-effect propagation and guarantees zero duplicate label-level edges across the graph and simulator.
@@ -231,7 +231,7 @@ Meeiar-qanoon-graph/
 |   |-- ai_ingest.py                  # Multi-backend PDF extractor & Groq text restoration
 |   |-- llm_client.py                 # Groq LLM API client & 384-D embedding generator
 |   |-- reranker.py                   # Arabic-aware hybrid lexical/semantic result reranker
-|   |-- benchmark_dataset.json        # 24-case ground-truth deontic conflict benchmark dataset
+|   |-- benchmark_dataset.json        # 40-case ground-truth deontic conflict benchmark dataset (30 dev + 10 held-out)
 |   |-- benchmark_eval.py             # Deterministic & LLM benchmark evaluator
 |   |-- benchmark_report.json         # Generated precision/recall/F1 verification report
 |   |-- test_system.py                # Automated 250-case IR, graph impact & OOD reliability suite
@@ -337,15 +337,13 @@ Open `http://localhost:5173` in your browser to explore **Ma'yar**.
 ## Benchmark, System Suite & Recent Updates
 
 - **Full-Corpus System Suite (`backend/test_system.py`):** **250 test cases** evaluating Information Retrieval (`IR`), Knowledge Graph traversal, and Out-of-Distribution (`OOD`) guard behavior across the legislative corpus.
-- **Conflict & Classification Benchmark (`backend/benchmark_dataset.json` & `backend/benchmark_report.json`):** **29 deterministic cases** covering actual legal conflicts (`ACTUAL_LEGAL_CONFLICT`), overlapping provisions (`OVERLAPPING_PROVISION`), and non-conflicting similarity (`SEMANTIC_SIMILARITY_ONLY`), including held-out cases (`BM-HO-01` to `BM-HO-05`) and source/rationale metadata:
-  - **Expert-Reviewed Cases:** `0 / 29` (pending formal legal expert sign-off; results reflect internal deterministic evaluation rather than certified legal validation).
-  - **Conflict Detection Matrix:** `TP = 8`, `FP = 0`, `TN = 21`, `FN = 0`.
-  - **Metrics:** `Precision = 1.0`, `Recall = 1.0`, `F1 Score = 1.0`, `Conflict Detection Accuracy = 1.0`, `Top Classification Accuracy = 0.931`.
-- **Recent Platform Refinements:**
-  - Fixed quick-simulation presets and `node_id` / `article_number` resolution in `ImpactPage.jsx`.
-  - Hardened backend reachability handling in `AppContext.jsx` (`offline` when primary and fallback probes fail) and configured `VITE_API_URL` support in `api.js` for Vercel deployment.
-
----
+- **Expanded Conflict & Classification Benchmark (`backend/benchmark_dataset.json` & `backend/benchmark_report.json`):** **40 deterministic cases** (**30 `dev` cases** `BM-01`–`BM-30` + **10 `held_out` cases** `BM-HO-01`–`BM-HO-10`) covering actual legal conflicts (`ACTUAL_LEGAL_CONFLICT`), overlapping provisions (`OVERLAPPING_PROVISION`), and non-conflicting similarity (`SEMANTIC_SIMILARITY_ONLY`), with full legal reference, source document, and Arabic rationale metadata:
+  - **Expert-Reviewed Cases:** `0 / 40` (pending formal legal expert sign-off; results reflect internal deterministic evaluation rather than certified legal validation).
+  - **Evaluation Mode:** `deterministic` (offline rule-based deontic, numeric, and lex-specialis evaluator; LLM mode is supported separately when API keys are configured).
+  - **Metrics:** `Precision = 1.0`, `Recall = 1.0`, `F1 Score = 1.0`, `Conflict Detection Accuracy = 1.0`, `Top Classification Accuracy = 0.9` (`0` False Positives, `0` False Negatives).
+- **Recent Engine & API Hardening:**
+  - Expanded deontic modality detection (`conflict_analyzer.py`) to capture passive/active permission forms (`يُسمح` / `يجوز`) and threshold overruns against mandatory rules.
+  - Fixed session registration parameter binding in `/audit` (`backend/app.py`) to eliminate production `HTTP 500` responses and verified end-to-end local production serving (`FastAPI` + `Vite` production preview).
 
 ## Author
 

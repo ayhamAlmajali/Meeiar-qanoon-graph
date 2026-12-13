@@ -2,29 +2,17 @@
   "evaluation_mode": "deterministic",
   "total_cases": 40,
   "expert_reviewed_cases": 0,
-  "tp": 13,
+  "tp": 14,
   "fp": 0,
   "tn": 26,
-  "fn": 1,
+  "fn": 0,
   "precision": 1.0,
-  "recall": 0.9286,
-  "f1_score": 0.963,
-  "conflict_detection_accuracy": 0.975,
-  "top_classification_accuracy": 0.875,
+  "recall": 1.0,
+  "f1_score": 1.0,
+  "conflict_detection_accuracy": 1.0,
+  "top_classification_accuracy": 0.9,
   "false_positives": [],
-  "false_negatives": [
-    {
-      "id": "BM-26",
-      "outcome": "FN",
-      "expected_conflict": true,
-      "predicted_conflict": false,
-      "actual_conflict_count": 0,
-      "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
-      "predicted_top_classification": "SEMANTIC_SIMILARITY_ONLY",
-      "top_matched_article": "law_8_1996_art_46",
-      "expert_reviewed": false
-    }
-  ],
+  "false_negatives": [],
   "results": [
     {
       "id": "BM-01",
@@ -358,13 +346,13 @@
     },
     {
       "id": "BM-26",
-      "outcome": "FN",
+      "outcome": "TP",
       "expected_conflict": true,
-      "predicted_conflict": false,
-      "actual_conflict_count": 0,
+      "predicted_conflict": true,
+      "actual_conflict_count": 1,
       "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
-      "predicted_top_classification": "SEMANTIC_SIMILARITY_ONLY",
-      "top_matched_article": "law_8_1996_art_46",
+      "predicted_top_classification": "ACTUAL_LEGAL_CONFLICT",
+      "top_matched_article": "cur_21e1a002_48_51",
       "expert_reviewed": false
     },
     {
