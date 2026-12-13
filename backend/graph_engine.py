@@ -526,15 +526,20 @@ class QanoonGraphEngine:
             tokens = [tok for tok in q_norm.split() if len(tok) > 1]
         scored: list[tuple[float, dict[str, Any]]] = []
 
-        legal_domain_markers = (
-            "قانون", "نظام", "ماده", "الماده", "تشريع", "تعليمات", "قرار", "لائحه",
-            "عمل", "عامل", "عمال", "عمالي", "اجر", "اجور", "حدث", "احداث", "عقد", "عقود",
-            "فصل", "اجازه", "اجازات", "سلامه", "مهنيه", "مفتش", "تفتيش", "تعويض", "مكافاه",
-            "نقابه", "نزاع", "تامين", "مخالفه", "عقوبه", "يعاقب", "حقوق", "التزام", "يلتزم",
-            "يجوز", "يحظر", "حسم", "اضافي", "مرن", "محكمه", "استحقاق", "انذار", "خدمه",
-            "امومه", "مراه", "داخلي", "تسويه", "توفيق", "ضمان", "حد ادني",
-        )
-        has_legal_marker = any(m in q_norm for m in legal_domain_markers)
+        legal_domain_tokens = {
+            "قانون", "القانون", "نظام", "النظام", "ماده", "الماده", "تشريع", "التشريعات",
+            "تعليمات", "التعليمات", "قرار", "لائحه", "عمل", "العمل", "عامل", "العامل",
+            "عمال", "العمال", "عمالي", "العماليه", "اجر", "الاجر", "اجور", "الاجور",
+            "حدث", "الحدث", "احداث", "الاحداث", "عقد", "العقد", "عقود", "فصل", "اجازه",
+            "الاجازه", "اجازات", "سلامه", "السلامه", "مهنيه", "المهنيه", "مفتش", "تفتيش",
+            "تعويض", "مكافاه", "نقابه", "نزاع", "النزاعات", "تامين", "مخالفه", "المخالفات",
+            "عقوبه", "العقوبات", "يعاقب", "حقوق", "التزام", "التزامات", "يلتزم", "يجوز",
+            "يحظر", "حسم", "اضافي", "الاضافي", "مرن", "المرن", "محكمه", "استحقاق",
+            "استحقاقه", "انذار", "خدمه", "الخدمه", "امومه", "الامومه", "مراه", "المراه",
+            "داخلي", "الداخلي", "تسويه", "توفيق", "التوفيق", "ضمان", "الضمانات", "وزاره", "الوزاره",
+        }
+        q_word_set = set(q_norm.split())
+        has_legal_marker = bool(q_word_set & legal_domain_tokens)
 
         for art in self.articles:
             haystack = art.get("_norm_haystack") or normalize_text(" ".join([
@@ -550,8 +555,9 @@ class QanoonGraphEngine:
 
             cos_sim = sim_lookup.get(art["id"], 0.0)
             # Out-of-domain guard for production queries (min_score >= 1.5):
-            # Reject queries outside the legal domain unless semantic similarity >= 0.50.
-            if min_score >= 1.5 and not has_legal_marker and cos_sim < 0.50:
+            # Pass if query has an exact legal/labor domain token, high semantic similarity (>= 0.50),
+            # or strong multi-term statutory text overlap (lexical_score >= 6.0).
+            if min_score >= 1.5 and not has_legal_marker and cos_sim < 0.50 and lexical_score < 6.0:
                 continue
 
             semantic_score = cos_sim * 10.0

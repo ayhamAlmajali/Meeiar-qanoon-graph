@@ -10,7 +10,7 @@
   "recall": 1.0,
   "f1_score": 1.0,
   "conflict_detection_accuracy": 1.0,
-  "top_classification_accuracy": 0.9,
+  "top_classification_accuracy": 0.85,
   "false_positives": [],
   "false_negatives": [],
   "results": [
@@ -132,7 +132,7 @@
       "actual_conflict_count": 0,
       "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
       "predicted_top_classification": "SEMANTIC_SIMILARITY_ONLY",
-      "top_matched_article": "osh_committees_2023_a3",
+      "top_matched_article": "cur_716b0acd_15_14",
       "expert_reviewed": false
     },
     {
@@ -142,8 +142,8 @@
       "predicted_conflict": false,
       "actual_conflict_count": 0,
       "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
-      "predicted_top_classification": "SEMANTIC_SIMILARITY_ONLY",
-      "top_matched_article": "law_2019_art_12",
+      "predicted_top_classification": "NONE",
+      "top_matched_article": null,
       "expert_reviewed": false
     },
     {
@@ -175,8 +175,8 @@
       "predicted_conflict": false,
       "actual_conflict_count": 0,
       "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
-      "predicted_top_classification": "SEMANTIC_SIMILARITY_ONLY",
-      "top_matched_article": "cur_716b0acd_15_14",
+      "predicted_top_classification": "NONE",
+      "top_matched_article": null,
       "expert_reviewed": false
     },
     {
