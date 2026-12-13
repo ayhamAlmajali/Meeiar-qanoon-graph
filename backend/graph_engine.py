@@ -557,7 +557,7 @@ class QanoonGraphEngine:
             # Out-of-domain guard for production queries (min_score >= 1.5):
             # Pass if query has an exact legal/labor domain token, high semantic similarity (>= 0.50),
             # or strong multi-term statutory text overlap (lexical_score >= 6.0).
-            if min_score >= 1.5 and not has_legal_marker and cos_sim < 0.50 and lexical_score < 6.0:
+            if min_score >= 1.5 and not has_legal_marker and cos_sim < 0.55 and lexical_score < 6.0:
                 continue
 
             semantic_score = cos_sim * 10.0
