@@ -112,14 +112,34 @@ function EvidenceCard({ article, index, onOpen }) {
   const isLong = text.length > 340;
   const [expanded, setExpanded] = useState(false);
   const [copiedExcerpt, setCopiedExcerpt] = useState(false);
+  const [copiedCitation, setCopiedCitation] = useState(false);
+  const [copyError, setCopyError] = useState("");
+  const citation = [
+    item.legislation_title,
+    item.article_number == null ? "" : `المادة (${item.article_number})`,
+    item.source_label
+  ].filter(Boolean).join("، ");
 
   const copyExcerpt = async () => {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedExcerpt(true);
       window.setTimeout(() => setCopiedExcerpt(false), 1800);
-    } catch {
-      // Ignore clipboard failure
+      setCopyError("");
+    } catch (error) {
+      setCopyError(getErrorMessage(error, "تعذّر نسخ نص المادة من المتصفح."));
+    }
+  };
+
+  const copyCitation = async () => {
+    if (!citation) return;
+    try {
+      await navigator.clipboard.writeText(citation);
+      setCopiedCitation(true);
+      window.setTimeout(() => setCopiedCitation(false), 1800);
+      setCopyError("");
+    } catch (error) {
+      setCopyError(getErrorMessage(error, "تعذّر نسخ الإحالة من المتصفح."));
     }
   };
 
@@ -155,6 +175,12 @@ function EvidenceCard({ article, index, onOpen }) {
           officialSource={item.official_source}
         />
         <div className="evidence-actions">
+          {citation && (
+            <button className="text-button" type="button" onClick={copyCitation}>
+              <Icon name={copiedCitation ? "check" : "copy"} size={14} />
+              <span>{copiedCitation ? "نُسخت الإحالة" : "نسخ الإحالة"}</span>
+            </button>
+          )}
           {isLong && (
             <button className="text-button" type="button" onClick={() => setExpanded((v) => !v)}>
               {expanded ? "عرض مختصر" : "قراءة النص كاملاً"}
@@ -171,6 +197,7 @@ function EvidenceCard({ article, index, onOpen }) {
           )}
         </div>
       </div>
+      {copyError && <p className="inline-error mt-2" role="alert">{copyError}</p>}
     </article>
   );
 }

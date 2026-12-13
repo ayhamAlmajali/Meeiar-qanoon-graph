@@ -2,6 +2,7 @@ import { useState } from "react";
 import { usePageActions } from "../context/PageActionsContext";
 import { api, getErrorMessage } from "../services/api";
 import LegalProse from "../components/common/LegalProse";
+import TextDiffViewer from "../components/common/TextDiffViewer";
 import {
   ConflictAnalysisCard,
   ConflictAnalysisEmptyState,
@@ -313,12 +314,17 @@ export default function AuditPage() {
               <p className="eyebrow !mb-1">نتيجة التدقيق القانوني</p>
               <h2>{result.status_label || fallbackLabel}</h2>
             </div>
-            <div className={`assessment-badge ${statusClass}`}>
-              <Icon
-                name={rawStatus === "compliant" ? "check" : rawStatus === "non_compliant" ? "alert" : "shield"}
-                size={19}
-              />
-              <span>{result.status_label || fallbackLabel}</span>
+            <div className="assessment-banner-actions">
+              <div className={`assessment-badge ${statusClass}`}>
+                <Icon
+                  name={rawStatus === "compliant" ? "check" : rawStatus === "non_compliant" ? "alert" : "shield"}
+                  size={19}
+                />
+                <span>{result.status_label || fallbackLabel}</span>
+              </div>
+              <Button type="button" variant="secondary" size="sm" onClick={() => window.print()}>
+                طباعة التقرير
+              </Button>
             </div>
           </div>
 
@@ -461,24 +467,12 @@ export default function AuditPage() {
                   {state.copied ? "تم النسخ" : "نسخ الصياغة"}
                 </Button>
               </div>
-              <div className="rewrite-comparison-grid">
-                {submittedClause && (
-                  <div className="rewrite-pane original">
-                    <span className="rewrite-pane-label">
-                      <Icon name="alert" size={14} />
-                      <span>النص المُدخل</span>
-                    </span>
-                    <p>{submittedClause}</p>
-                  </div>
-                )}
-                <div className={`rewrite-pane suggested ${!submittedClause ? "col-span-full" : ""}`}>
-                  <span className="rewrite-pane-label">
-                    <Icon name="check" size={14} />
-                    <span>الصياغة البديلة المقترحة</span>
-                  </span>
-                  <p>{rewriteText}</p>
-                </div>
-              </div>
+              <TextDiffViewer
+                beforeText={submittedClause}
+                afterText={rewriteText}
+                beforeLabel="النص المُدخل"
+                afterLabel="الصياغة البديلة المقترحة"
+              />
             </section>
           )}
 

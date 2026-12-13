@@ -582,7 +582,7 @@ export default function GraphPage() {
   }, [nodes, search]);
 
   const visibleStats = useMemo(() => {
-    const stats = { active: 0, amended: 0, repealed: 0, draft: 0, external: 0 };
+    const stats = { active: 0, amended: 0, repealed: 0, draft: 0, external: 0, unknown: 0 };
     visibleNodes.forEach((node) => {
       if (node.kind === "external_ref") {
         stats.external += 1;
@@ -593,6 +593,7 @@ export default function GraphPage() {
       else if (key === "amended") stats.amended += 1;
       else if (key === "repealed") stats.repealed += 1;
       else if (key === "draft") stats.draft += 1;
+      else stats.unknown += 1;
     });
     return stats;
   }, [visibleNodes]);
@@ -939,6 +940,28 @@ export default function GraphPage() {
           </div>
           <RelationshipDefinitionBanner relation={relationFilter === "all" ? null : relationFilter} />
 
+          <section className="graph-status-summary" aria-label="توزيع حالات العقد الظاهرة">
+            <div className="graph-status-summary-heading">
+              <strong>حالات العقد الظاهرة</strong>
+              <span>{visibleNodes.length.toLocaleString("ar")} عقدة</span>
+            </div>
+            <div className="graph-status-summary-grid">
+              {[
+                ["سارية", visibleStats.active, "status-active"],
+                ["معدّلة", visibleStats.amended, "status-amended"],
+                ["ملغاة", visibleStats.repealed, "status-repealed"],
+                ["مسودة", visibleStats.draft, "status-draft"],
+                ["مراجع خارجية", visibleStats.external, "status-external"],
+                ["غير محددة", visibleStats.unknown, "status-unknown"]
+              ].map(([label, count, className]) => (
+                <div className={`graph-status-stat ${className}`} key={label}>
+                  <span>{label}</span>
+                  <strong>{count.toLocaleString("ar")}</strong>
+                </div>
+              ))}
+            </div>
+          </section>
+
           <div className="graph-toolbar">
             <span className="graph-hint">
               <span className="health-dot" />
@@ -1188,31 +1211,6 @@ export default function GraphPage() {
                     description="انقر على أي مادة في الخريطة لعرض نصها القانوني وروابطها وتتبع سلسلة أثرها."
                     icon="graph"
                   />
-                  <div className="rounded-xl border border-slate-200 bg-white p-4 grid gap-2.5">
-                    <span className="text-xs font-bold text-slate-500">توزيع العقد الظاهرة حالياً</span>
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="flex items-center justify-between rounded-lg bg-[#eaf5ef] px-3 py-2 text-[#1f6b4e]">
-                        <span>سارية</span>
-                        <strong>{visibleStats.active.toLocaleString("ar")}</strong>
-                      </div>
-                      <div className="flex items-center justify-between rounded-lg bg-[#fdf4e3] px-3 py-2 text-[#8f5c14]">
-                        <span>معدّلة</span>
-                        <strong>{visibleStats.amended.toLocaleString("ar")}</strong>
-                      </div>
-                      <div className="flex items-center justify-between rounded-lg bg-[#fceceb] px-3 py-2 text-[#a63a31]">
-                        <span>ملغاة</span>
-                        <strong>{visibleStats.repealed.toLocaleString("ar")}</strong>
-                      </div>
-                      <div className="flex items-center justify-between rounded-lg bg-[#eef0fa] px-3 py-2 text-[#4e5687]">
-                        <span>مسودة</span>
-                        <strong>{visibleStats.draft.toLocaleString("ar")}</strong>
-                      </div>
-                      <div className="flex items-center justify-between rounded-lg bg-[#edf2fa] px-3 py-2 text-[#23477c]">
-                        <span>مراجع خارجية</span>
-                        <strong>{visibleStats.external.toLocaleString("ar")}</strong>
-                      </div>
-                    </div>
-                  </div>
                 </div>
               ) : detailState.loading ? (
                 <LoadingState label="جارٍ تحميل تفاصيل المادة..." />

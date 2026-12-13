@@ -14,9 +14,24 @@ import {
 } from "../components/common/UI";
 
 const presets = [
-  { title: "تعديل المادة 5 من قانون العمل الأردني", legislation_title: "قانون العمل", article_number: "5" },
-  { title: "تعديل المادة 75 من قانون العمل (تشغيل الأحداث)", legislation_title: "قانون العمل", article_number: "75" },
-  { title: "تعديل المادة 6 من نظام العمل المرن", legislation_title: "نظام العمل المرن", article_number: "6" }
+  {
+    title: "المادة 5 من قانون العمل الأردني رقم (8) لسنة 1996 وتعديلاته",
+    legislation_title: "قانون العمل الأردني رقم (8) لسنة 1996 وتعديلاته",
+    article_number: "5",
+    node_id: "cur_21e1a002_5_6"
+  },
+  {
+    title: "المادة 75 من قانون العمل الأردني رقم (8) لسنة 1996 وتعديلاته",
+    legislation_title: "قانون العمل الأردني رقم (8) لسنة 1996 وتعديلاته",
+    article_number: "75",
+    node_id: "law_2019_art_75"
+  },
+  {
+    title: "المادة 6 من نظام العمل المرن رقم (44) لسنة 2024",
+    legislation_title: "نظام العمل المرن رقم (44) لسنة 2024",
+    article_number: "6",
+    node_id: "regulation_44_2024_art_6"
+  }
 ];
 
 const severityMeta = {
@@ -174,6 +189,7 @@ export default function ImpactPage() {
   const { openArticle } = usePageActions();
   const [legislationTitle, setLegislationTitle] = useState("");
   const [articleNumber, setArticleNumber] = useState("");
+  const [selectedNodeId, setSelectedNodeId] = useState("");
   const [maxDepth, setMaxDepth] = useState("3");
   const [amendmentText, setAmendmentText] = useState("");
   const [result, setResult] = useState(null);
@@ -199,6 +215,7 @@ export default function ImpactPage() {
   const applyPreset = (preset) => {
     setLegislationTitle(preset.legislation_title);
     setArticleNumber(preset.article_number);
+    setSelectedNodeId(preset.node_id || "");
     setValidationError("");
   };
 
@@ -219,7 +236,7 @@ export default function ImpactPage() {
     setSelectedProvision("");
     try {
       const response = await simulateLegislativeImpact({
-        node_id: null,
+        node_id: selectedNodeId || null,
         article_number: number,
         legislation_title: title,
         proposed_amendment_text: amendmentText.trim(),
@@ -291,7 +308,10 @@ export default function ImpactPage() {
             <input
               list="impact-legislation-options"
               value={legislationTitle}
-              onChange={(event) => setLegislationTitle(event.target.value)}
+              onChange={(event) => {
+                setLegislationTitle(event.target.value);
+                setSelectedNodeId("");
+              }}
               placeholder="اختر تشريعاً أو اكتب عنوانه بدقة"
               disabled={state.loading}
               aria-invalid={validationError && !legislationTitle.trim()}
@@ -307,7 +327,10 @@ export default function ImpactPage() {
             <input
               type="text"
               value={articleNumber}
-              onChange={(event) => setArticleNumber(event.target.value)}
+              onChange={(event) => {
+                setArticleNumber(event.target.value);
+                setSelectedNodeId("");
+              }}
               placeholder="مثال: 5"
               disabled={state.loading}
               aria-invalid={validationError && !articleNumber.trim()}

@@ -3,12 +3,12 @@ import { Button, EmptyState, Icon, Panel } from "../common/UI";
 import { asRecord } from "../../utils/legalVerification";
 
 function formattedCount(value) {
-  return Number.isInteger(value) && value >= 0 ? value.toLocaleString("ar") : "غير متوفر";
+  return Number.isInteger(value) && value >= 0 ? value.toLocaleString("en-US") : "غير متوفر";
 }
 
 function formattedRate(value) {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1
-    ? `${(value * 100).toLocaleString("ar", { maximumFractionDigits: 1 })}%`
+    ? `${(value * 100).toLocaleString("en-US", { maximumFractionDigits: 1 })}%`
     : "غير متوفر";
 }
 
@@ -58,7 +58,9 @@ export default function BenchmarkDashboard() {
         <div>
           <p className="eyebrow">قياس أداء التحليل</p>
           <h2 id="benchmark-title">مؤشرات مجموعة الاختبار</h2>
-          <p className="muted-copy">الأرقام التالية من تقرير القياس المحفوظ في المشروع، وليست نتائج مباشرة من خدمة الإنتاج.</p>
+          <p className="benchmark-intro-note">
+            تعكس هذه المؤشرات نتائج تقرير القياس المحفوظ ضمن المشروع، ولا تمثل نتائج تشغيل مباشر أو أداءً لحظياً على بيئة الإنتاج.
+          </p>
         </div>
       </div>
 
@@ -83,18 +85,24 @@ export default function BenchmarkDashboard() {
             <MetricCard label="دقة المرجع القانوني" value={formattedRate(report.source_reference_accuracy)} note="مطابقة المرجع المسجل" tone="navy" />
           </div>
 
-          <div className="benchmark-outcomes" aria-label="نتائج تصنيف حالات الاختبار">
-            {[
-              ["إيجابيات صحيحة", report.tp, "success"],
-              ["إيجابيات خاطئة", report.fp, "danger"],
-              ["سلبيات صحيحة", report.tn, "info"],
-              ["سلبيات خاطئة", report.fn, "warning"]
-            ].map(([label, value, tone]) => (
-              <div className={`benchmark-outcome benchmark-outcome-${tone}`} key={label}>
-                <span>{label}</span><strong>{formattedCount(value)}</strong>
-              </div>
-            ))}
-          </div>
+          <section className="benchmark-matrix" aria-labelledby="benchmark-matrix-title">
+            <div className="benchmark-subsection-heading">
+              <h3 id="benchmark-matrix-title">مصفوفة الالتباس (Confusion Matrix)</h3>
+              <span>توزيع النتائج المسجّلة</span>
+            </div>
+            <div className="benchmark-outcomes" aria-label="نتائج تصنيف حالات الاختبار">
+              {[
+                ["إيجابيات صحيحة (TP)", report.tp, "success"],
+                ["إيجابيات خاطئة (FP)", report.fp, "danger"],
+                ["سلبيات صحيحة (TN)", report.tn, "info"],
+                ["سلبيات خاطئة (FN)", report.fn, "warning"]
+              ].map(([label, value, tone]) => (
+                <div className={`benchmark-outcome benchmark-outcome-${tone}`} key={label}>
+                  <span>{label}</span><strong><bdi dir="ltr">{formattedCount(value)}</bdi></strong>
+                </div>
+              ))}
+            </div>
+          </section>
 
           <div className="benchmark-splits">
             <h3>مقارنة مجموعات القياس</h3>
@@ -106,26 +114,32 @@ export default function BenchmarkDashboard() {
                 <tbody>
                   <tr>
                     <th scope="row">التطوير</th>
-                    <td>{formattedCount(development.total_cases)}</td>
-                    <td>{formattedRate(development.conflict_detection_accuracy)}</td>
-                    <td>{formattedRate(development.source_reference_accuracy)}</td>
+                    <td><bdi dir="ltr">{formattedCount(development.total_cases)}</bdi></td>
+                    <td><bdi dir="ltr">{formattedRate(development.conflict_detection_accuracy)}</bdi></td>
+                    <td><bdi dir="ltr">{formattedRate(development.source_reference_accuracy)}</bdi></td>
                   </tr>
-                  <tr>
+                  <tr className="benchmark-held-out">
                     <th scope="row">الاختبار المحجوز</th>
-                    <td>{formattedCount(heldOut.total_cases)}</td>
-                    <td>{formattedRate(heldOut.conflict_detection_accuracy)}</td>
-                    <td>{formattedRate(heldOut.source_reference_accuracy)}</td>
+                    <td><bdi dir="ltr">{formattedCount(heldOut.total_cases)}</bdi></td>
+                    <td><bdi dir="ltr">{formattedRate(heldOut.conflict_detection_accuracy)}</bdi></td>
+                    <td><bdi dir="ltr">{formattedRate(heldOut.source_reference_accuracy)}</bdi></td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
 
+          <div className="benchmark-review-card" role="note">
+            <Icon name="shield" size={19} />
+            <p>
+              <strong>الحالات التي راجعها خبراء:</strong>{" "}
+              <bdi dir="ltr">{formattedCount(report.expert_reviewed_cases)} من {formattedCount(report.total_cases)}</bdi>
+            </p>
+          </div>
           <div className="benchmark-caveat" role="note">
             <Icon name="info" size={17} />
             <p>
               نمط التقييم: {report.evaluation_mode === "deterministic" ? "حتمي" : "كما ورد في التقرير"}.
-              {" "}الحالات التي راجعها خبراء: {formattedCount(report.expert_reviewed_cases)} من {formattedCount(report.total_cases)}.
               {" "}هذه نتائج مجموعة اختبار وليست اعتماداً قانونياً أو مراجعة خبراء؛ يلزم تحديث التقرير وإعادة بناء الواجهة لنشر قياس أحدث.
             </p>
           </div>

@@ -193,9 +193,40 @@ function finiteScore(value) {
 
 export function SimilarityBadge({ article, className = "", showMeter = false }) {
   const cosine = finiteScore(article?.cosine_similarity);
+  const lexical = finiteScore(article?.lexical_overlap_score);
   const fallback = finiteScore(article?.similarity);
-  if (article?.rank_status === "unranked" && (cosine ?? 0) === 0 && (fallback ?? 0) === 0) return null;
-  const score = cosine == null ? fallback : cosine;
+  const metric = String(article?.similarity_metric || "").toLowerCase();
+  let score;
+  let label;
+  let metricDescription;
+
+  if (metric === "cosine_embedding" && cosine != null) {
+    score = cosine;
+    label = "تشابه دلالي";
+    metricDescription = "تشابه جيب التمام بين التمثيلات الدلالية";
+  } else if (metric === "lexical_overlap") {
+    score = lexical ?? fallback;
+    label = lexical == null ? "درجة إعادة الترتيب" : "تداخل لفظي";
+    metricDescription = lexical == null ? "درجة إعادة ترتيب نتيجة الاسترجاع" : "درجة تداخل لفظي بين النصوص";
+  } else if (cosine != null && cosine > 0) {
+    score = cosine;
+    label = "تشابه دلالي";
+    metricDescription = "تشابه جيب التمام بين التمثيلات الدلالية";
+  } else if (article?.rank_status === "ranked" && fallback != null) {
+    score = fallback;
+    label = "درجة إعادة الترتيب";
+    metricDescription = "درجة إعادة ترتيب نتيجة الاسترجاع";
+  } else if (cosine != null) {
+    score = cosine;
+    label = "تشابه دلالي";
+    metricDescription = "تشابه جيب التمام بين التمثيلات الدلالية";
+  } else {
+    score = fallback;
+    label = "درجة الاسترجاع";
+    metricDescription = "درجة الاسترجاع الواردة من الخدمة";
+  }
+
+  if (article?.rank_status === "unranked" && (score ?? 0) === 0) return null;
   if (score == null) return null;
   const formatted = new Intl.NumberFormat("en-US", {
     minimumFractionDigits: 3,
@@ -203,11 +234,11 @@ export function SimilarityBadge({ article, className = "", showMeter = false }) 
     useGrouping: false
   }).format(score);
   const pct = Math.max(0, Math.min(100, Math.round(score * 100)));
-  const explanation = `درجة التشابه الدلالي بين النصوص: ${formatted}. لا تمثل صحة الحكم القانوني أو درجة اليقين.`;
+  const explanation = `${metricDescription}: ${formatted}. لا تمثل صحة الحكم القانوني أو درجة اليقين.`;
 
   return (
     <span className={`similarity-badge ${showMeter ? "similarity-meter" : ""} ${className}`.trim()} title={explanation} aria-label={explanation}>
-      <span>تشابه دلالي</span>
+      <span>{label}</span>
       {showMeter && (
         <span className="similarity-bar-track" aria-hidden="true">
           <span className="similarity-bar-fill" style={{ width: `${pct}%`, display: "block" }} />

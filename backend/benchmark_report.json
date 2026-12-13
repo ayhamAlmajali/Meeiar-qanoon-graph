@@ -10,8 +10,8 @@
   "recall": 1.0,
   "f1_score": 1.0,
   "conflict_detection_accuracy": 1.0,
-  "top_classification_accuracy": 0.75,
-  "source_reference_accuracy": 0.525,
+  "top_classification_accuracy": 0.825,
+  "source_reference_accuracy": 0.65,
   "splits": {
     "dev": {
       "total_cases": 30,
@@ -24,8 +24,8 @@
       "recall": 1.0,
       "f1_score": 1.0,
       "conflict_detection_accuracy": 1.0,
-      "top_classification_accuracy": 0.7333,
-      "source_reference_accuracy": 0.4
+      "top_classification_accuracy": 0.8333,
+      "source_reference_accuracy": 0.5667
     },
     "held_out": {
       "total_cases": 10,
@@ -130,7 +130,7 @@
       "actual_conflict_count": 0,
       "expected_top_classification": "OVERLAPPING_PROVISION",
       "predicted_top_classification": "OVERLAPPING_PROVISION",
-      "top_matched_article": "flex_2024_a11",
+      "top_matched_article": "regulation_44_2024_art_2",
       "expected_legal_reference": "نظام العمل المرن رقم (44) لسنة 2024",
       "source_matched": false,
       "expert_reviewed": false
@@ -204,10 +204,10 @@
       "predicted_conflict": false,
       "actual_conflict_count": 0,
       "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
-      "predicted_top_classification": "NONE",
-      "top_matched_article": null,
+      "predicted_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+      "top_matched_article": "cur_716b0acd_15_14",
       "expected_legal_reference": "سياق إداري عام",
-      "source_matched": false,
+      "source_matched": true,
       "expert_reviewed": false
     },
     {
@@ -249,10 +249,10 @@
       "predicted_conflict": false,
       "actual_conflict_count": 0,
       "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
-      "predicted_top_classification": "NONE",
-      "top_matched_article": null,
+      "predicted_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+      "top_matched_article": "flex_2024_a8",
       "expected_legal_reference": "تقارير تقنية عامة",
-      "source_matched": false,
+      "source_matched": true,
       "expert_reviewed": false
     },
     {
@@ -277,7 +277,7 @@
       "outcome": "TP",
       "expected_conflict": true,
       "predicted_conflict": true,
-      "actual_conflict_count": 2,
+      "actual_conflict_count": 3,
       "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
       "predicted_top_classification": "ACTUAL_LEGAL_CONFLICT",
       "top_matched_article": "law_8_1996_art_59",
@@ -325,9 +325,9 @@
       "actual_conflict_count": 0,
       "expected_top_classification": "OVERLAPPING_PROVISION",
       "predicted_top_classification": "OVERLAPPING_PROVISION",
-      "top_matched_article": "cur_21e1a002_10_11",
+      "top_matched_article": "law_2019_art_73",
       "expected_legal_reference": "قانون العمل الأردني - المادة 73 (Lex Specialis)",
-      "source_matched": false,
+      "source_matched": true,
       "expert_reviewed": false
     },
     {
@@ -399,10 +399,10 @@
       "predicted_conflict": false,
       "actual_conflict_count": 0,
       "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
-      "predicted_top_classification": "NONE",
-      "top_matched_article": null,
+      "predicted_top_classification": "SEMANTIC_SIMILARITY_ONLY",
+      "top_matched_article": "regulation_44_2024_art_6",
       "expected_legal_reference": "بيانات مفتوحة عامة",
-      "source_matched": false,
+      "source_matched": true,
       "expert_reviewed": false
     },
     {
@@ -412,7 +412,7 @@
       "outcome": "TP",
       "expected_conflict": true,
       "predicted_conflict": true,
-      "actual_conflict_count": 2,
+      "actual_conflict_count": 1,
       "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
       "predicted_top_classification": "ACTUAL_LEGAL_CONFLICT",
       "top_matched_article": "cur_21e1a002_47_50",
@@ -430,7 +430,7 @@
       "actual_conflict_count": 0,
       "expected_top_classification": "OVERLAPPING_PROVISION",
       "predicted_top_classification": "OVERLAPPING_PROVISION",
-      "top_matched_article": "cur_21e1a002_10_11",
+      "top_matched_article": "law_2019_art_12",
       "expected_legal_reference": "أنظمة التدريب والعمل المهني",
       "source_matched": true,
       "expert_reviewed": false
@@ -490,7 +490,7 @@
       "actual_conflict_count": 3,
       "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
       "predicted_top_classification": "ACTUAL_LEGAL_CONFLICT",
-      "top_matched_article": "law_2019_art_74",
+      "top_matched_article": "law_2019_art_75",
       "expected_legal_reference": "قانون العمل الأردني - المادة (75) حظر تشغيل الأحداث ليلاً",
       "source_matched": false,
       "expert_reviewed": false
@@ -520,7 +520,7 @@
       "actual_conflict_count": 0,
       "expected_top_classification": "OVERLAPPING_PROVISION",
       "predicted_top_classification": "OVERLAPPING_PROVISION",
-      "top_matched_article": "cur_21e1a002_137_137",
+      "top_matched_article": "cur_21e1a002_54_57",
       "expected_legal_reference": "قانون العمل الأردني - المادة (46)",
       "source_matched": false,
       "expert_reviewed": false
@@ -564,10 +564,10 @@
       "predicted_conflict": false,
       "actual_conflict_count": 0,
       "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
-      "predicted_top_classification": "NONE",
-      "top_matched_article": null,
+      "predicted_top_classification": "OVERLAPPING_PROVISION",
+      "top_matched_article": "cur_21e1a002_33_35",
       "expected_legal_reference": "دليل الحوكمة والهوية المؤسسية",
-      "source_matched": false,
+      "source_matched": true,
       "expert_reviewed": false
     },
     {

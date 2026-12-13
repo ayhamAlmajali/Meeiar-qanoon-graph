@@ -43,6 +43,13 @@ const shortcuts = [
     title: "الجدول الزمني",
     description: "تتبّع التطور التاريخي للتشريعات وتصفّح المواد بحسب تاريخ النفاذ.",
     tag: "تطور تشريعي"
+  },
+  {
+    to: "/impact",
+    icon: "scale",
+    title: "محاكي الأثر التشريعي",
+    description: "محاكاة على بيانات الرسم البياني",
+    tag: "محاكاة تشريعية"
   }
 ];
 
@@ -75,7 +82,7 @@ function ChangeSummary({ title, items, tone, onInspect }) {
 }
 
 export default function DashboardPage() {
-  const { refreshVersion } = useApp();
+  const { health, refreshVersion } = useApp();
   const { openArticle } = usePageActions();
   const navigate = useNavigate();
   const [quickQuery, setQuickQuery] = useState("");
@@ -150,9 +157,16 @@ export default function DashboardPage() {
   ];
 
   const hasContradictions = Array.isArray(changes.contradictions) && changes.contradictions.length > 0;
+  const healthLabels = {
+    online: "بيانات مباشرة",
+    checking: "جارٍ التحقق",
+    degraded: "استجابة جزئية",
+    offline: "الخدمة غير متاحة"
+  };
+  const healthLabel = healthLabels[health.status] || healthLabels.checking;
 
   return (
-    <div className="animate-enter">
+    <div className="animate-enter dashboard-page" dir="rtl">
       <section className="hero-banner">
         <div className="hero-content">
           <span className="hero-eyebrow">
@@ -178,9 +192,9 @@ export default function DashboardPage() {
         <aside className="hero-side-card" aria-label="حالة قاعدة المعرفة">
           <div className="hero-side-row">
             <span>حالة التغذية</span>
-            <span className="live-source !py-1 !px-2.5 !text-xs">
+            <span className={`health-indicator dashboard-health health-${health.status}`} role="status" aria-live="polite">
               <span className="health-dot" />
-              بيانات مباشرة
+              {healthLabel}
             </span>
           </div>
           <div className="hero-side-row">
@@ -198,6 +212,12 @@ export default function DashboardPage() {
         </aside>
       </section>
 
+      <div className="dashboard-overview-heading">
+        <div>
+          <p className="eyebrow">نظرة عامة</p>
+          <h2>ملخص قاعدة المعرفة</h2>
+        </div>
+      </div>
       <div className="stat-grid" aria-label="ملخص قاعدة البيانات">
         {cards.map((card) => (
           <StatCard key={card.label} {...card} loading={summaryState.loading} />
@@ -211,48 +231,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {relationEntries.length > 0 && (
-        <section className="relation-breakdown" aria-label="توزيع العلاقات في الرسم البياني">
-          <div className="relation-breakdown-header">
-            <div>
-              <h3>توزيع الروابط في الرسم البياني التشريعي</h3>
-              <p className="muted-copy !m-0">تصنيف فعلي لكافة العلاقات المستخرجة من النصوص المفهرسة.</p>
-            </div>
-            <Link className="text-link" to="/graph">
-              <span>عرض الشبكة الكاملة</span>
-              <Icon name="arrow" size={15} />
-            </Link>
-          </div>
-          <div className="relation-bars-grid">
-            {relationEntries.map(([type, count]) => {
-              const pct = Math.max(4, Math.round((count / totalEdgesForPct) * 100));
-              return (
-                <div className="relation-bar-item" key={type}>
-                  <div className="relation-bar-top">
-                    <RelationBadge relation={type} />
-                    <strong>{count.toLocaleString("ar")}</strong>
-                  </div>
-                  <div className="relation-bar-track" aria-hidden="true">
-                    <div className="relation-bar-fill" style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <label className="filter-field mt-4 max-w-sm">
-            <span>اختر نوع علاقة لعرض شرحها</span>
-            <select value={selectedRelation} onChange={(event) => setSelectedRelation(event.target.value)}>
-              <option value="">كل العلاقات</option>
-              {relationEntries.map(([type]) => (
-                <option key={type} value={type}>{relationLabel(type)}</option>
-              ))}
-            </select>
-          </label>
-          <RelationshipDefinitionBanner relation={selectedRelation || null} />
-        </section>
-      )}
-
-      <Panel className="dashboard-section">
+      <Panel className="dashboard-section dashboard-workspaces">
         <div className="section-heading">
           <div>
             <p className="eyebrow">ابدأ من هنا</p>
@@ -277,37 +256,81 @@ export default function DashboardPage() {
         </div>
       </Panel>
 
-      <Panel className="dashboard-section">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">متابعة تشريعية</p>
-            <h2>التغييرات والعلاقات المسجّلة</h2>
-            <p className="muted-copy">ملخص مباشر من خدمة الرسم البياني؛ انقر على أي صف لاستعراض نص المادة وتفاصيلها.</p>
-          </div>
-          <Link className="text-link" to="/graph">
-            <span>استكشف الخريطة</span>
-            <Icon name="arrow" size={15} />
-          </Link>
-        </div>
-
-        {changesState.loading ? (
-          <SkeletonCards count={3} />
-        ) : changesState.error ? (
-          <div className="inline-error" role="alert">
-            <Icon name="alert" size={18} />
-            <span>{changesState.error}</span>
-          </div>
-        ) : (
-          <div className="change-summary-grid">
-            <ChangeSummary title="الإلغاءات" items={changes.repeals} tone="danger" onInspect={openArticle} />
-            <ChangeSummary title="التعديلات" items={changes.amendments} tone="warning" onInspect={openArticle} />
-            <ChangeSummary title="التداخلات" items={changes.overlaps} tone="info" onInspect={openArticle} />
-            {hasContradictions && (
-              <ChangeSummary title="التعارضات" items={changes.contradictions} tone="danger" onInspect={openArticle} />
-            )}
-          </div>
+      <div className="dashboard-insights-grid">
+        {relationEntries.length > 0 && (
+          <section className="relation-breakdown" aria-label="توزيع العلاقات في الرسم البياني">
+            <div className="relation-breakdown-header">
+              <div>
+                <p className="eyebrow">بنية الرسم البياني</p>
+                <h3>توزيع الروابط في الرسم البياني التشريعي</h3>
+                <p className="muted-copy !m-0">تصنيف فعلي لكافة العلاقات المستخرجة من النصوص المفهرسة.</p>
+              </div>
+              <Link className="text-link" to="/graph">
+                <span>عرض الشبكة الكاملة</span>
+                <Icon name="arrow" size={15} />
+              </Link>
+            </div>
+            <div className="relation-bars-grid">
+              {relationEntries.map(([type, count]) => {
+                const pct = Math.max(4, Math.round((count / totalEdgesForPct) * 100));
+                return (
+                  <div className="relation-bar-item" key={type}>
+                    <div className="relation-bar-top">
+                      <RelationBadge relation={type} />
+                      <strong>{count.toLocaleString("ar")}</strong>
+                    </div>
+                    <div className="relation-bar-track" aria-hidden="true">
+                      <div className="relation-bar-fill" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <label className="filter-field mt-4 max-w-sm">
+              <span>اختر نوع علاقة لعرض شرحها</span>
+              <select value={selectedRelation} onChange={(event) => setSelectedRelation(event.target.value)}>
+                <option value="">كل العلاقات</option>
+                {relationEntries.map(([type]) => (
+                  <option key={type} value={type}>{relationLabel(type)}</option>
+                ))}
+              </select>
+            </label>
+            <RelationshipDefinitionBanner relation={selectedRelation || null} />
+          </section>
         )}
-      </Panel>
+
+        <Panel className="dashboard-section dashboard-changes">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">متابعة تشريعية</p>
+              <h2>التغييرات والعلاقات المسجّلة</h2>
+              <p className="muted-copy">ملخص مباشر من خدمة الرسم البياني؛ انقر على أي صف لاستعراض نص المادة وتفاصيلها.</p>
+            </div>
+            <Link className="text-link" to="/graph">
+              <span>استكشف الخريطة</span>
+              <Icon name="arrow" size={15} />
+            </Link>
+          </div>
+
+          {changesState.loading ? (
+            <SkeletonCards count={3} />
+          ) : changesState.error ? (
+            <div className="inline-error" role="alert">
+              <Icon name="alert" size={18} />
+              <span>{changesState.error}</span>
+            </div>
+          ) : (
+            <div className="change-summary-grid">
+              <ChangeSummary title="الإلغاءات" items={changes.repeals} tone="danger" onInspect={openArticle} />
+              <ChangeSummary title="التعديلات" items={changes.amendments} tone="warning" onInspect={openArticle} />
+              <ChangeSummary title="التداخلات" items={changes.overlaps} tone="info" onInspect={openArticle} />
+              {hasContradictions && (
+                <ChangeSummary title="التعارضات" items={changes.contradictions} tone="danger" onInspect={openArticle} />
+              )}
+            </div>
+          )}
+        </Panel>
+      </div>
 
       <BenchmarkDashboard />
 

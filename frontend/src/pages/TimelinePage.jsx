@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePageActions } from "../context/PageActionsContext";
 import { api, getErrorMessage } from "../services/api";
 import { getRelationConfig } from "../config/relations";
+import TextDiffViewer from "../components/common/TextDiffViewer";
 import {
   Button,
   EmptyState,
@@ -77,18 +78,12 @@ function EvolutionStage({ stage, onOpenArticle }) {
           <details className="evolution-text-comparison">
             <summary>مقارنة النصوص المرتبطة بهذا التطور</summary>
             <div>
-              {beforeText && (
-                <section>
-                  <strong>النص السابق أو المرتبط</strong>
-                  <p dir="rtl" lang="ar">{beforeText}</p>
-                </section>
-              )}
-              {currentText && (
-                <section>
-                  <strong>النص الحالي</strong>
-                  <p dir="rtl" lang="ar">{currentText}</p>
-                </section>
-              )}
+              <TextDiffViewer
+                beforeText={beforeText}
+                afterText={currentText}
+                beforeLabel="النص السابق أو المرتبط"
+                afterLabel="النص الحالي"
+              />
             </div>
           </details>
         )}
@@ -151,6 +146,8 @@ export default function TimelinePage() {
   const [type, setType] = useState("all");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [yearFilter, setYearFilter] = useState("all");
+  const [evolutionFilter, setEvolutionFilter] = useState("all");
   const [reloadVersion, setReloadVersion] = useState(0);
   const [state, setState] = useState({ loading: true, articles: [], error: "" });
   const [selectedLegislation, setSelectedLegislation] = useState("");
@@ -234,6 +231,13 @@ export default function TimelinePage() {
     });
     return { years: [...groups.entries()].sort(([a], [b]) => Number(b) - Number(a)), undated };
   }, [filtered]);
+  const visibleYearGroups = useMemo(
+    () => yearFilter === "all" ? grouped.years : grouped.years.filter(([year]) => year === yearFilter),
+    [grouped.years, yearFilter]
+  );
+  const visibleUndated = yearFilter === "all" ? grouped.undated : [];
+  const visibleTimelineCount = visibleYearGroups.reduce((total, [, articles]) => total + articles.length, 0)
+    + visibleUndated.length;
 
   const availableLegislations = Array.isArray(evolutionState.data?.available_legislations)
     ? evolutionState.data.available_legislations
@@ -242,25 +246,47 @@ export default function TimelinePage() {
     () => sortEvolutionStages(evolutionState.data?.stages),
     [evolutionState.data]
   );
+  const evolutionStageCounts = useMemo(() => {
+    const counts = { modifications: 0, conflicts: 0, overlaps: 0 };
+    evolutionStages.forEach((stage) => {
+      const changeType = String(stage?.change_type || "").toLowerCase();
+      if (changeType === "amends") counts.modifications += 1;
+      else if (changeType === "contradicts") counts.conflicts += 1;
+      else if (changeType === "overlaps_with") counts.overlaps += 1;
+    });
+    return counts;
+  }, [evolutionStages]);
+  const visibleEvolutionStages = useMemo(() => {
+    if (evolutionFilter === "all") return evolutionStages;
+    const acceptedTypes = {
+      modifications: new Set(["amends"]),
+      conflicts: new Set(["contradicts"]),
+      overlaps: new Set(["overlaps_with"])
+    }[evolutionFilter] || new Set();
+    return evolutionStages.filter((stage) => acceptedTypes.has(String(stage?.change_type || "").toLowerCase()));
+  }, [evolutionFilter, evolutionStages]);
 
   const submitEvolutionFilters = (event) => {
     event.preventDefault();
     if (evolutionState.loading || !selectedLegislation.trim()) return;
+    setEvolutionFilter("all");
     void loadEvolution(selectedLegislation.trim(), evolutionArticle.trim());
   };
 
   const resetEvolutionFilters = () => {
     setEvolutionArticle("");
+    setEvolutionFilter("all");
     void loadEvolution();
   };
 
-  const hasArchiveFilters = Boolean(query.trim() || status !== "all" || type !== "all" || dateFrom || dateTo);
+  const hasArchiveFilters = Boolean(query.trim() || status !== "all" || type !== "all" || dateFrom || dateTo || yearFilter !== "all");
   const resetArchiveFilters = () => {
     setQuery("");
     setStatus("all");
     setType("all");
     setDateFrom("");
     setDateTo("");
+    setYearFilter("all");
   };
 
   return (
@@ -269,7 +295,7 @@ export default function TimelinePage() {
         eyebrow="التطور الزمني للتشريعات"
         title="الجدول الزمني"
         description="تتبّع مراحل تعديل وإلغاء التشريعات وتصفّح المواد المؤرخة بحسب تاريخ النفاذ المسجل في الخدمة. التواريخ غير المتاحة لا تُستنتج."
-        actions={<span className="count-pill">{filtered.length.toLocaleString("ar")} مادة</span>}
+        actions={<span className="count-pill">{visibleTimelineCount.toLocaleString("ar")} مادة</span>}
       />
 
       <Panel className="evolution-panel" aria-live="polite">
@@ -335,18 +361,43 @@ export default function TimelinePage() {
           <>
             <div className="evolution-results-meta">
               <span>التشريع المحدد: <strong>{evolutionState.data.selected_legislation || selectedLegislation}</strong></span>
-              <span className="count-pill">{evolutionStages.length.toLocaleString("ar")} مرحلة</span>
+              <span className="count-pill">{visibleEvolutionStages.length.toLocaleString("ar")} مرحلة</span>
             </div>
             {evolutionStages.length ? (
-              <div className="evolution-stage-list">
-                {evolutionStages.map((stage, index) => (
-                  <EvolutionStage
-                    key={`${stage.article_id || stage.change_type || "stage"}-${stage.date || "undated"}-${index}`}
-                    stage={stage}
-                    onOpenArticle={openArticle}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="timeline-stage-filters" role="tablist" aria-label="تصفية مراحل التطور">
+                  {[
+                    ["all", "كل المراحل", evolutionStages.length],
+                    ["modifications", "التعديلات", evolutionStageCounts.modifications],
+                    ["conflicts", "التعارضات", evolutionStageCounts.conflicts],
+                    ["overlaps", "التداخلات", evolutionStageCounts.overlaps]
+                  ].map(([value, label, count]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      role="tab"
+                      aria-selected={evolutionFilter === value}
+                      className={evolutionFilter === value ? "active" : ""}
+                      onClick={() => setEvolutionFilter(value)}
+                    >
+                      {label}<span>{Number(count).toLocaleString("ar")}</span>
+                    </button>
+                  ))}
+                </div>
+                {visibleEvolutionStages.length ? (
+                  <div className="evolution-stage-list">
+                    {visibleEvolutionStages.map((stage, index) => (
+                      <EvolutionStage
+                        key={`${stage.article_id || stage.change_type || "stage"}-${stage.date || "undated"}-${index}`}
+                        stage={stage}
+                        onOpenArticle={openArticle}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState title="لا توجد مراحل ضمن هذا التصنيف" description="لم تُرجع الخدمة مراحل من هذا النوع للتشريع أو المادة المحددة." icon="timeline" />
+                )}
+              </>
             ) : (
               <EmptyState title="لا توجد مراحل تطور مسجلة" description="لم تُرجع الخدمة مراحل لهذا التشريع أو المادة المحددة." icon="timeline" />
             )}
@@ -394,7 +445,7 @@ export default function TimelinePage() {
         {hasArchiveFilters && (
           <div className="col-span-full flex items-center justify-between pt-2 border-t border-slate-100">
             <span className="text-xs text-slate-600">
-              عرض <strong>{filtered.length.toLocaleString("ar")}</strong> مادة مطابقة للمرشحات الحالية
+              عرض <strong>{visibleTimelineCount.toLocaleString("ar")}</strong> مادة مطابقة للمرشحات الحالية
             </span>
             <Button type="button" variant="quiet" size="sm" icon="refresh" onClick={resetArchiveFilters}>
               مسح المرشحات
@@ -408,79 +459,106 @@ export default function TimelinePage() {
       ) : state.error ? (
         <ErrorState message={state.error} onRetry={() => setReloadVersion((value) => value + 1)} />
       ) : filtered.length ? (
-        <div className="timeline-groups">
-          {grouped.years.map(([year, articles], groupIndex) => (
-            <details className="timeline-year" key={year} open={groupIndex === 0}>
-              <summary>
-                <span className="year-marker"><Icon name="calendar" size={19} /></span>
-                <strong>{year}</strong>
-                <span>{articles.length.toLocaleString("ar")} مادة مؤرخة</span>
-              </summary>
-              <div className="timeline-legislation-groups">
-                {groupByLegislation(articles).map(([title, legislationArticles], legislationIndex) => (
-                  <details className="timeline-legislation" key={title} open={groupIndex === 0 && legislationIndex === 0}>
-                    <summary>
-                      <span>{title}</span>
-                      <small>{legislationTypeLabel(legislationArticles[0]?.legislation_type)}</small>
-                      <b>{legislationArticles.length.toLocaleString("ar")} مادة</b>
-                    </summary>
-                    <div className="timeline-items">
-                      {legislationArticles.map((article, index) => (
-                        <article className="timeline-item" key={article.id || `${article.article_number}-${index}`}>
-                          <span className="timeline-point" />
-                          <div className="timeline-date"><bdi dir="ltr">{article.effective_date}</bdi></div>
-                          <button
-                            className="timeline-article"
-                            type="button"
-                            onClick={() => openArticle(article.id || article.article_number)}
-                          >
-                            <span className="timeline-article-title">
-                              <strong>{article.legislation_title || "تشريع غير محدد"}</strong>
-                              <span>المادة {article.article_number ?? "—"}</span>
-                            </span>
-                            <span className="timeline-article-meta">
-                              <span>{legislationTypeLabel(article.legislation_type)}</span>
-                              <StatusBadge status={article.status} />
-                            </span>
-                          </button>
-                        </article>
-                      ))}
-                    </div>
-                  </details>
-                ))}
-              </div>
-            </details>
-          ))}
-
-          {grouped.undated.length > 0 && (
-            <details className="timeline-year undated-group">
-              <summary>
-                <span className="year-marker"><Icon name="book" size={19} /></span>
-                <strong>تاريخ النفاذ غير متاح</strong>
-                <span>{grouped.undated.length.toLocaleString("ar")} مادة</span>
-              </summary>
-              <div className="timeline-items">
-                {grouped.undated.map((article, index) => (
-                  <article className="timeline-item" key={article.id || index}>
-                    <span className="timeline-point" />
-                    <span className="timeline-date">غير مؤرخ</span>
-                    <button
-                      className="timeline-article"
-                      type="button"
-                      onClick={() => openArticle(article.id || article.article_number)}
-                    >
-                      <span className="timeline-article-title">
-                        <strong>{article.legislation_title || "تشريع غير محدد"}</strong>
-                        <span>المادة {article.article_number ?? "—"} · {legislationTypeLabel(article.legislation_type)}</span>
-                      </span>
-                      <StatusBadge status={article.status} />
-                    </button>
-                  </article>
-                ))}
-              </div>
-            </details>
+        <>
+          {grouped.years.length > 0 && (
+            <div className="timeline-year-filters" role="tablist" aria-label="تصفية المواد حسب السنة">
+              {[
+                ["all", "كل السنوات", filtered.length],
+                ...grouped.years.map(([year, articles]) => [year, year, articles.length])
+              ].map(([value, label, count]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="tab"
+                  aria-selected={yearFilter === value}
+                  className={yearFilter === value ? "active" : ""}
+                  onClick={() => setYearFilter(value)}
+                >
+                  {label}<span>{Number(count).toLocaleString("ar")}</span>
+                </button>
+              ))}
+            </div>
           )}
-        </div>
+          {visibleTimelineCount ? (
+            <div className="timeline-groups">
+              {visibleYearGroups.map(([year, articles], groupIndex) => (
+                <details className="timeline-year" key={year} open={groupIndex === 0}>
+                  <summary>
+                    <span className="year-marker"><Icon name="calendar" size={19} /></span>
+                    <strong>{year}</strong>
+                    <span>{articles.length.toLocaleString("ar")} مادة مؤرخة</span>
+                  </summary>
+                  <div className="timeline-legislation-groups">
+                    {groupByLegislation(articles).map(([title, legislationArticles], legislationIndex) => (
+                      <details className="timeline-legislation" key={title} open={groupIndex === 0 && legislationIndex === 0}>
+                        <summary>
+                          <span>{title}</span>
+                          <small>{legislationTypeLabel(legislationArticles[0]?.legislation_type)}</small>
+                          <b>{legislationArticles.length.toLocaleString("ar")} مادة</b>
+                        </summary>
+                        <div className="timeline-items">
+                          {legislationArticles.map((article, index) => (
+                            <article className="timeline-item" key={article.id || `${article.article_number}-${index}`}>
+                              <span className="timeline-point" />
+                              <div className="timeline-date"><bdi dir="ltr">{article.effective_date}</bdi></div>
+                              <button
+                                className="timeline-article"
+                                type="button"
+                                onClick={() => openArticle(article.id || article.article_number)}
+                              >
+                                <span className="timeline-article-title">
+                                  <strong>{article.legislation_title || "تشريع غير محدد"}</strong>
+                                  <span>المادة {article.article_number ?? "—"}</span>
+                                </span>
+                                <span className="timeline-article-meta">
+                                  <span>{legislationTypeLabel(article.legislation_type)}</span>
+                                  <StatusBadge status={article.status} />
+                                </span>
+                              </button>
+                            </article>
+                          ))}
+                        </div>
+                      </details>
+                    ))}
+                  </div>
+                </details>
+              ))}
+
+              {visibleUndated.length > 0 && (
+                <details className="timeline-year undated-group">
+                  <summary>
+                    <span className="year-marker"><Icon name="book" size={19} /></span>
+                    <strong>تاريخ النفاذ غير متاح</strong>
+                    <span>{visibleUndated.length.toLocaleString("ar")} مادة</span>
+                  </summary>
+                  <div className="timeline-items">
+                    {visibleUndated.map((article, index) => (
+                      <article className="timeline-item" key={article.id || index}>
+                        <span className="timeline-point" />
+                        <span className="timeline-date">غير مؤرخ</span>
+                        <button
+                          className="timeline-article"
+                          type="button"
+                          onClick={() => openArticle(article.id || article.article_number)}
+                        >
+                          <span className="timeline-article-title">
+                            <strong>{article.legislation_title || "تشريع غير محدد"}</strong>
+                            <span>المادة {article.article_number ?? "—"} · {legislationTypeLabel(article.legislation_type)}</span>
+                          </span>
+                          <StatusBadge status={article.status} />
+                        </button>
+                      </article>
+                    ))}
+                  </div>
+                </details>
+              )}
+            </div>
+          ) : (
+            <Panel>
+              <EmptyState title="لا توجد مواد ضمن هذه السنة" description="اختر سنة أخرى أو اعرض كل السنوات." icon="calendar" />
+            </Panel>
+          )}
+        </>
       ) : (
         <Panel>
           <EmptyState title="لا توجد مواد مطابقة" description="جرّب إزالة بعض عوامل التصفية أو تغيير عبارة البحث." icon="calendar" />
