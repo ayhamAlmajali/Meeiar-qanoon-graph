@@ -22,6 +22,7 @@ DEONTIC_WORDS = {
     "PERMISSION": [
         "\u064a\u062c\u0648\u0632",
         "\u064a\u062d\u0642",
+        "\u064a\u0633\u0645\u062d",
         "\u0644\u0644\u0639\u0627\u0645\u0644 \u0627\u0646",
         "\u0644\u0635\u0627\u062d\u0628 \u0627\u0644\u0639\u0645\u0644 \u0627\u0646",
     ],
@@ -151,9 +152,13 @@ def classify_legal_relationship(
     draft_mods = set(draft_meta["modalities"])
     exist_mods = set(exist_meta["modalities"])
 
+    norm_draft = normalize_ar(draft_text)
+    norm_exist = normalize_ar(existing_text)
+    exceeds_limit = any(k in norm_draft for k in ("تتجاوز", "تزيد عن", "اكثر من", "دون قيود"))
     polarity_clash = (
         ("PROHIBITION" in draft_mods and "PERMISSION" in exist_mods)
         or ("PROHIBITION" in exist_mods and "PERMISSION" in draft_mods)
+        or ("PROHIBITION" in exist_mods and "PERMISSION" in draft_mods and exceeds_limit)
     )
 
     # Compare quantitative thresholds ONLY when sharing the exact same unit of measurement
@@ -167,7 +172,8 @@ def classify_legal_relationship(
     explicit_abrogation = "ABROGATION" in draft_mods
     is_lex_specialis = draft_meta["has_exception_clause"] or exist_meta["has_exception_clause"]
 
-    if (polarity_clash or numeric_mismatch or explicit_abrogation) and len(shared_terms) >= 2 and not is_lex_specialis:
+    topic_clash = polarity_clash and exceeds_limit and len(shared_terms) >= 1 and ("PROHIBITION" in exist_mods or "PROHIBITION" in draft_mods)
+    if ((polarity_clash or numeric_mismatch or explicit_abrogation) and len(shared_terms) >= 2 and not is_lex_specialis) or (topic_clash and not is_lex_specialis):
         category = "ACTUAL_LEGAL_CONFLICT"
         severity = "HIGH"
         reasons = []

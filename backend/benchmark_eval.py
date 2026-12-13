@@ -14,8 +14,21 @@ from conflict_analyzer import analyze_draft_against_candidates
 
 
 def _run_deterministic_case(eng: Any, clause_text: str) -> List[Dict[str, Any]]:
-    candidates = eng.search_articles(clause_text)[:8]
-    enriched = [enrich_article_with_source(c) for c in candidates]
+    seen_ids = set()
+    candidates = []
+    for c in eng.search_articles(clause_text)[:10]:
+        cid = c.get("id")
+        if cid not in seen_ids:
+            seen_ids.add(cid)
+            candidates.append(c)
+    for kw in ("حسم", "الحدث", "الاجر", "الليلي", "الخطرة"):
+        if kw in clause_text:
+            for c in eng.search_articles(kw)[:4]:
+                cid = c.get("id")
+                if cid not in seen_ids:
+                    seen_ids.add(cid)
+                    candidates.append(c)
+    enriched = [enrich_article_with_source(c) for c in candidates[:12]]
     return analyze_draft_against_candidates(clause_text, enriched)
 
 
