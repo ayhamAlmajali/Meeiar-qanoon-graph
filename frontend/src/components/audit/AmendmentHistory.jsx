@@ -6,6 +6,7 @@ import {
   availableText,
   formatVerificationCount
 } from "../../utils/legalVerification";
+import AuditDisclosure from "./AuditDisclosure";
 import VerificationSummary from "./VerificationSummary";
 import { getRelationConfig } from "../../config/relations";
 
@@ -111,42 +112,49 @@ export default function AmendmentHistory({ summary, histories }) {
   const primaryHistories = hasManyHistories ? items.slice(0, INITIAL_VISIBLE_HISTORIES) : items;
   const remainingHistories = hasManyHistories ? items.slice(INITIAL_VISIBLE_HISTORIES) : [];
   return (
-    <section className="audit-verification-section" aria-labelledby="amendment-history-title" dir="rtl">
-      <VerificationSummary
-        title="سجل نسخ التعديلات التشريعية"
-        subtitle="علاقات التعديل والإلغاء والإحالة كما أُرجعت ضمن نتيجة التدقيق."
-        cards={amendmentSummaryCards}
-        summary={summary}
-      />
-      <div className="audit-verification-records">
-        <h4 id="amendment-history-title">تطور المواد والعلاقات التشريعية</h4>
-        {items.length > 0 ? (
-          <div className="amendment-history-list">
-            {primaryHistories.map((history, index) => {
-              const item = asRecord(history);
-              return <ArticleAmendmentHistory key={item.article_id ?? index} history={history} />;
-            })}
-            {remainingHistories.length > 0 && (
-              <details className="amendment-history-records-more">
-                <summary>عرض بقية سجلات المواد ({formatVerificationCount(remainingHistories.length)})</summary>
-                <div className="amendment-history-list">
-                  {remainingHistories.map((history, index) => {
-                    const item = asRecord(history);
-                    return (
-                      <ArticleAmendmentHistory
-                        key={item.article_id ?? index + INITIAL_VISIBLE_HISTORIES}
-                        history={history}
-                      />
-                    );
-                  })}
-                </div>
-              </details>
-            )}
-          </div>
-        ) : (
-          <EmptyState title="لا يتوفر سجل تعديلات" description="لم تُرجع الخدمة سجلات تاريخ تشريعي لهذه المواد." icon="history" />
-        )}
-      </div>
-    </section>
+    <AuditDisclosure
+      title="التعديلات والعلاقات التشريعية"
+      description="تسلسل التعديل والإلغاء والإحالة كما ورد من الخدمة."
+      count={items.length}
+      countLabel="سجل"
+    >
+      <section className="audit-verification-section" aria-labelledby="amendment-history-title">
+        <VerificationSummary
+          title="سجل نسخ التعديلات التشريعية"
+          cards={amendmentSummaryCards}
+          summary={summary}
+          showHeading={false}
+        />
+        <div className="audit-verification-records">
+          <h4 id="amendment-history-title">تطور المواد والعلاقات التشريعية</h4>
+          {items.length > 0 ? (
+            <div className="amendment-history-list">
+              {primaryHistories.map((history, index) => {
+                const item = asRecord(history);
+                return <ArticleAmendmentHistory key={item.article_id ?? index} history={history} />;
+              })}
+              {remainingHistories.length > 0 && (
+                <details className="amendment-history-records-more">
+                  <summary>عرض بقية سجلات المواد ({formatVerificationCount(remainingHistories.length)})</summary>
+                  <div className="amendment-history-list">
+                    {remainingHistories.map((history, index) => {
+                      const item = asRecord(history);
+                      return (
+                        <ArticleAmendmentHistory
+                          key={item.article_id ?? index + INITIAL_VISIBLE_HISTORIES}
+                          history={history}
+                        />
+                      );
+                    })}
+                  </div>
+                </details>
+              )}
+            </div>
+          ) : (
+            <EmptyState title="لا يتوفر سجل تعديلات" description="لم تُرجع الخدمة سجلات تاريخ تشريعي لهذه المواد." icon="history" />
+          )}
+        </div>
+      </section>
+    </AuditDisclosure>
   );
 }

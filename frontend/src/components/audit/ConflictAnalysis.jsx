@@ -1,8 +1,8 @@
 import { EmptyState, Icon } from "../common/UI";
+import AuditSimilarityBadge from "./AuditSimilarityBadge";
 import {
   conflictSummaryCards,
   formatConflictCount,
-  formatSimilarity,
   getClassificationMeta,
   getSeverityMeta
 } from "../../config/auditConflict";
@@ -85,7 +85,7 @@ export function ConflictSummary({ summary }) {
   );
 }
 
-export function ConflictAnalysisCard({ item: rawItem, sourceVerification, validity }) {
+export function ConflictAnalysisCard({ item: rawItem, submittedText, sourceVerification, validity }) {
   const item = asRecord(rawItem);
   const evidence = asRecord(item.evidence);
   const diagnostics = asRecord(item.legal_diagnostics);
@@ -125,7 +125,15 @@ export function ConflictAnalysisCard({ item: rawItem, sourceVerification, validi
           </div>
           <div>
             <dt>نسبة التشابه</dt>
-            <dd><bdi dir="ltr">{formatSimilarity(item.semantic_similarity)}</bdi></dd>
+            <dd>
+              <AuditSimilarityBadge
+                article={item}
+                submittedText={submittedText}
+                evidenceText={evidence.existing_clause_evidence}
+                showMeter
+                showLabel={false}
+              />
+            </dd>
           </div>
         </dl>
       </header>

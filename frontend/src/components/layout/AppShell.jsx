@@ -9,7 +9,7 @@ import { Icon, NavLinkItem } from "../common/UI";
 const pageTitles = {
   "/": "لوحة القيادة",
   "/ask": "الاستعلام التشريعي",
-  "/audit": "مدقق الامتثال والمسودات",
+  "/audit": "مدقق النصوص القانونية",
   "/graph": "الخريطة التشريعية",
   "/timeline": "الجدول الزمني",
   "/impact": "محاكي الأثر التشريعي"
@@ -60,11 +60,11 @@ export default function AppShell() {
           <div className="nav-section">
             <div className="nav-caption">أدوات الذكاء القانوني</div>
             <nav className="main-nav" aria-label="مساحات التحليل">
-              <NavLinkItem to="/ask" icon="ask" badge="AI" onClick={closeMobileMenu}>الاستعلام التشريعي</NavLinkItem>
-              <NavLinkItem to="/audit" icon="audit" onClick={closeMobileMenu}>مدقق الامتثال والمسودات</NavLinkItem>
+              <NavLinkItem to="/ask" icon="ask" onClick={closeMobileMenu}>الاستعلام التشريعي</NavLinkItem>
+              <NavLinkItem to="/audit" icon="audit" onClick={closeMobileMenu}>تدقيق النصوص</NavLinkItem>
               <NavLinkItem to="/graph" icon="graph" onClick={closeMobileMenu}>الخريطة التشريعية</NavLinkItem>
               <NavLinkItem to="/timeline" icon="timeline" onClick={closeMobileMenu}>الجدول الزمني</NavLinkItem>
-              <NavLinkItem to="/impact" icon="scale" badge="جديد" onClick={closeMobileMenu}>محاكي الأثر التشريعي</NavLinkItem>
+              <NavLinkItem to="/impact" icon="scale" onClick={closeMobileMenu}>محاكي الأثر التشريعي</NavLinkItem>
             </nav>
           </div>
 
@@ -124,8 +124,8 @@ export default function AppShell() {
               <div className="connection-banner-body">
                 <Icon name="alert" size={20} />
                 <div>
-                  <strong>إعداد عنوان خدمة الواجهة غير مكتمل</strong>
-                  <p>اضبط متغير البيئة VITE_API_URL بعنوان خادم الواجهة الخلفية، ثم أعد بناء الواجهة.</p>
+                  <strong>الخدمة غير مهيأة للاستخدام</strong>
+                  <p>لم يُضبط عنوان الخدمة اللازمة لتشغيل التطبيق. يرجى التواصل مع مسؤول النظام.</p>
                 </div>
               </div>
             </div>
@@ -135,9 +135,7 @@ export default function AppShell() {
                 <Icon name="alert" size={20} />
                 <div>
                   <strong>تعذّر الوصول إلى خدمة معيار</strong>
-                  <p>
-                    تحقق من تشغيل FastAPI على <bdi dir="ltr">{api.baseUrl}</bdi>. ستُحدّث حالة الاتصال تلقائياً.
-                  </p>
+                  <p>تحقق من اتصالك أو حاول مرة أخرى. ستُحدّث حالة الاتصال تلقائياً.</p>
                 </div>
               </div>
               <button type="button" className="button button-secondary button-sm" onClick={refreshData}>

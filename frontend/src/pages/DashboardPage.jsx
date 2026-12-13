@@ -20,36 +20,31 @@ const shortcuts = [
     to: "/ask",
     icon: "ask",
     title: "الاستعلام التشريعي",
-    description: "اسأل عن حكم أو التزام عمالي، واحصل على تحليل مدعوم بالمواد والروابط.",
-    tag: "ذكاء اصطناعي موثّق"
+    description: "اسأل عن حكم أو التزام عمالي، واحصل على تحليل مدعوم بالمواد والروابط."
   },
   {
     to: "/audit",
     icon: "audit",
-    title: "مدقق الامتثال والمسودات",
-    description: "راجع بند عقد أو مسودة تشريع وقارنه بالقواعد الآمرة والمواد السارية.",
-    tag: "فحص العقود واللوائح"
+    title: "تدقيق النصوص",
+    description: "راجع بند عقد أو مسودة تشريع في ضوء المواد السارية."
   },
   {
     to: "/graph",
     icon: "graph",
     title: "الخريطة التشريعية",
-    description: "استكشف شبكة العلاقات التشريعية، مختبر التعارضات، وسلاسل الأثر.",
-    tag: "رسم بياني تفاعلي"
+    description: "استكشف شبكة العلاقات التشريعية وسلاسل الأثر."
   },
   {
     to: "/timeline",
     icon: "timeline",
     title: "الجدول الزمني",
-    description: "تتبّع التطور التاريخي للتشريعات وتصفّح المواد بحسب تاريخ النفاذ.",
-    tag: "تطور تشريعي"
+    description: "تتبّع التطور التاريخي للتشريعات وتصفّح المواد بحسب تاريخ النفاذ."
   },
   {
     to: "/impact",
     icon: "scale",
     title: "محاكي الأثر التشريعي",
-    description: "محاكاة على بيانات الرسم البياني",
-    tag: "محاكاة تشريعية"
+    description: "استكشف أثر تعديل مادة على التشريعات المرتبطة."
   }
 ];
 
@@ -182,10 +177,10 @@ export default function DashboardPage() {
               type="text"
               value={quickQuery}
               onChange={(event) => setQuickQuery(event.target.value)}
-              placeholder="اطرح سؤالاً قانونياً سريعاً (مثال: هل يحق لصاحب العمل تخفيض الأجر في العمل المرن؟)"
+              placeholder="اكتب سؤالك القانوني هنا..."
               aria-label="سؤال تشريعي سريع"
             />
-            <Button type="submit" icon="sparkle">استعلام فوري</Button>
+            <Button type="submit" icon="sparkle">استعلام</Button>
           </form>
         </div>
 
@@ -244,10 +239,7 @@ export default function DashboardPage() {
             <Link to={item.to} className="shortcut-card" key={item.to}>
               <span className="shortcut-icon"><Icon name={item.icon} size={22} /></span>
               <span className="shortcut-content">
-                <span className="flex flex-wrap items-center gap-2">
-                  <strong>{item.title}</strong>
-                  <span className="badge badge-neutral !text-[11px] !min-h-0 !py-0.5">{item.tag}</span>
-                </span>
+                <strong>{item.title}</strong>
                 <span>{item.description}</span>
               </span>
               <Icon name="arrow" size={18} className="shortcut-arrow" />

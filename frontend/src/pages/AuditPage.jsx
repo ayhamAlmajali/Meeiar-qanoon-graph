@@ -11,13 +11,12 @@ import {
 import OfficialSourceVerification from "../components/audit/OfficialSourceVerification";
 import EffectiveDateTracking from "../components/audit/EffectiveDateTracking";
 import AmendmentHistory from "../components/audit/AmendmentHistory";
-import HumanLegalValidation from "../components/audit/HumanLegalValidation";
+import AuditSimilarityBadge from "../components/audit/AuditSimilarityBadge";
+import AuditDisclosure from "../components/audit/AuditDisclosure";
 import {
   asArray,
   asRecord,
-  availableText,
-  buildHumanValidationPayload,
-  humanValidationDecisions
+  availableText
 } from "../utils/legalVerification";
 import {
   Button,
@@ -27,8 +26,6 @@ import {
   OfficialSource,
   PageHeader,
   Panel,
-  SimilarityBadge,
-  SkeletonCards,
   StatusBadge
 } from "../components/common/UI";
 
@@ -65,6 +62,16 @@ function indexByArticleId(items) {
   }));
 }
 
+function indexEvidenceByArticleId(items) {
+  return new Map(items.flatMap((item) => {
+    const record = asRecord(item);
+    const evidence = asRecord(record.evidence);
+    const id = evidence.article_id ?? record.article_id;
+    const text = availableText(evidence.existing_clause_evidence);
+    return id == null || !text ? [] : [[String(id), text]];
+  }));
+}
+
 export default function AuditPage() {
   const { openArticle } = usePageActions();
   const [mode, setMode] = useState("contract");
@@ -72,16 +79,14 @@ export default function AuditPage() {
   const [submittedClause, setSubmittedClause] = useState("");
   const [result, setResult] = useState(null);
   const [state, setState] = useState({ loading: false, error: "", copied: false });
-  const [validationState, setValidationState] = useState({ loading: false, error: "", success: "" });
 
   const submit = async (event) => {
     event?.preventDefault();
     const clause = text.trim();
-    if (!clause || state.loading || validationState.loading) return;
+    if (!clause || state.loading) return;
     setState({ loading: true, error: "", copied: false });
     setResult(null);
     setSubmittedClause(clause);
-    setValidationState({ loading: false, error: "", success: "" });
     try {
       setResult(await api.audit({ clause_text: clause, mode }));
       setState({ loading: false, error: "", copied: false });
@@ -100,51 +105,9 @@ export default function AuditPage() {
   };
 
   const selectMode = (nextMode) => {
-    if (validationState.loading) return;
     setMode(nextMode);
     setResult(null);
     setState({ loading: false, error: "", copied: false });
-    setValidationState({ loading: false, error: "", success: "" });
-  };
-
-  const submitHumanValidation = async (review) => {
-    if (!result || validationState.loading) return;
-    setValidationState({ loading: true, error: "", success: "" });
-    const existingValidation = asRecord(result.human_validation);
-    const payload = buildHumanValidationPayload({
-      ...review,
-      auditId: result.audit_id || existingValidation.audit_id || "",
-      auditTrail: asArray(existingValidation.audit_trail)
-    });
-
-    try {
-      const response = await api.auditValidate(payload);
-      const validation = asRecord(response);
-      const hasSupportedStatus = humanValidationDecisions.some(
-        (decision) => decision.value === validation.validation_status
-      );
-      if (!hasSupportedStatus || !availableText(validation.status_label_ar) ||
-        !availableText(validation.reviewer_name) || !availableText(validation.reviewer_role) ||
-        !availableText(validation.validated_at) || !Array.isArray(validation.audit_trail) ||
-        validation.audit_trail.length === 0) {
-        throw new Error("استجاب الخادم دون بيانات مراجعة قانونية مكتملة.");
-      }
-
-      setResult((current) => current
-        ? { ...current, human_validation: validation }
-        : current);
-      setValidationState({
-        loading: false,
-        error: "",
-        success: "تم تحديث حالة المراجعة وفق الاستجابة الواردة من الخدمة."
-      });
-    } catch (error) {
-      setValidationState({
-        loading: false,
-        error: getErrorMessage(error),
-        success: ""
-      });
-    }
   };
 
   const copyRewrite = async () => {
@@ -169,6 +132,7 @@ export default function AuditPage() {
     ? result.conflict_summary
     : null;
   const conflictAnalysis = Array.isArray(result?.conflict_analysis) ? result.conflict_analysis : [];
+  const conflictEvidenceByArticle = indexEvidenceByArticleId(conflictAnalysis);
   const hasConflictData = conflictSummary !== null || Array.isArray(result?.conflict_analysis);
   const conflictEmptyMessage = [
     result?.insufficient_evidence_message,
@@ -190,15 +154,17 @@ export default function AuditPage() {
   const amendmentHistory = asArray(result?.amendment_history);
   const hasAmendmentHistory = Object.keys(amendmentSummary).length > 0 ||
     Array.isArray(result?.amendment_history);
-  const hasHumanValidation = result && typeof result === "object" &&
-    Object.prototype.hasOwnProperty.call(result, "human_validation");
+  const hasActualConflict = Number(conflictSummary?.actual_conflicts) > 0 ||
+    conflictAnalysis.some((item) => item?.classification === "ACTUAL_LEGAL_CONFLICT");
+  const riskClass = ["low", "medium", "high"].includes(riskKey) ? `risk-${riskKey}` : "risk-unknown";
+  const riskLabel = riskLabels[riskKey] || "غير محدد";
 
   return (
     <div className="animate-enter">
       <PageHeader
-        eyebrow="مراجعة النص قبل اعتماده"
-        title="مدقق الامتثال والمسودات"
-        description="قارن بند عقد عمل أو مسودة نص تشريعي بالمواد السارية والقواعد الآمرة في قانون العمل الأردني، واحصل على تعليل موثّق وصياغة بديلة."
+        eyebrow="تدقيق النصوص القانونية"
+        title="مدقق النصوص القانونية"
+        description="أدخل بنداً عقدياً أو مسودة تشريع لمراجعتها في ضوء النصوص القانونية المرجعية."
       />
 
       <Panel className="workspace-panel audit-workspace">
@@ -207,13 +173,13 @@ export default function AuditPage() {
             type="button"
             className={`audit-mode-card ${mode === "contract" ? "active" : ""}`}
             aria-pressed={mode === "contract"}
-            disabled={state.loading || validationState.loading}
+            disabled={state.loading}
             onClick={() => selectMode("contract")}
           >
             <span className="audit-mode-icon"><Icon name="book" size={20} /></span>
             <span>
-              <strong>تدقيق بند عقد / لائحة داخلية</strong>
-              <span>يفحص مطابقة الشرط للقواعد الآمرة ومبدأ النص الأعلى حماية للعامل.</span>
+              <strong>عقد أو لائحة</strong>
+              <span>مراجعة الشروط والالتزامات.</span>
             </span>
           </button>
 
@@ -221,20 +187,20 @@ export default function AuditPage() {
             type="button"
             className={`audit-mode-card ${mode === "draft" ? "active" : ""}`}
             aria-pressed={mode === "draft"}
-            disabled={state.loading || validationState.loading}
+            disabled={state.loading}
             onClick={() => selectMode("draft")}
           >
             <span className="audit-mode-icon"><Icon name="audit" size={20} /></span>
             <span>
-              <strong>فحص مسودة تشريع</strong>
-              <span>يتحقق من التعارض أو التداخل بين المادة المقترحة والنصوص السارية.</span>
+              <strong>مسودة تشريع</strong>
+              <span>مراجعة التداخل مع النصوص السارية.</span>
             </span>
           </button>
         </div>
 
         <form className="question-form" onSubmit={submit}>
           <label htmlFor="audit-text">
-            {mode === "contract" ? "نص البند أو اللائحة المراد تدقيقها" : "نص المادة المقترحة في المسودة"}
+            {mode === "contract" ? "نص البند أو اللائحة" : "نص المادة المقترحة"}
           </label>
           <div className="composer-box">
             <textarea
@@ -244,10 +210,10 @@ export default function AuditPage() {
               onKeyDown={handleKeyDown}
               rows={6}
               required
-              disabled={state.loading || validationState.loading}
+              disabled={state.loading}
               placeholder={mode === "contract"
-                ? "أدخل نص بند العقد أو اللائحة الداخلية المراد مراجعته..."
-                : "أدخل نص المادة المقترحة في مسودة التشريع..."}
+                ? "الصق نص البند أو اللائحة هنا..."
+                : "الصق نص المادة المقترحة هنا..."}
             />
             <div className="composer-footer">
               <div className="composer-meta-group">
@@ -255,41 +221,39 @@ export default function AuditPage() {
                 <span className="kbd-hint" dir="ltr">Ctrl + Enter</span>
               </div>
               <div className="composer-actions">
-                {text && !state.loading && !validationState.loading && (
+                {text && !state.loading && (
                   <Button type="button" variant="quiet" size="sm" onClick={() => setText("")}>
                     مسح النص
                   </Button>
                 )}
-                <Button type="submit" icon="audit" disabled={!text.trim() || state.loading || validationState.loading}>
-                  {state.loading ? "جارٍ إجراء التدقيق..." : "ابدأ التدقيق القانوني"}
+                <Button type="submit" icon="audit" disabled={!text.trim() || state.loading}>
+                  {state.loading ? "جارٍ التدقيق..." : "تدقيق النص"}
                 </Button>
               </div>
             </div>
           </div>
 
-          <div className="sample-area">
-            <span className="field-label">نماذج سريعة للاختبار</span>
+          <details className="audit-samples">
+            <summary>استخدم نموذجاً جاهزاً</summary>
             <div className="chip-list">
               <button
                 type="button"
                 className={`sample-chip ${text.trim() === contractSample ? "active-chip" : ""}`}
-                disabled={state.loading || validationState.loading}
+                disabled={state.loading}
                 onClick={() => { selectMode("contract"); setText(contractSample); }}
               >
-                <Icon name="book" size={14} />
-                <span>مثال بند عقد (تحويل قسري للعمل المرن)</span>
+                مثال بند عقد
               </button>
               <button
                 type="button"
                 className={`sample-chip ${text.trim() === draftSample ? "active-chip" : ""}`}
-                disabled={state.loading || validationState.loading}
+                disabled={state.loading}
                 onClick={() => { selectMode("draft"); setText(draftSample); }}
               >
-                <Icon name="audit" size={14} />
-                <span>مثال مسودة تشريع</span>
+                مثال مسودة تشريع
               </button>
             </div>
-          </div>
+          </details>
         </form>
 
         {state.error && (
@@ -300,110 +264,112 @@ export default function AuditPage() {
         )}
 
         {state.loading && (
-          <div className="mt-4 grid gap-3">
-            <LoadingState label="جارٍ مقارنة النص بالمواد التشريعية والتحقق من الامتثال..." />
-            <SkeletonCards count={2} />
-          </div>
+          <LoadingState label="جارٍ مقارنة النص بالمواد القانونية..." />
         )}
       </Panel>
 
       {result && (
-        <Panel className="audit-results animate-enter" aria-live="polite">
-          <div className={`assessment-banner ${statusClass}`}>
-            <div className="assessment-header-copy">
-              <p className="eyebrow !mb-1">نتيجة التدقيق القانوني</p>
-              <h2>{result.status_label || fallbackLabel}</h2>
-            </div>
-            <div className="assessment-banner-actions">
-              <div className={`assessment-badge ${statusClass}`}>
-                <Icon
-                  name={rawStatus === "compliant" ? "check" : rawStatus === "non_compliant" ? "alert" : "shield"}
-                  size={19}
-                />
-                <span>{result.status_label || fallbackLabel}</span>
+        <div className="audit-results animate-enter" aria-live="polite">
+          <section className="audit-primary-results">
+            <div className={`assessment-banner ${statusClass}`}>
+              <div className="assessment-header-copy">
+                <p className="eyebrow !mb-1">حالة الامتثال</p>
+                <h2>{result.status_label || fallbackLabel}</h2>
               </div>
-              <Button type="button" variant="secondary" size="sm" onClick={() => window.print()}>
-                طباعة التقرير
-              </Button>
+              <div className="assessment-banner-actions">
+                <div className={`audit-risk-summary ${riskClass}`}>
+                  <span>مستوى الخطورة</span>
+                  <strong>{riskLabel}</strong>
+                </div>
+                <Button type="button" variant="secondary" size="sm" onClick={() => window.print()}>
+                  طباعة
+                </Button>
+              </div>
             </div>
-          </div>
 
-          <div className="assessment-meta">
-            <span className="meta-pill">
-              <Icon name="book" size={14} />
-              <span>
+            <div className="assessment-meta">
+              <span className="meta-pill">
                 النمط: {result.mode === "draft" ? "مسودة تشريع" : result.mode === "contract" ? "بند عقد / لائحة" : mode === "draft" ? "مسودة تشريع" : "بند عقد / لائحة"}
               </span>
-            </span>
-            {result.risk_level && (
               <span className="meta-pill">
-                <span>مستوى المخاطر: <strong>{riskLabels[riskKey] || result.risk_level}</strong></span>
-                {["low", "medium", "high"].includes(riskKey) && (
-                  <span className={`risk-dots risk-${riskKey}`} aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                )}
+                المراجع: <strong>{references.length.toLocaleString("ar")}</strong>
               </span>
-            )}
-            <span className="meta-pill">
-              <span>المراجع المفحوصة: <strong>{references.length.toLocaleString("ar")}</strong></span>
-            </span>
-          </div>
-
-          <section className="result-block assessment-summary">
-            <h3>الخلاصة التنفيذية</h3>
-            <p>{textValue(result.summary) || "لم ترد خلاصة تنفيذية في نتيجة الخدمة."}</p>
-          </section>
-
-          {violated.length > 0 && (
-            <section className="result-block">
-              <div className="section-heading !mb-3">
-                <h3>المواد المتعارضة أو المنتهكة</h3>
-                <span className="count-pill">{violated.length.toLocaleString("ar")}</span>
-              </div>
-              <div className="reference-list">
-                {violated.map((item, index) => (
-                  <article className="finding-card" key={index}>
-                    <Icon name="alert" size={18} />
-                    <span>
-                      {typeof item === "string"
-                        ? item
-                        : item.legislation_title
-                          ? `${item.legislation_title} — المادة ${item.article_number ?? ""}`
-                          : item.text || item.label || JSON.stringify(item)}
-                    </span>
-                    {item?.status && <StatusBadge status={item.status} />}
-                  </article>
-                ))}
-              </div>
-            </section>
-          )}
-
-          <section className="result-block">
-            <h3>التعليل القانوني</h3>
-            <div className="rounded-xl border border-slate-200 bg-[#fbfaf7] p-5">
-              {textValue(result.legal_reasoning) ? (
-                <LegalProse text={textValue(result.legal_reasoning)} />
-              ) : (
-                <p className="muted-copy !m-0">لم يرد تعليل قانوني في نتيجة الخدمة.</p>
-              )}
             </div>
+
+            <section className="result-block assessment-summary">
+              <h3>ملخص التدقيق</h3>
+              <p>{textValue(result.summary) || "لم ترد خلاصة تنفيذية في نتيجة الخدمة."}</p>
+            </section>
+
+            {hasActualConflict && (
+              <div className="audit-critical-notice" role="alert">
+                <Icon name="alert" size={18} />
+                <div>
+                  <strong>رُصد تعارض قانوني فعلي</strong>
+                  <p>راجع الأدلة والتفاصيل قبل اتخاذ القرار.</p>
+                </div>
+              </div>
+            )}
+
+            {violated.length > 0 && (
+              <section className="audit-violations" aria-labelledby="audit-violations-title">
+                <div className="section-heading">
+                  <h3 id="audit-violations-title">مواد متعارضة أو منتهكة</h3>
+                  <span className="count-pill">{violated.length.toLocaleString("ar")}</span>
+                </div>
+                <div className="reference-list">
+                  {violated.map((item, index) => (
+                    <article className="finding-card" key={index}>
+                      <Icon name="alert" size={18} />
+                      <span>
+                        {typeof item === "string"
+                          ? item
+                          : item.legislation_title
+                            ? `${item.legislation_title} — المادة ${item.article_number ?? ""}`
+                            : item.text || item.label || JSON.stringify(item)}
+                      </span>
+                      {item?.status && <StatusBadge status={item.status} />}
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {rewriteText && (
+              <section className="audit-primary-rewrite" aria-labelledby="audit-rewrite-title">
+                <div className="section-heading">
+                  <div>
+                    <h3 id="audit-rewrite-title">الصياغة البديلة المقترحة</h3>
+                    <p className="muted-copy">راجع التعديل المقترح قبل استخدامه.</p>
+                  </div>
+                  <Button variant="secondary" size="sm" icon={state.copied ? "check" : "copy"} onClick={copyRewrite}>
+                    {state.copied ? "تم النسخ" : "نسخ"}
+                  </Button>
+                </div>
+                <TextDiffViewer
+                  beforeText={submittedClause}
+                  afterText={rewriteText}
+                  beforeLabel="النص المُدخل"
+                  afterLabel="الصياغة المقترحة"
+                />
+              </section>
+            )}
           </section>
 
           {hasConflictData && (
-            <>
+            <AuditDisclosure
+              title="مقارنة الأدلة والتداخل النصي"
+              description="التصنيفات والأدلة التفصيلية الواردة من خدمة التدقيق."
+              count={conflictAnalysis.length}
+              countLabel="تحليل"
+            >
               <ConflictSummary summary={conflictSummary} />
               <section className="conflict-analysis-section" aria-labelledby="conflict-analysis-title" dir="rtl">
                 <div className="conflict-section-heading">
                   <div>
-                    <h3 id="conflict-analysis-title">التحليل التفصيلي للتعارض والتداخل</h3>
-                    <p>تفاصيل التصنيف والتشخيص والأدلة الواردة من نتيجة التدقيق.</p>
+                    <h3 id="conflict-analysis-title">تفاصيل التعارض والتداخل</h3>
+                    <p>مقارنة النص المدخل بالأحكام القانونية ذات الصلة.</p>
                   </div>
-                  {conflictAnalysis.length > 0 && (
-                    <span className="count-pill">{conflictAnalysis.length.toLocaleString("ar")}</span>
-                  )}
                 </div>
                 {conflictAnalysis.length > 0 ? (
                   <div className="conflict-analysis-list">
@@ -415,6 +381,7 @@ export default function AuditPage() {
                         <ConflictAnalysisCard
                           key={`${lookupId || "conflict"}-${index}`}
                           item={item}
+                          submittedText={submittedClause}
                           sourceVerification={sourceVerificationByArticle.get(lookupId)}
                           validity={validityByArticle.get(lookupId)}
                         />
@@ -425,8 +392,21 @@ export default function AuditPage() {
                   <ConflictAnalysisEmptyState message={conflictEmptyMessage} />
                 )}
               </section>
-            </>
+            </AuditDisclosure>
           )}
+
+          <AuditDisclosure
+            title="التعليل القانوني"
+            description="الأسباب التي استندت إليها نتيجة التدقيق."
+          >
+            <div className="audit-reasoning-content">
+              {textValue(result.legal_reasoning) ? (
+                <LegalProse text={textValue(result.legal_reasoning)} />
+              ) : (
+                <p className="muted-copy">لم يرد تعليل قانوني في نتيجة الخدمة.</p>
+              )}
+            </div>
+          </AuditDisclosure>
 
           {hasSourceVerification && (
             <OfficialSourceVerification
@@ -446,48 +426,17 @@ export default function AuditPage() {
             <AmendmentHistory summary={amendmentSummary} histories={amendmentHistory} />
           )}
 
-          {hasHumanValidation && (
-            <HumanLegalValidation
-              validation={result.human_validation}
-              onSubmit={submitHumanValidation}
-              submitting={validationState.loading}
-              error={validationState.error}
-              success={validationState.success}
-            />
-          )}
-
-          {rewriteText && (
-            <section className="rewrite-card">
-              <div className="section-heading">
-                <div>
-                  <p className="eyebrow">تصحيح الامتثال المقترح</p>
-                  <h3>الصياغة البديلة المتوافقة مع القانون</h3>
-                </div>
-                <Button variant="secondary" size="sm" icon={state.copied ? "check" : "copy"} onClick={copyRewrite}>
-                  {state.copied ? "تم النسخ" : "نسخ الصياغة"}
-                </Button>
-              </div>
-              <TextDiffViewer
-                beforeText={submittedClause}
-                afterText={rewriteText}
-                beforeLabel="النص المُدخل"
-                afterLabel="الصياغة البديلة المقترحة"
-              />
-            </section>
-          )}
-
-          <section className="result-block">
-            <div className="section-heading">
-              <div>
-                <h3>المواد التشريعية المرجعية</h3>
-                <p className="muted-copy">النصوص التي استند إليها المدقق مع درجة التشابه الدلالي</p>
-              </div>
-              <span className="count-pill">{references.length.toLocaleString("ar")}</span>
-            </div>
+          <AuditDisclosure
+            title="المواد التشريعية المرجعية"
+            description="النصوص والمصادر التي استند إليها المدقق."
+            count={references.length}
+            countLabel="مرجع"
+          >
             {references.length ? (
               <div className="reference-list">
                 {references.map((article, index) => {
                   const item = typeof article === "object" && article !== null ? article : {};
+                  const articleKey = item.id == null ? "" : String(item.id);
                   return (
                     <article className="reference-card" key={item.id || index}>
                       <div>
@@ -496,7 +445,12 @@ export default function AuditPage() {
                       </div>
                       <div className="reference-card-meta">
                         <StatusBadge status={item.status} />
-                        <SimilarityBadge article={item} showMeter />
+                        <AuditSimilarityBadge
+                          article={item}
+                          submittedText={submittedClause}
+                          evidenceText={conflictEvidenceByArticle.get(articleKey)}
+                          showMeter
+                        />
                       </div>
                       <div className="reference-card-footer">
                         <OfficialSource
@@ -517,8 +471,8 @@ export default function AuditPage() {
             ) : (
               <EmptyState title="لا توجد مواد مرجعية مرفقة" description="لم تُرجع الخدمة مواد مرجعية لهذا النص." />
             )}
-          </section>
-        </Panel>
+          </AuditDisclosure>
+        </div>
       )}
     </div>
   );

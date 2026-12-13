@@ -5,6 +5,7 @@ import {
   availableText,
   effectiveDateSummaryCards,
 } from "../../utils/legalVerification";
+import AuditDisclosure from "./AuditDisclosure";
 import VerificationSummary from "./VerificationSummary";
 import { LegalValidityIndicator } from "../common/LegalVerificationBadges";
 
@@ -36,26 +37,33 @@ export default function EffectiveDateTracking({ summary, tracking }) {
     amended_in_force: summaryData.amended_in_force ?? amendedCount
   };
   return (
-    <section className="audit-verification-section" aria-labelledby="audit-validity-title" dir="rtl">
-      <VerificationSummary
-        title="تاريخ النفاذ وحالة السريان"
-        subtitle="حالة السريان والتواريخ كما وردت من خدمة التدقيق، دون إعادة احتسابها في الواجهة."
-        cards={effectiveDateSummaryCards}
-        summary={summaryWithAmended}
-      />
-      <div className="audit-verification-records">
-        <h4 id="audit-validity-title">حالة سريان المواد المرجعية</h4>
-        {items.length > 0 ? (
-          <div className="audit-validity-grid">
-            {items.map((article, index) => {
-              const item = asRecord(article);
-              return <ValidityCard key={item.article_id ?? item.id ?? index} article={article} />;
-            })}
-          </div>
-        ) : (
-          <EmptyState title="لا تتوفر سجلات لحالة السريان" description="لم تُرجع الخدمة بيانات نفاذ فردية للمواد." icon="calendar" />
-        )}
-      </div>
-    </section>
+    <AuditDisclosure
+      title="تاريخ النفاذ وحالة السريان"
+      description="الحالة والتواريخ كما وردت من الخدمة، دون إعادة احتسابها."
+      count={items.length}
+      countLabel="مادة"
+    >
+      <section className="audit-verification-section" aria-labelledby="audit-validity-title">
+        <VerificationSummary
+          title="تاريخ النفاذ وحالة السريان"
+          cards={effectiveDateSummaryCards}
+          summary={summaryWithAmended}
+          showHeading={false}
+        />
+        <div className="audit-verification-records">
+          <h4 id="audit-validity-title">حالة سريان المواد المرجعية</h4>
+          {items.length > 0 ? (
+            <div className="audit-validity-grid">
+              {items.map((article, index) => {
+                const item = asRecord(article);
+                return <ValidityCard key={item.article_id ?? item.id ?? index} article={article} />;
+              })}
+            </div>
+          ) : (
+            <EmptyState title="لا تتوفر سجلات لحالة السريان" description="لم تُرجع الخدمة بيانات نفاذ فردية للمواد." icon="calendar" />
+          )}
+        </div>
+      </section>
+    </AuditDisclosure>
   );
 }

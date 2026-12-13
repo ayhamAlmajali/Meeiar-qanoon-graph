@@ -13,18 +13,6 @@ const validityMeta = {
   EFFECTIVE_DATE_UNSPECIFIED: { label: "حالة السريان غير محددة", tone: "neutral", icon: "info" }
 };
 
-const humanValidationMeta = {
-  NEEDS_LEGAL_REVIEW: { label: "يحتاج إلى مراجعة قانونية", tone: "warning" },
-  APPROVED_BY_LEGAL: { label: "اعتماد قانوني", tone: "success" },
-  LEGAL_RESERVATION: { label: "تحفظ قانوني", tone: "danger" }
-};
-
-export const humanValidationDecisions = [
-  { value: "APPROVED_BY_LEGAL", label: "اعتماد قانوني", tone: "success" },
-  { value: "NEEDS_LEGAL_REVIEW", label: "يحتاج إلى مراجعة قانونية", tone: "warning" },
-  { value: "LEGAL_RESERVATION", label: "تحفظ قانوني", tone: "danger" }
-];
-
 export const sourceVerificationSummaryCards = [
   { key: "verified_official", label: "مصادر موثقة رسمياً", tone: "success", icon: "shield" },
   { key: "partial_source", label: "مراجع محلية مطابقة", tone: "warning", icon: "alert" },
@@ -46,7 +34,6 @@ export const amendmentSummaryCards = [
 
 const unknownSourceVerification = { label: "حالة التوثيق غير متاحة", tone: "neutral" };
 const unknownValidity = { label: "حالة السريان غير محددة", tone: "neutral", icon: "info" };
-const unknownHumanValidation = { label: "حالة المراجعة غير محددة", tone: "neutral" };
 
 function normalizedKey(value) {
   return typeof value === "string" ? value.trim().toUpperCase() : "";
@@ -83,33 +70,4 @@ export function getSourceVerificationMeta(value, confidence) {
 
 export function getValidityMeta(value) {
   return validityMeta[normalizedKey(value)] || unknownValidity;
-}
-
-export function getHumanValidationMeta(value) {
-  return humanValidationMeta[normalizedKey(value)] || unknownHumanValidation;
-}
-
-export function buildHumanValidationPayload({
-  auditId,
-  reviewerToken,
-  validationStatus,
-  reviewerName,
-  reviewerRole,
-  notes,
-  auditTrail
-}) {
-  const trimText = (value) => typeof value === "string" ? value.trim() : "";
-  const payload = {
-    validation_status: validationStatus,
-    reviewer_name: trimText(reviewerName),
-    notes_ar: trimText(notes),
-    audit_trail: asArray(auditTrail)
-  };
-  const cleanAuditId = trimText(auditId);
-  if (cleanAuditId) payload.audit_id = cleanAuditId;
-  const cleanToken = trimText(reviewerToken);
-  if (cleanToken) payload.reviewer_token = cleanToken;
-  const role = trimText(reviewerRole);
-  if (role) payload.reviewer_role = role;
-  return payload;
 }
