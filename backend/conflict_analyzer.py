@@ -100,9 +100,17 @@ def extract_deontic_modality(text: str) -> Dict[str, Any]:
 
     has_exception = any(normalize_ar(p) in norm for p in LEX_SPECIALIS_PHRASES)
 
+    norm_num = norm
+    for word_num, digit_num in (
+        ("سبعة", "7"), ("سبع", "7"), ("ثمانية", "8"), ("ثماني", "8"),
+        ("عشرة", "10"), ("عشر", "10"), ("ثلاثين", "30"), ("ثلاثون", "30"),
+        ("ستة", "6"), ("ست", "6"),
+    ):
+        norm_num = re.sub(rf"(?:^|\s){word_num}(?=\s)", f" {digit_num}", norm_num)
+
     unit_values: Dict[str, List[str]] = {}
     for unit_name, pat in UNIT_PATTERNS.items():
-        found = re.findall(pat, norm)
+        found = re.findall(pat, norm_num)
         if found:
             unit_values[unit_name] = sorted(set(found))
 

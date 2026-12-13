@@ -21,7 +21,7 @@ def _run_deterministic_case(eng: Any, clause_text: str) -> List[Dict[str, Any]]:
         if cid not in seen_ids:
             seen_ids.add(cid)
             candidates.append(c)
-    for kw in ("حسم", "الحدث", "الاجر", "الليلي", "الخطرة"):
+    for kw in ("حسم", "الحدث", "الاجر", "أجر", "الليلي", "الخطرة"):
         if kw in clause_text:
             for c in eng.search_articles(kw)[:4]:
                 cid = c.get("id")
