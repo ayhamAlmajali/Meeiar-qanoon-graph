@@ -6,6 +6,7 @@ import AuditPage from "./pages/AuditPage";
 import GraphPage from "./pages/GraphPage";
 import TimelinePage from "./pages/TimelinePage";
 import ImpactPage from "./pages/ImpactPage";
+import EvaluationPage from "./pages/EvaluationPage";
 export default function App() {
   return (
     <Routes>
@@ -16,6 +17,7 @@ export default function App() {
         <Route path="graph" element={<GraphPage />} />
         <Route path="timeline" element={<TimelinePage />} />
         <Route path="impact" element={<ImpactPage />} />
+        <Route path="evaluation" element={<EvaluationPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

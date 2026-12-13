@@ -133,7 +133,7 @@ function startVisibleLayout(graph, layoutRef) {
     layoutRef.current = null;
     return null;
   }
-  const layout = elements.layout({ ...GRAPH_LAYOUT, animate: true, fit: true });
+  const layout = elements.layout({ ...GRAPH_LAYOUT, animate: false, fit: true });
   layoutRef.current = layout;
   layout.one("layoutstop", () => {
     if (layoutRef.current === layout) layoutRef.current = null;
@@ -239,6 +239,7 @@ function GraphCanvas({
   onClearSelection,
   onHoverChange,
   graphRef,
+  layoutRef,
   onReady
 }) {
   const containerRef = useRef(null);
@@ -482,10 +483,12 @@ function GraphCanvas({
     return () => {
       window.removeEventListener("resize", resize);
       observer?.disconnect();
+      layoutRef.current?.stop();
+      layoutRef.current = null;
       instance.destroy();
       if (graphRef.current === instance) graphRef.current = null;
     };
-  }, [degreeByNode, graphData, graphRef, onClearSelection, onHoverChange, onReady, onSelectEdge, onSelectNode, maxDegree]);
+  }, [degreeByNode, graphData, graphRef, layoutRef, onClearSelection, onHoverChange, onReady, onSelectEdge, onSelectNode, maxDegree]);
 
   useEffect(() => {
     const instance = graphRef.current;
@@ -1019,6 +1022,7 @@ export default function GraphPage() {
                   visibleEdgeIds={visibleEdgeIds}
                   showEdgeLabels={showEdgeLabels}
                   graphRef={graphRef}
+                  layoutRef={visibleLayoutRef}
                   onReady={onReady}
                   onSelectNode={onSelectNode}
                   onSelectEdge={onSelectEdge}

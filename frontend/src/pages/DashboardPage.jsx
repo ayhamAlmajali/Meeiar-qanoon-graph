@@ -13,7 +13,6 @@ import {
   SkeletonCards,
   StatCard
 } from "../components/common/UI";
-import BenchmarkDashboard from "../components/dashboard/BenchmarkDashboard";
 
 const shortcuts = [
   {
@@ -212,6 +211,10 @@ export default function DashboardPage() {
           <p className="eyebrow">نظرة عامة</p>
           <h2>ملخص قاعدة المعرفة</h2>
         </div>
+        <Link className="text-link" to="/evaluation">
+          <span>مؤشرات تقييم النظام</span>
+          <Icon name="arrow" size={15} />
+        </Link>
       </div>
       <div className="stat-grid" aria-label="ملخص قاعدة البيانات">
         {cards.map((card) => (
@@ -323,8 +326,6 @@ export default function DashboardPage() {
           )}
         </Panel>
       </div>
-
-      <BenchmarkDashboard />
 
       <div className="dashboard-assurance">
         <Icon name="shield" size={19} />

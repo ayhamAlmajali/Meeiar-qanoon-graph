@@ -353,3 +353,10 @@ Open `http://localhost:5173` in your browser to explore **Ma'yar**.
 B.Sc. in Data Science & Artificial Intelligence — Mutah University
 - GitHub: [@ayhamAlmajali](https://github.com/ayhamAlmajali)
 - LinkedIn: [Ayham Al-Majali](https://www.linkedin.com/in/ayham-almajali/)
+
+## Current Benchmark & Recent Updates (Meeiar-qanoon-graph)
+- **Dataset & Splits:** 40 deterministic evaluation cases (**30 `dev`** + **10 `held_out`**) covering Jordanian Labor Law (Law No. 8 of 1996) and Flexible Work Regulation No. 44 of 2024 alongside general/out-of-scope clauses, without modifying ground-truth dataset labels.
+- **Conflict Detection:** **100%** precision, recall, and conflict detection accuracy (`TP=14, TN=26, FP=0, FN=0`).
+- **Source Reference Accuracy (`exp/ref-accuracy` refinement):** Improved from **56.67%** to **93.33%** on `dev` (30 cases) and from **90.0%** to **100.0%** on `held_out` (10 cases) by refining explicit article/regulation number extraction, non-law scope handling, and tie-breaking when precomputed semantic scores are absent.
+- **Validation Status & Scope Note:** `UNVALIDATED_INTERNAL_BENCHMARK` (`0 / 40` expert-reviewed cases; `expert_validated = False`). The 10-case `held_out` split provides an initial check rather than full external generalization, and formal legal expert sign-off remains a planned next step.
+- **Frontend & UI Updates:** Added `/evaluation` (`EvaluationPage.jsx`) and `BenchmarkDashboard.jsx`, simplified UI controls, added safe similarity fallback display so unranked items do not show misleading `0.0%`, and prepared mobile responsive layout refinements (`max-width: 680px`) on `/graph`.

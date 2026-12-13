@@ -5249,11 +5249,14 @@ summary:focus-visible {
     z-index: 50;
     width: min(310px, 88vw);
     transform: translateX(105%);
-    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    visibility: hidden;
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.24s;
     box-shadow: var(--shadow-lg);
   }
   .sidebar.sidebar-open {
     transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
   }
   .mobile-backdrop {
     position: fixed;
@@ -5469,9 +5472,82 @@ summary:focus-visible {
   .graph-workspace {
     padding: 14px;
   }
+  .conflict-lab-banner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .conflict-lab-banner > :first-child,
+  .conflict-lab-banner > :last-child {
+    width: 100%;
+    min-width: 0;
+    flex: 0 0 auto;
+  }
+  .conflict-lab-banner > :first-child > div:first-child {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+  }
+  .conflict-lab-banner h2,
+  .conflict-lab-banner > :first-child > p {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+  .conflict-lab-banner > :first-child > p {
+    margin-bottom: 8px;
+  }
+  .conflict-lab-banner .badge-neutral {
+    width: fit-content;
+    max-width: 100%;
+    flex: 0 0 auto;
+    white-space: normal;
+  }
+  .conflict-lab-banner > :first-child > div:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+  .conflict-lab-banner .relation-badge {
+    max-width: 100%;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .conflict-lab-banner > :last-child {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .conflict-lab-banner > :last-child > .button {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    justify-content: center;
+  }
   .graph-filter-bar,
   .timeline-filters {
     grid-template-columns: 1fr 1fr;
+  }
+  .graph-filter-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .graph-filter-bar > .filter-field {
+    width: 100%;
+    min-width: 0;
+  }
+  .graph-filter-bar .filter-field select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
   }
   .graph-search,
   .timeline-search {
@@ -5486,6 +5562,7 @@ summary:focus-visible {
     width: 100%;
   }
   .toolbar-actions button {
+    min-height: 40px;
     flex: 1 1 calc(50% - 7px);
     justify-content: center;
   }
@@ -5508,8 +5585,8 @@ summary:focus-visible {
     padding: 4px;
   }
   .graph-hud-floating button {
-    width: 30px;
-    height: 30px;
+    width: 40px;
+    height: 40px;
   }
   .graph-canvas {
     height: 430px;
@@ -6300,6 +6377,16 @@ summary:focus-visible {
     gap: 18px;
   }
 
+  .evaluation-page {
+    display: grid;
+    gap: 20px;
+  }
+
+  .benchmark-metric-section {
+    display: grid;
+    gap: 10px;
+  }
+
   .benchmark-metrics-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -6343,86 +6430,153 @@ summary:focus-visible {
     background: var(--info-bg);
   }
 
-  .benchmark-outcomes {
+  .benchmark-evaluation-status {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
+    gap: 12px;
   }
 
-  .benchmark-outcome {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 10px 12px;
+  .benchmark-evaluation-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .benchmark-evaluation-facts article {
+    display: grid;
+    min-width: 0;
+    gap: 5px;
+    padding: 13px 15px;
     border: 1px solid var(--slate-200);
     border-radius: var(--radius-sm);
-    background: #ffffff;
-    color: var(--slate-700);
+    background: var(--surface-subtle);
+  }
+
+  .benchmark-evaluation-facts article > span {
+    color: var(--slate-600);
+    font-size: 12.5px;
+  }
+
+  .benchmark-evaluation-facts article > strong {
+    color: var(--navy-950);
+    font-size: 17px;
+    overflow-wrap: anywhere;
+  }
+
+  .benchmark-validation-status {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 15px;
+    border: 1px solid var(--warning-border);
+    border-radius: var(--radius-sm);
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+
+  .benchmark-validation-status.is-validated {
+    border-color: var(--success-border);
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .benchmark-validation-status.is-unknown {
+    border-color: var(--slate-200);
+    background: var(--surface-subtle);
+    color: var(--slate-600);
+  }
+
+  .benchmark-validation-status > svg {
+    flex: 0 0 auto;
+    margin-top: 2px;
+  }
+
+  .benchmark-validation-status > div {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .benchmark-validation-status strong {
+    color: var(--navy-950);
+    font-size: 13.5px;
+  }
+
+  .benchmark-validation-status span {
+    color: var(--slate-600);
     font-size: 12px;
   }
 
-  .benchmark-outcome strong {
-    color: var(--navy-950);
-    font-size: 15px;
+  .benchmark-matrix-wrap {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-sm);
+    background: #ffffff;
   }
 
-  .benchmark-outcome-success {
+  .benchmark-matrix-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 6px;
+  }
+
+  .benchmark-matrix-table th {
+    padding: 5px 4px;
+    color: var(--slate-600);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .benchmark-matrix-table th:first-child {
+    width: 24%;
+  }
+
+  .benchmark-matrix-table tbody > tr > th {
+    color: var(--navy-900);
+    text-align: right;
+  }
+
+  .benchmark-matrix-table td {
+    padding: 0;
+    vertical-align: top;
+  }
+
+  .benchmark-matrix-cell-content {
+    display: grid;
+    min-height: 126px;
+    align-content: start;
+    gap: 5px;
+    padding: 10px;
+    border: 1px solid var(--danger-border);
+    border-radius: 9px;
+    background: var(--danger-bg);
+  }
+
+  .benchmark-matrix-correct .benchmark-matrix-cell-content {
     border-color: var(--success-border);
     background: var(--success-bg);
   }
 
-  .benchmark-outcome-danger {
-    border-color: var(--danger-border);
-    background: var(--danger-bg);
-  }
-
-  .benchmark-outcome-info {
-    border-color: var(--info-border);
-    background: var(--info-bg);
-  }
-
-  .benchmark-outcome-warning {
-    border-color: var(--warning-border);
-    background: var(--warning-bg);
-  }
-
-  .benchmark-splits h3 {
-    margin: 0 0 9px;
-    color: var(--navy-900);
-    font-size: 15px;
-  }
-
-  .benchmark-table-wrap {
-    overflow-x: auto;
-    border: 1px solid var(--slate-200);
-    border-radius: var(--radius-sm);
-  }
-
-  .benchmark-table-wrap table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: right;
-  }
-
-  .benchmark-table-wrap th,
-  .benchmark-table-wrap td {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--slate-200);
+  .benchmark-matrix-cell-label {
     color: var(--slate-700);
-    font-size: 12.5px;
-    white-space: nowrap;
+    font-size: 11.5px;
+    line-height: 1.4;
   }
 
-  .benchmark-table-wrap thead th {
-    background: var(--surface-subtle);
+  .benchmark-matrix-cell-content > strong {
+    color: var(--navy-950);
+    font-size: 21px;
+    line-height: 1.2;
+  }
+
+  .benchmark-matrix-cell-content > small {
     color: var(--slate-600);
-    font-weight: 700;
-  }
-
-  .benchmark-table-wrap tbody tr:last-child th,
-  .benchmark-table-wrap tbody tr:last-child td {
-    border-bottom: 0;
+    font-size: 11px;
+    line-height: 1.5;
   }
 
   .benchmark-caveat {
@@ -6439,6 +6593,12 @@ summary:focus-visible {
   .benchmark-caveat > svg {
     flex: 0 0 auto;
     margin-top: 2px;
+  }
+
+  .benchmark-caveat > div {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
   }
 
   .benchmark-caveat p {
@@ -6464,10 +6624,6 @@ summary:focus-visible {
 
 @media (max-width: 760px) {
     .benchmark-metrics-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .benchmark-outcomes {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
@@ -6542,6 +6698,10 @@ summary:focus-visible {
     align-items: flex-end;
     justify-content: space-between;
     margin: 0 2px -8px;
+  }
+
+  .dashboard-overview-heading .text-link {
+    flex: 0 0 auto;
   }
 
   .dashboard-overview-heading .eyebrow {
@@ -6731,8 +6891,7 @@ summary:focus-visible {
     margin-bottom: 12px;
   }
 
-  .benchmark-subsection-heading h3,
-  .benchmark-splits h3 {
+  .benchmark-subsection-heading h3 {
     margin: 0;
     color: var(--navy-950);
     font-size: 16px;
@@ -6751,107 +6910,17 @@ summary:focus-visible {
     background: var(--surface-subtle);
   }
 
-  .benchmark-outcomes {
-    gap: 10px;
+  .benchmark-evaluation-facts article > strong {
+    font-size: 16px;
   }
 
-  .benchmark-outcome {
-    min-height: 60px;
-    padding: 11px 13px;
-    border-radius: 12px;
-    font-size: 12.5px;
-    line-height: 1.5;
+  .benchmark-matrix-table th {
+    font-size: 11.5px;
   }
 
-  .benchmark-outcome strong {
-    flex: 0 0 auto;
-    font-size: 18px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .benchmark-splits h3 {
-    margin-bottom: 11px;
-  }
-
-  .benchmark-table-wrap {
-    overflow: hidden;
-    border-radius: 12px;
-    background: #ffffff;
-  }
-
-  .benchmark-table-wrap table {
-    table-layout: fixed;
-  }
-
-  .benchmark-table-wrap th,
-  .benchmark-table-wrap td {
-    padding: 13px 12px;
-    font-size: 13px;
-    line-height: 1.55;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    vertical-align: middle;
-  }
-
-  .benchmark-table-wrap th:first-child {
-    width: 28%;
-  }
-
-  .benchmark-table-wrap th:nth-child(2) {
-    width: 14%;
-  }
-
-  .benchmark-table-wrap th:nth-child(3),
-  .benchmark-table-wrap th:nth-child(4) {
-    width: 29%;
-  }
-
-  .benchmark-table-wrap td {
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .benchmark-table-wrap tbody tr {
-    transition: background-color 0.15s ease;
-  }
-
-  .benchmark-table-wrap tbody tr:hover {
-    background: var(--surface-subtle);
-  }
-
-  .benchmark-table-wrap tbody tr.benchmark-held-out {
-    background: #f5f8fc;
-  }
-
-  .benchmark-review-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
-    border: 1px solid var(--teal-border);
-    border-radius: 13px;
-    background: var(--teal-100);
-    color: var(--teal-700);
-  }
-
-  .benchmark-review-card > svg {
-    flex: 0 0 auto;
-  }
-
-  .benchmark-review-card p {
-    margin: 0;
-    color: var(--navy-900);
-    font-size: 14px;
-    line-height: 1.6;
-  }
-
-  .benchmark-review-card strong {
-    font-weight: 700;
-  }
-
-  .benchmark-review-card bdi {
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
+  .benchmark-matrix-cell-content {
+    min-height: 120px;
+    padding: 9px;
   }
 
   .benchmark-caveat {
@@ -6891,7 +6960,7 @@ summary:focus-visible {
 
     .dashboard-page .dashboard-section,
     .dashboard-page .relation-breakdown,
-    .benchmark-dashboard {
+    .evaluation-page .benchmark-dashboard {
       padding: 17px;
     }
 
@@ -6908,14 +6977,42 @@ summary:focus-visible {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .benchmark-outcomes {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .benchmark-evaluation-facts {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .benchmark-table-wrap th,
-    .benchmark-table-wrap td {
-      padding: 9px 5px;
-      font-size: 11px;
+    .dashboard-overview-heading {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .benchmark-matrix-table {
+      border-spacing: 4px;
+    }
+
+    .benchmark-matrix-table th {
+      padding: 4px 2px;
+      font-size: 10.5px;
+    }
+
+    .benchmark-matrix-table th:first-child {
+      width: 25%;
+    }
+
+    .benchmark-matrix-cell-content {
+      min-height: 134px;
+      gap: 4px;
+      padding: 7px 5px;
+    }
+
+    .benchmark-matrix-cell-label,
+    .benchmark-matrix-cell-content > small {
+      font-size: 10px;
+    }
+
+    .benchmark-matrix-cell-content > strong {
+      font-size: 18px;
     }
   }
 
@@ -6928,6 +7025,10 @@ summary:focus-visible {
 
     .benchmark-matrix {
       padding: 12px;
+    }
+
+    .benchmark-caveat {
+      padding: 11px;
     }
   }
 
