@@ -53,7 +53,7 @@ Ma'yar is architected around **four core legal intelligence pillars**:
 
 ### Four Mandatory Legal Verification Safeguards
 Every audit response enforces four verifiable legal trust layers (`backend/`):
-- **Official Source Verification (`source_verifier.py`):** Verifies provenance against official Jordanian portals (`VERIFIED_OFFICIAL` when a direct `lob.gov.jo` / `pm.gov.jo` / `moj.gov.jo` URL is attached; all 204 currently indexed local corpus articles evaluate transparently as `PARTIAL_SOURCE` until direct gazette URLs are linked).
+- **Official Source Verification (`source_verifier.py`):** Verifies provenance against official Jordanian portals (`VERIFIED_OFFICIAL` only when a direct `lob.gov.jo` / `pm.gov.jo` / `moj.gov.jo` URL is attached **and** the article text is fetched and verified against the official document content; all 204 currently indexed local corpus articles evaluate transparently as `PARTIAL_SOURCE` until direct gazette URLs are linked).
 - **Effective Date & Enforceability Tracking (`effective_date_tracker.py`):** Evaluates temporal validity (`IN_FORCE`, `REPEALED`, `PENDING`) and enforceability.
 - **Amendment History Reconstruction (`amendment_history.py`):** Reconstructs chronological modifications and superseding instruments.
 - **Human-in-the-Loop Legal Sign-Off (`human_validation.py`):** Enables formal legal reviewer approval/rejection (`POST /audit/validate`) before legislative adoption.

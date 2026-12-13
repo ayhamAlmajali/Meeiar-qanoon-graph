@@ -206,3 +206,39 @@ if __name__ == "__main__":
     test_what_happens_if_impact_simulator_and_deduplication()
     test_graph_label_edge_deduplication()
     print("ALL 5 MEEIAR REGRESSION & VERIFICATION TESTS PASSED!")
+
+
+def test_strict_official_source_content_verification():
+    from source_verifier import verify_official_source
+
+    base_art = {
+        "legislation_title": "قانون العمل الأردني رقم (8) لسنة 1996",
+        "law_number": "8",
+        "law_year": "1996",
+        "article_number": "59",
+        "source_label": "قانون العمل الأردني رقم (8) لسنة 1996",
+        "source_url": "https://lob.gov.jo/AR/Pages/AdvancedSearch.aspx?LawId=8_1996",
+        "text": "المادة (59): يجوز تشغيل العامل بموافقته لأكثر من ساعات العمل العادية بشرط أن يتقاضى أجرا إضافيا.",
+    }
+
+    # 1. Official URL alone WITHOUT fetched/supplied official text must NOT be VERIFIED_OFFICIAL
+    res_no_content = verify_official_source(base_art)
+    assert res_no_content["verification_status"] == "PARTIAL_SOURCE"
+    assert res_no_content["verification_checks"]["content_match"] is False
+
+    # 2. Text without explicit matching article header must fail article_match
+    bad_header_art = {**base_art, "text": "يجوز تشغيل العامل بموافقته لأكثر من ساعات العمل العادية."}
+    res_bad_header = verify_official_source(bad_header_art, official_text=bad_header_art["text"])
+    assert res_bad_header["verification_checks"]["article_match"] is False
+    assert res_bad_header["verification_status"] != "VERIFIED_OFFICIAL"
+
+    # 3. Matching official document content promotes status to VERIFIED_OFFICIAL
+    official_doc = (
+        "المادة (58): أحكام عامة... "
+        "المادة (59): يجوز تشغيل العامل بموافقته لأكثر من ساعات العمل العادية بشرط أن يتقاضى أجرا إضافيا. "
+        "المادة (60): أحكام أخرى..."
+    )
+    res_verified = verify_official_source(base_art, official_text=official_doc)
+    assert res_verified["verification_status"] == "VERIFIED_OFFICIAL"
+    assert res_verified["verification_checks"]["content_match"] is True
+    assert res_verified["content_similarity"] >= 0.85

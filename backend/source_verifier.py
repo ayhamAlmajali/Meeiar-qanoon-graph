@@ -1,7 +1,9 @@
 import re
 import unicodedata
+from difflib import SequenceMatcher
+from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import unquote, urlparse
-from typing import Any, Dict, List
+from urllib.request import Request, urlopen
 
 OFFICIAL_HOSTS = {
     "lob.gov.jo",
@@ -109,7 +111,7 @@ def _document_matches_source(
     if meta["law_year"] and re.search(r"\b\d{4}\b", ref_pool) and meta["law_year"] not in ref_pool:
         return False
     if meta["law_number"] and re.search(r"\(\s*\d+\s*\)|رقم\s*\d+", ref_pool):
-        if not re.search(rf"(?:\(|رقم\s*){re.escape(meta['law_number'])}(?:\)|\b)", ref_pool):
+        if not re.search(rf"(?:\(ert{}رقم\s*){re.escape(meta['law_number'])}(?:\)|\b)", ref_pool):
             return False
 
     title_tokens = [
@@ -123,21 +125,100 @@ def _document_matches_source(
 
 
 def _article_matches_provision(article_number: str, text_content: str) -> bool:
+    """Verify explicit provision header in text_content matches article_number strictly."""
     art_norm = re.sub(r"[^\w\u0600-\u06FF]+", "", _norm_ar(article_number))
     if not art_norm:
         return False
     clean_body = _norm_ar(text_content)
-    if len(clean_body) < 10:
+    if len(clean_body) < 15:
         return False
 
-    m_head = re.match(r"^(?:الماده|ماده)\s*\(?\s*(\d+)\s*\)?", clean_body)
-    m_arg = re.match(r"^(\d+)", art_norm)
-    if m_head and m_arg and m_head.group(1) != m_arg.group(1):
+    m_arg = re.search(r"(\d+)", art_norm)
+    if not m_arg:
         return False
-    return True
+    expected_num = m_arg.group(1)
+
+    # Require explicit article/clause header at the beginning of the text matching expected_num
+    m_head = re.match(
+        r"^(?:الماده|ماده|البند|بند)\s*\(?\s*(\d+)\s*\)?",
+        clean_body,
+    )
+    if not m_head:
+        return False
+    return m_head.group(1) == expected_num
 
 
-def verify_official_source(article: Dict[str, Any]) -> Dict[str, Any]:
+def _strip_html(raw_html: str) -> str:
+    cleaned = re.sub(r"<script[\s\S]*?</script>", " ", raw_html, flags=re.IGNORECASE)
+    cleaned = re.sub(r"<style[\s\S]*?</style>", " ", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"<[^>]+>", " ", cleaned)
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def fetch_official_document_text(source_url: str, timeout: float = 5.0) -> Tuple[bool, str, str]:
+    """Fetch official document text from an allowlisted Jordanian legislative host."""
+    host = _normalize_host(source_url)
+    if not _is_official_host(host) or not _has_document_path(source_url):
+        return False, "", "الرابط لا ينتمي لبوابة تشريعية رسمية معتمدة أو يفتقر لمسار وثيقة."
+    try:
+        req = Request(
+            source_url,
+            headers={"User-Agent": "Meeiar-Legislative-Verifier/1.0 (+https://github.com/ayhamAlmajali/Meeiar-qanoon-graph)"},
+        )
+        with urlopen(req, timeout=timeout) as resp:
+            status = getattr(resp, "status", 200)
+            if status != 200:
+                return False, "", f"فشل جلب الوثيقة الرسمية (HTTP {status})."
+            raw_bytes = resp.read(1_500_000)
+            decoded = raw_bytes.decode("utf-8", errors="replace")
+            plain = _strip_html(decoded)
+            if len(plain) < 40:
+                return False, "", "المحتوى المجلوب من الرابط الرسمي فارغ أو غير قابل للقراءة النصية."
+            return True, plain, ""
+    except Exception as exc:
+        return False, "", f"تعذر الاتصال بالبوابة الرسمية لجلب النص: {exc}"
+
+
+def _compare_provision_against_official_text(
+    article_number: str,
+    local_text: str,
+    official_doc_text: str,
+    min_similarity: float = 0.85,
+) -> Tuple[bool, float]:
+    """Compare normalized local provision text against fetched/supplied official document text."""
+    norm_local = re.sub(r"[^\w\u0600-\u06FF\s]+", " ", _norm_ar(local_text))
+    norm_local = re.sub(r"\s+", " ", norm_local).strip()
+    norm_doc = re.sub(r"[^\w\u0600-\u06FF\s]+", " ", _norm_ar(official_doc_text))
+    norm_doc = re.sub(r"\s+", " ", norm_doc).strip()
+
+    if len(norm_local) < 15 or len(norm_doc) < 15:
+        return False, 0.0
+
+    # Exact substring containment after Arabic normalization
+    if norm_local in norm_doc:
+        return True, 1.0
+
+    # Extract target article slice from official document if possible
+    m_arg = re.search(r"(\d+)", _norm_ar(article_number))
+    candidate_slice = norm_doc
+    if m_arg:
+        art_num = m_arg.group(1)
+        m_slice = re.search(
+            rf"(?:الماده|ماده)\s*{re.escape(art_num)}\b([\s\S]{{15,{len(norm_local) + 250}}})",
+            norm_doc,
+        )
+        if m_slice:
+            candidate_slice = m_slice.group(0)[: len(norm_local) + 120]
+
+    ratio = SequenceMatcher(None, norm_local, candidate_slice).ratio()
+    return ratio >= min_similarity, round(float(ratio), 4)
+
+
+def verify_official_source(
+    article: Dict[str, Any],
+    fetch_official: bool = False,
+    official_text: Optional[str] = None,
+) -> Dict[str, Any]:
     meta = _extract_law_meta(article)
     raw_official = _clean_str(article.get("official_source"))
     source_label = _clean_str(article.get("source_label"))
@@ -161,27 +242,63 @@ def verify_official_source(article: Dict[str, Any]) -> Dict[str, Any]:
     )
     art_matched = _article_matches_provision(article_number=article_number, text_content=text_content)
 
-    has_official_proof = official_host_ok and doc_path_ok and doc_matched and art_matched
+    # Real content comparison against fetched or explicitly provided official document text
+    supplied_official_text = _clean_str(official_text or article.get("official_text") or article.get("fetched_official_text"))
+    fetch_error = ""
+    if not supplied_official_text and fetch_official and official_host_ok and doc_path_ok:
+        fetched_ok, fetched_body, fetch_error = fetch_official_document_text(source_url)
+        if fetched_ok:
+            supplied_official_text = fetched_body
+
+    content_matched = False
+    content_similarity = 0.0
+    if supplied_official_text and art_matched:
+        content_matched, content_similarity = _compare_provision_against_official_text(
+            article_number=article_number,
+            local_text=text_content,
+            official_doc_text=supplied_official_text,
+        )
+
+    # VERIFIED_OFFICIAL requires official host + document path + metadata match + strict article header + real content match
+    has_full_official_proof = (
+        official_host_ok
+        and doc_path_ok
+        and doc_matched
+        and art_matched
+        and content_matched
+    )
     has_file_or_ref = bool(source_label or raw_official or source_url)
 
-    if has_official_proof:
+    if has_full_official_proof:
         verification_status = "VERIFIED_OFFICIAL"
         confidence = "HIGH"
         ref_text = source_url or source_label or raw_official
         summary_ar = (
-            f"مصدر رسمي مثبت ومطابق للوثيقة والمادة: {meta['legislation_title']}"
+            f"مصدر رسمي موثق ومطابق نصياً للوثيقة الرسمية: {meta['legislation_title']}"
             + (f" رقم ({meta['law_number']})" if meta["law_number"] else "")
             + (f" لسنة {meta['law_year']}" if meta["law_year"] else "")
             + (f" — مادة ({article_number})" if article_number else "")
-            + f" — المرجع: {ref_text}"
+            + f" (نسبة مطابقة النص الرسمي: {int(content_similarity * 100)}%) — المرجع: {ref_text}"
         )
-    elif (doc_matched and art_matched) or has_file_or_ref or meta["legislation_title"]:
+    elif (official_host_ok and doc_path_ok and doc_matched and art_matched) or (doc_matched and art_matched) or has_file_or_ref or meta["legislation_title"]:
         verification_status = "PARTIAL_SOURCE"
-        confidence = "MEDIUM" if (doc_matched and art_matched) else "LOW"
-        summary_ar = (
-            f"مصدر جزئي (مطابق للوثيقة محلياً دون رابط بوابة رسمية مباشر): {meta['legislation_title'] or 'تشريع غير مسمى'} "
-            "(يُنصح بمطابقة نصه مع الجريدة الرسمية)."
-        )
+        if official_host_ok and doc_path_ok and doc_matched and art_matched:
+            confidence = "MEDIUM"
+            reason_note = (
+                f"تعذر جلب النص الرسمي للمقارنة ({fetch_error})"
+                if fetch_error
+                else "لم يتم جلب نص المادة من البوابة الرسمية ومطابقته حرفياً بعد"
+            )
+            summary_ar = (
+                f"مصدر جزئي (رابط رسمي مطابق لهوية التشريع لكن {reason_note}): "
+                f"{meta['legislation_title'] or 'تشريع غير مسمى'}."
+            )
+        else:
+            confidence = "MEDIUM" if (doc_matched and art_matched) else "LOW"
+            summary_ar = (
+                f"مصدر جزئي (مطابق للوثيقة محلياً دون جلب ومطابقة نص البوابة الرسمية): {meta['legislation_title'] or 'تشريع غير مسمى'} "
+                "(يُنصح بمطابقة نصه مع الجريدة الرسمية)."
+            )
     else:
         verification_status = "UNVERIFIED_SOURCE"
         confidence = "NONE"
@@ -192,12 +309,15 @@ def verify_official_source(article: Dict[str, Any]) -> Dict[str, Any]:
         "confidence": confidence,
         "document_verified": doc_matched,
         "article_verified": art_matched,
+        "content_verified": content_matched,
+        "content_similarity": content_similarity,
         "has_document_path": doc_path_ok,
         "verification_checks": {
             "official_host": official_host_ok,
             "document_path": doc_path_ok,
             "document_match": doc_matched,
             "article_match": art_matched,
+            "content_match": content_matched,
         },
         "summary_ar": summary_ar,
         "legislation_title": meta["legislation_title"],
@@ -211,5 +331,8 @@ def verify_official_source(article: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def verify_articles_sources(articles: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    return [verify_official_source(art) for art in articles]
+def verify_articles_sources(
+    articles: List[Dict[str, Any]],
+    fetch_official: bool = False,
+) -> List[Dict[str, Any]]:
+    return [verify_official_source(art, fetch_official=fetch_official) for art in articles]
