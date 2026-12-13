@@ -85,7 +85,8 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
         "legislation_title": "\u0646\u0638\u0627\u0645 \u0644\u0633\u0646\u0629 2017",
         "law_year": "2017",
     })
-    assert year_only_art["validity_state"] == "EFFECTIVE_DATE_UNSPECIFIED"
+    assert year_only_art["validity_state"] == "UNKNOWN"
+    assert year_only_art["is_enforceable"] is False
     assert eff_list[0]["is_enforceable"] is True
 
     hist_res = extract_articles_amendment_histories([enriched_sample])

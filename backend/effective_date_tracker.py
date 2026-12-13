@@ -124,6 +124,12 @@ def track_effective_date(article: Dict[str, Any], reference_date: Optional[date]
             f"تنبيه: تاريخ نفاذ هذه المادة "
             f"({eff_dt.isoformat()}) لاحق لتاريخ الفحص ({ref_dt.isoformat()})."
         )
+    elif normalized_status == "unknown" and not eff_dt:
+        validity_state = "UNKNOWN"
+        is_enforceable = False
+        warning_ar = (
+            "تنبيه: حالة سريان المادة غير معروفة (UNKNOWN) ولم يتم التحقق من نفاذها بعد."
+        )
     elif eff_dt and eff_dt <= ref_dt:
         validity_state = "IN_FORCE"
         is_enforceable = True
@@ -134,7 +140,7 @@ def track_effective_date(article: Dict[str, Any], reference_date: Optional[date]
         warning_ar = None
     else:
         validity_state = "EFFECTIVE_DATE_UNSPECIFIED"
-        is_enforceable = normalized_status != "draft"
+        is_enforceable = False
         warning_ar = (
             "ملاحظة: لم يُحدد تاريخ نفاذ يومي "
             "مستقل أو حالة سريان صريحة لهذه المادة."
@@ -152,6 +158,8 @@ def track_effective_date(article: Dict[str, Any], reference_date: Optional[date]
         status_display = status_raw
     elif normalized_status == "repealed":
         status_display = "ملغى"
+    elif normalized_status == "unknown":
+        status_display = "غير معروف"
     elif is_enforceable:
         status_display = "ساري"
     else:
