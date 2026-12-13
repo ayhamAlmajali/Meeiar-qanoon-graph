@@ -111,7 +111,7 @@ def _document_matches_source(
     if meta["law_year"] and re.search(r"\b\d{4}\b", ref_pool) and meta["law_year"] not in ref_pool:
         return False
     if meta["law_number"] and re.search(r"\(\s*\d+\s*\)|رقم\s*\d+", ref_pool):
-        if not re.search(rf"(?:\(ert{}رقم\s*){re.escape(meta['law_number'])}(?:\)|\b)", ref_pool):
+        if not re.search(rf"(?:\(|رقم\s*){re.escape(meta['law_number'])}(?:\)|\b)", ref_pool):
             return False
 
     title_tokens = [
