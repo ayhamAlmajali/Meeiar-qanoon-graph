@@ -56,21 +56,22 @@ def main() -> int:
         reviewer = str(rev.get("reviewer_name") or default_reviewer or "").strip()
         reviewed_at = str(rev.get("reviewed_at") or default_reviewed_at or "").strip()
 
-        has_decision = approved is not None or (
-            notes != "" and notes != "بانتظار مراجعة مختص قانوني لاعتماد الحالة."
-        )
-        if has_decision:
+        explicit_status = str(rev.get("review_status") or "").strip().lower()
+        is_explicit_approval = approved is True or explicit_status in {"approved", "approved_by_expert"}
+        is_valid_review = bool(reviewer) and is_explicit_approval and explicit_status != "pending_expert_review"
+
+        if is_valid_review:
             c["expert_reviewed"] = True
-            c["review_status"] = (
-                str(rev.get("review_status") or "").strip()
-                or ("approved_by_expert" if approved is True else "reviewed_with_notes")
-            )
-            if reviewer:
-                c["reviewer_name"] = reviewer
+            c["review_status"] = explicit_status if explicit_status else "approved_by_expert"
+            c["reviewer_name"] = reviewer
             c["reviewed_at"] = reviewed_at or datetime.now(timezone.utc).date().isoformat()
             if notes:
                 c["expert_notes_ar"] = notes
             updated_count += 1
+        else:
+            c["expert_reviewed"] = False
+            c["reviewer_name"] = None
+            c["review_status"] = "pending_expert_review"
 
     ds_path.write_text(json.dumps(ds_raw, ensure_ascii=False, indent=2), encoding="utf-8")
 
