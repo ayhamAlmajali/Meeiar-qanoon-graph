@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { usePageActions } from "../context/PageActionsContext";
 import { api, getErrorMessage } from "../services/api";
 import LegalProse from "../components/common/LegalProse";
+import { LegalValidityIndicator, SourceVerificationBadge } from "../components/common/LegalVerificationBadges";
 import {
   Button,
   EmptyState,
@@ -136,6 +137,10 @@ function EvidenceCard({ article, index, onOpen }) {
           <StatusBadge status={item.status} />
           <SimilarityBadge article={item} showMeter />
         </div>
+      </div>
+      <div className="evidence-legal-metadata">
+        <SourceVerificationBadge verification={item.source_verification || item.verification || item} />
+        <LegalValidityIndicator validity={item.effective_date_tracking || item.validity || item} compact />
       </div>
 
       <p className={`legal-excerpt ${isLong && !expanded ? "legal-excerpt-clamped" : ""}`} dir="rtl" lang="ar">

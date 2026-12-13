@@ -1,19 +1,16 @@
-import { EmptyState, Icon, validHttpUrl } from "../common/UI";
+import { EmptyState } from "../common/UI";
 import {
   asArray,
   asRecord,
   availableText,
-  getSourceVerificationMeta,
   sourceVerificationSummaryCards
 } from "../../utils/legalVerification";
 import VerificationSummary from "./VerificationSummary";
+import { SourceVerificationBadge } from "../common/LegalVerificationBadges";
 
 function SourceVerificationCard({ source }) {
   const item = asRecord(source);
-  const status = getSourceVerificationMeta(item.verification_status);
   const title = availableText(item.legislation_title) || "تشريع غير محدد";
-  const sourceReference = availableText(item.source_label) || availableText(item.official_source);
-  const href = validHttpUrl(item.source_url);
   const lawDetails = [
     availableText(item.law_number) && `رقم (${item.law_number})`,
     availableText(item.law_year) && `لسنة ${item.law_year}`,
@@ -27,20 +24,8 @@ function SourceVerificationCard({ source }) {
           <h4>{title}</h4>
           {lawDetails.length > 0 && <p>{lawDetails.join(" · ")}</p>}
         </div>
-        <span className={`audit-status-badge tone-${status.tone}`}>{status.label}</span>
       </div>
-      <div className="audit-source-card-reference">
-        <strong>مرجع المصدر</strong>
-        <span>{sourceReference || "مرجع المصدر غير متوفر"}</span>
-      </div>
-      {href ? (
-        <a className="audit-source-link" href={href} target="_blank" rel="noopener noreferrer">
-          <Icon name="external" size={15} />
-          <span>عرض المصدر الرسمي</span>
-        </a>
-      ) : (
-        <p className="audit-unavailable-copy">مرجع المصدر غير متوفر</p>
-      )}
+      <SourceVerificationBadge verification={item} showUnavailable />
     </article>
   );
 }

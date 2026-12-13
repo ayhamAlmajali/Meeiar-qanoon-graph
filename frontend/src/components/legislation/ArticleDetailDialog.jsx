@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api, getErrorMessage } from "../../services/api";
+import { LegalValidityIndicator, SourceVerificationBadge } from "../common/LegalVerificationBadges";
 import {
   Button,
   EmptyState,
@@ -146,6 +147,10 @@ export default function ArticleDetailDialog({ identifier, onClose, onOpenArticle
                   </span>
                 )}
                 <SimilarityBadge article={article} showMeter />
+              </div>
+              <div className="article-legal-metadata">
+                <SourceVerificationBadge verification={article.source_verification || article.verification || article} />
+                <LegalValidityIndicator validity={article.effective_date_tracking || article.validity || article} compact />
               </div>
 
               {topicList(article.topic_tags).length > 0 && (

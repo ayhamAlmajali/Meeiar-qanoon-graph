@@ -106,10 +106,12 @@ def _run_deterministic_case(eng: Any, clause_text: str) -> List[Dict[str, Any]]:
 
 def _run_api_case(client: Any, clause_text: str, idx: int) -> List[Dict[str, Any]]:
     headers = {"X-Forwarded-For": f"10.0.2.{idx + 10}"}
-    res = client.post("/audit", json={"clause_text": clause_text, "mode": "draft"}, headers=headers)
-    if res.status_code in (429, 500, 502, 503, 504):
-        time.sleep(8.0)
+    res = None
+    for wait_sec in (15.0, 30.0, 45.0):
         res = client.post("/audit", json={"clause_text": clause_text, "mode": "draft"}, headers=headers)
+        if res.status_code not in (429, 500, 502, 503, 504):
+            break
+        time.sleep(wait_sec)
     res.raise_for_status()
     return res.json().get("conflict_analysis") or []
 

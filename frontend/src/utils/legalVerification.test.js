@@ -10,17 +10,23 @@ import {
 } from "./legalVerification.js";
 
 test("maps source verification states without treating unknown values as verified", () => {
-  assert.equal(getSourceVerificationMeta("VERIFIED_OFFICIAL").label, "موثق رسمياً");
-  assert.equal(getSourceVerificationMeta("PARTIAL_SOURCE").label, "موثق جزئياً");
-  assert.equal(getSourceVerificationMeta("UNVERIFIED_SOURCE").label, "غير موثق");
+  assert.equal(getSourceVerificationMeta("VERIFIED_OFFICIAL", "HIGH").label, "مصدر رسمي موثّق");
+  assert.equal(getSourceVerificationMeta("PARTIAL_SOURCE", "MEDIUM").label, "مرجع محلي مطابق");
+  assert.equal(getSourceVerificationMeta("PARTIAL_SOURCE", "LOW").label, "مرجع محلي مطابق");
+  assert.equal(getSourceVerificationMeta("UNVERIFIED_SOURCE", "NONE").label, "غير موثّق رسمياً");
+  assert.equal(getSourceVerificationMeta("VERIFIED_OFFICIAL", "LOW").tone, "neutral");
+  assert.equal(getSourceVerificationMeta("PARTIAL_SOURCE", null).tone, "neutral");
   assert.equal(getSourceVerificationMeta(null).tone, "neutral");
 });
 
 test("maps backend validity states and preserves an unavailable fallback", () => {
-  assert.equal(getValidityMeta("IN_FORCE").label, "ساري ونافذ");
-  assert.equal(getValidityMeta("NOT_YET_IN_FORCE").label, "غير نافذ بعد");
+  assert.equal(getValidityMeta("IN_FORCE").label, "ساري");
+  assert.equal(getValidityMeta("AMENDED_IN_FORCE").label, "ساري بصيغته المعدّلة");
+  assert.equal(getValidityMeta("NOT_YET_IN_FORCE").label, "لم يدخل حيّز النفاذ");
   assert.equal(getValidityMeta("REPEALED_OR_EXPIRED").label, "ملغى / منتهي السريان");
-  assert.equal(getValidityMeta("EFFECTIVE_DATE_UNSPECIFIED").label, "تاريخ غير محدد");
+  assert.equal(getValidityMeta("EFFECTIVE_DATE_UNSPECIFIED").label, "حالة السريان غير محددة");
+  assert.equal(getValidityMeta("UNKNOWN").label, "حالة السريان غير محددة");
+  assert.equal(getValidityMeta(null).label, "حالة السريان غير محددة");
   assert.equal(getValidityMeta("UNKNOWN").tone, "neutral");
 });
 

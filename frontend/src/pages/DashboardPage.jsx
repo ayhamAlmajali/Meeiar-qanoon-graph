@@ -13,6 +13,7 @@ import {
   SkeletonCards,
   StatCard
 } from "../components/common/UI";
+import BenchmarkDashboard from "../components/dashboard/BenchmarkDashboard";
 
 const shortcuts = [
   {
@@ -307,6 +308,8 @@ export default function DashboardPage() {
           </div>
         )}
       </Panel>
+
+      <BenchmarkDashboard />
 
       <div className="dashboard-assurance">
         <Icon name="shield" size={19} />

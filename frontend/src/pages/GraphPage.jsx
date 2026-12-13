@@ -4,6 +4,7 @@ import { api, getErrorMessage } from "../services/api";
 import { getRelationConfig, getRelationMetadata, relationLabel } from "../config/relations";
 import { usePageActions } from "../context/PageActionsContext";
 import { getGraphVisibility, statusKey } from "../utils/graphVisibility";
+import { LegalValidityIndicator, SourceVerificationBadge } from "../components/common/LegalVerificationBadges";
 import {
   Button,
   EmptyState,
@@ -1236,6 +1237,10 @@ export default function GraphPage() {
                       </span>
                     )}
                     <SimilarityBadge article={article} showMeter />
+                  </div>
+                  <div className="article-legal-metadata">
+                    <SourceVerificationBadge verification={article.source_verification || article.verification || article} />
+                    <LegalValidityIndicator validity={article.effective_date_tracking || article.validity || article} compact />
                   </div>
 
                   {topicTags.length > 0 && (

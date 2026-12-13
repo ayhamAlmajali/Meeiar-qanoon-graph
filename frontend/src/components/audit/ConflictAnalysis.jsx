@@ -6,6 +6,7 @@ import {
   getClassificationMeta,
   getSeverityMeta
 } from "../../config/auditConflict";
+import { LegalValidityIndicator, SourceVerificationBadge } from "../common/LegalVerificationBadges";
 
 function asRecord(value) {
   return value && typeof value === "object" && !Array.isArray(value) ? value : {};
@@ -84,7 +85,7 @@ export function ConflictSummary({ summary }) {
   );
 }
 
-export function ConflictAnalysisCard({ item: rawItem }) {
+export function ConflictAnalysisCard({ item: rawItem, sourceVerification, validity }) {
   const item = asRecord(rawItem);
   const evidence = asRecord(item.evidence);
   const diagnostics = asRecord(item.legal_diagnostics);
@@ -128,6 +129,13 @@ export function ConflictAnalysisCard({ item: rawItem }) {
           </div>
         </dl>
       </header>
+
+      {(sourceVerification || validity) && (
+        <div className="conflict-legal-metadata">
+          <SourceVerificationBadge verification={sourceVerification} />
+          <LegalValidityIndicator validity={validity} compact />
+        </div>
+      )}
 
       <section className="conflict-card-section">
         <h4>التعليل القانوني</h4>

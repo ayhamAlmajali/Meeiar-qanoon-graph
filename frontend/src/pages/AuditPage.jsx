@@ -56,6 +56,14 @@ function textValue(value) {
   return "";
 }
 
+function indexByArticleId(items) {
+  return new Map(items.flatMap((item) => {
+    const record = asRecord(item);
+    const id = record.article_id ?? record.id;
+    return id == null ? [] : [[String(id), record]];
+  }));
+}
+
 export default function AuditPage() {
   const { openArticle } = usePageActions();
   const [mode, setMode] = useState("contract");
@@ -169,10 +177,12 @@ export default function AuditPage() {
   ].find((value) => typeof value === "string" && value.trim());
   const sourceVerificationSummary = asRecord(result?.source_verification_summary);
   const sourceVerification = asArray(result?.source_verification);
+  const sourceVerificationByArticle = indexByArticleId(sourceVerification);
   const hasSourceVerification = Object.keys(sourceVerificationSummary).length > 0 ||
     Array.isArray(result?.source_verification);
   const effectiveDateSummary = asRecord(result?.effective_date_summary);
   const effectiveDateTracking = asArray(result?.effective_date_tracking);
+  const validityByArticle = indexByArticleId(effectiveDateTracking);
   const hasEffectiveDateTracking = Object.keys(effectiveDateSummary).length > 0 ||
     Array.isArray(result?.effective_date_tracking);
   const amendmentSummary = asRecord(result?.amendment_summary);
@@ -391,12 +401,19 @@ export default function AuditPage() {
                 </div>
                 {conflictAnalysis.length > 0 ? (
                   <div className="conflict-analysis-list">
-                    {conflictAnalysis.map((item, index) => (
-                      <ConflictAnalysisCard
-                        key={`${item?.evidence?.article_id || item?.article_id || "conflict"}-${index}`}
-                        item={item}
-                      />
-                    ))}
+                    {conflictAnalysis.map((item, index) => {
+                      const evidence = asRecord(item?.evidence);
+                      const articleId = evidence.article_id ?? item?.article_id;
+                      const lookupId = articleId == null ? "" : String(articleId);
+                      return (
+                        <ConflictAnalysisCard
+                          key={`${lookupId || "conflict"}-${index}`}
+                          item={item}
+                          sourceVerification={sourceVerificationByArticle.get(lookupId)}
+                          validity={validityByArticle.get(lookupId)}
+                        />
+                      );
+                    })}
                   </div>
                 ) : (
                   <ConflictAnalysisEmptyState message={conflictEmptyMessage} />

@@ -1,14 +1,16 @@
 const sourceVerificationMeta = {
-  VERIFIED_OFFICIAL: { label: "موثق رسمياً", tone: "success" },
-  PARTIAL_SOURCE: { label: "موثق جزئياً", tone: "warning" },
-  UNVERIFIED_SOURCE: { label: "غير موثق", tone: "danger" }
+  VERIFIED_OFFICIAL: { label: "مصدر رسمي موثّق", tone: "success" },
+  PARTIAL_SOURCE: { label: "مرجع محلي مطابق", tone: "warning" },
+  UNVERIFIED_SOURCE: { label: "غير موثّق رسمياً", tone: "neutral" }
 };
 
 const validityMeta = {
-  IN_FORCE: { label: "ساري ونافذ", tone: "success", icon: "check" },
-  NOT_YET_IN_FORCE: { label: "غير نافذ بعد", tone: "warning", icon: "calendar" },
+  IN_FORCE: { label: "ساري", tone: "success", icon: "check" },
+  AMENDED_IN_FORCE: { label: "ساري بصيغته المعدّلة", tone: "info", icon: "history" },
+  NOT_YET_IN_FORCE: { label: "لم يدخل حيّز النفاذ", tone: "warning", icon: "calendar" },
   REPEALED_OR_EXPIRED: { label: "ملغى / منتهي السريان", tone: "danger", icon: "alert" },
-  EFFECTIVE_DATE_UNSPECIFIED: { label: "تاريخ غير محدد", tone: "neutral", icon: "info" }
+  UNKNOWN: { label: "حالة السريان غير محددة", tone: "neutral", icon: "info" },
+  EFFECTIVE_DATE_UNSPECIFIED: { label: "حالة السريان غير محددة", tone: "neutral", icon: "info" }
 };
 
 const humanValidationMeta = {
@@ -25,15 +27,16 @@ export const humanValidationDecisions = [
 
 export const sourceVerificationSummaryCards = [
   { key: "verified_official", label: "مصادر موثقة رسمياً", tone: "success", icon: "shield" },
-  { key: "partial_source", label: "مصادر موثقة جزئياً", tone: "warning", icon: "alert" },
+  { key: "partial_source", label: "مراجع محلية مطابقة", tone: "warning", icon: "alert" },
   { key: "unverified_source", label: "مصادر غير موثقة", tone: "danger", icon: "close" }
 ];
 
 export const effectiveDateSummaryCards = [
   { key: "in_force", label: "ساري ونافذ", tone: "success", icon: "check" },
+  { key: "amended_in_force", label: "ساري بصيغته المعدّلة", tone: "info", icon: "history" },
   { key: "not_yet_in_force", label: "غير نافذ بعد", tone: "warning", icon: "calendar" },
   { key: "repealed_or_expired", label: "ملغى / منتهي السريان", tone: "danger", icon: "alert" },
-  { key: "unspecified", label: "تاريخ غير محدد", tone: "neutral", icon: "info" }
+  { key: "unspecified", label: "حالة السريان غير محددة", tone: "neutral", icon: "info" }
 ];
 
 export const amendmentSummaryCards = [
@@ -42,7 +45,7 @@ export const amendmentSummaryCards = [
 ];
 
 const unknownSourceVerification = { label: "حالة التوثيق غير متاحة", tone: "neutral" };
-const unknownValidity = { label: "حالة السريان غير متاحة", tone: "neutral", icon: "info" };
+const unknownValidity = { label: "حالة السريان غير محددة", tone: "neutral", icon: "info" };
 const unknownHumanValidation = { label: "حالة المراجعة غير محددة", tone: "neutral" };
 
 function normalizedKey(value) {
@@ -69,8 +72,13 @@ export function formatVerificationCount(value) {
   return new Intl.NumberFormat("ar").format(count);
 }
 
-export function getSourceVerificationMeta(value) {
-  return sourceVerificationMeta[normalizedKey(value)] || unknownSourceVerification;
+export function getSourceVerificationMeta(value, confidence) {
+  const status = normalizedKey(value);
+  const level = normalizedKey(confidence);
+  if (status === "VERIFIED_OFFICIAL" && level === "HIGH") return sourceVerificationMeta.VERIFIED_OFFICIAL;
+  if (status === "PARTIAL_SOURCE" && ["MEDIUM", "LOW"].includes(level)) return sourceVerificationMeta.PARTIAL_SOURCE;
+  if (status === "UNVERIFIED_SOURCE" && level === "NONE") return sourceVerificationMeta.UNVERIFIED_SOURCE;
+  return unknownSourceVerification;
 }
 
 export function getValidityMeta(value) {
