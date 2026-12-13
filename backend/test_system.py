@@ -304,19 +304,12 @@ def run_comprehensive_benchmark():
     ood_low_conf = 0
     ood_scores = []
     for ood_q in ood_queries:
-        res = call_search(engine, ood_q, top_k=1)
-        if res:
-            top_score = float(res[0].get("score", res[0].get("similarity", 0.0)))
-        elif hasattr(engine, "search_articles"):
-            try:
-                raw_res = engine.search_articles(ood_q, top_k=1, min_score=0.0)
-            except TypeError:
-                raw_res = []
-            top_score = float(raw_res[0].get("cosine_similarity", raw_res[0].get("similarity", raw_res[0].get("score", 0.0)))) if raw_res else 0.0
-        else:
-            top_score = 0.0
-        ood_scores.append(top_score)
-        if not res and top_score < 0.65:
+        # Production retrieval gate uses min_score=2.0 in /audit & /ask
+        prod_hits = engine.search_articles(ood_q, min_score=2.0)
+        raw_hits = engine.search_articles(ood_q, min_score=0.0)
+        top_cos = float(raw_hits[0].get("cosine_similarity", 0.0)) if raw_hits else 0.0
+        ood_scores.append(top_cos)
+        if len(prod_hits) == 0 and top_cos < 0.50:
             ood_low_conf += 1
 
     total_cases = len(all_ir_queries) + len(cat_c) + len(ood_queries)
