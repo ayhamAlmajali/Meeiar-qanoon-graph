@@ -2,6 +2,8 @@
   "evaluation_mode": "deterministic",
   "total_cases": 40,
   "expert_reviewed_cases": 0,
+  "expert_validated": false,
+  "validation_status": "UNVALIDATED_INTERNAL_BENCHMARK",
   "tp": 14,
   "fp": 0,
   "tn": 26,
@@ -16,6 +18,8 @@
     "dev": {
       "total_cases": 30,
       "expert_reviewed_cases": 0,
+      "expert_validated": false,
+      "validation_status": "UNVALIDATED_INTERNAL_BENCHMARK",
       "tp": 10,
       "fp": 0,
       "tn": 20,
@@ -30,6 +34,8 @@
     "held_out": {
       "total_cases": 10,
       "expert_reviewed_cases": 0,
+      "expert_validated": false,
+      "validation_status": "UNVALIDATED_INTERNAL_BENCHMARK",
       "tp": 4,
       "fp": 0,
       "tn": 6,

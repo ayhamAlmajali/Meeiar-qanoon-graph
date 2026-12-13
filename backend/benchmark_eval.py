@@ -70,7 +70,9 @@ def _summarize_results(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 
     return {
         "total_cases": n,
-        "expert_reviewed_cases": sum(1 for r in rows if r.get("expert_reviewed")),
+        "expert_reviewed_cases": (reviewed_n := sum(1 for r in rows if r.get("expert_reviewed"))),
+        "expert_validated": reviewed_n > 0,
+        "validation_status": "EXPERT_VALIDATED" if reviewed_n > 0 else "UNVALIDATED_INTERNAL_BENCHMARK",
         "tp": tp,
         "fp": fp,
         "tn": tn,
