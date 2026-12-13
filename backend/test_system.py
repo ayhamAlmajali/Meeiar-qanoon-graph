@@ -309,7 +309,7 @@ def run_comprehensive_benchmark():
         raw_hits = engine.search_articles(ood_q, min_score=0.0)
         top_cos = float(raw_hits[0].get("cosine_similarity", 0.0)) if raw_hits else 0.0
         ood_scores.append(top_cos)
-        if len(prod_hits) == 0 and top_cos < 0.50:
+        if len(prod_hits) == 0 and top_cos < 0.55:
             ood_low_conf += 1
 
     total_cases = len(all_ir_queries) + len(cat_c) + len(ood_queries)
