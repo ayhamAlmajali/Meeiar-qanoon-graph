@@ -20,13 +20,16 @@ def call_search(engine, query, top_k=5):
     sig = inspect.signature(engine.search_articles)
     params = list(sig.parameters.keys())
     if "top_k" in params:
-        return engine.search_articles(query, top_k=top_k)
-    if "k" in params:
-        return engine.search_articles(query, k=top_k)
-    if "limit" in params:
-        return engine.search_articles(query, limit=top_k)
-    res = engine.search_articles(query)
-    return res[:top_k] if isinstance(res, list) else res
+        res = engine.search_articles(query, top_k=top_k)
+    elif "k" in params:
+        res = engine.search_articles(query, k=top_k)
+    elif "limit" in params:
+        res = engine.search_articles(query, limit=top_k)
+    else:
+        res = engine.search_articles(query)
+    if not isinstance(res, list):
+        return []
+    return res[:top_k]
 
 
 def extract_flat_articles(raw_data):
@@ -238,7 +241,8 @@ def run_comprehensive_benchmark():
             tq = time.perf_counter()
             res = call_search(engine, q, top_k=5)
             lats.append((time.perf_counter() - tq) * 1000)
-            rids = [r.get("id") for r in res]
+            safe_res = res if isinstance(res, list) else []
+            rids = [r.get("id") for r in safe_res if isinstance(r, dict)]
             rank = next((i + 1 for i, rid in enumerate(rids) if rid in expected_ids), None)
             if rank is not None:
                 if rank == 1:
@@ -305,9 +309,13 @@ def run_comprehensive_benchmark():
     ood_scores = []
     for ood_q in ood_queries:
         # Production retrieval gate uses min_score=2.0 in /audit & /ask
-        prod_hits = engine.search_articles(ood_q, min_score=2.0)
-        raw_hits = engine.search_articles(ood_q, min_score=0.0)
-        top_cos = float(raw_hits[0].get("cosine_similarity", 0.0)) if raw_hits else 0.0
+        prod_hits = engine.search_articles(ood_q, min_score=2.0) or []
+        raw_hits = engine.search_articles(ood_q, min_score=0.0) or []
+        top_cos = (
+            float(raw_hits[0].get("cosine_similarity") or 0.0)
+            if raw_hits and isinstance(raw_hits[0], dict)
+            else 0.0
+        )
         ood_scores.append(top_cos)
         if len(prod_hits) == 0 and top_cos < 0.55:
             ood_low_conf += 1

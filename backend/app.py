@@ -455,7 +455,10 @@ def audit_clause_or_draft(payload: AuditRequest) -> dict[str, Any]:
         }
         _verifications = []
         for _c in _cands:
-            _v = verify_official_source(_c)
+            _fetch_official = os.getenv("MEEIAR_FETCH_OFFICIAL_SOURCES", "true").strip().lower() in {
+                "1", "true", "yes", "on"
+            }
+            _v = verify_official_source(_c, fetch_official=_fetch_official)
             _v["article_id"] = _c.get("id")
             _verifications.append(_v)
         _res["source_verification"] = _verifications

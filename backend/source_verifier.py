@@ -1,7 +1,10 @@
 import re
 import unicodedata
 from difflib import SequenceMatcher
+import os
+import time
 from typing import Any, Dict, List, Optional, Tuple
+from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urlparse
 from urllib.request import Request, urlopen
 
@@ -155,11 +158,50 @@ def _strip_html(raw_html: str) -> str:
     return re.sub(r"\s+", " ", cleaned).strip()
 
 
-def fetch_official_document_text(source_url: str, timeout: float = 5.0) -> Tuple[bool, str, str]:
-    """Fetch official document text from an allowlisted Jordanian legislative host."""
+_OFFICIAL_DOC_CACHE: Dict[str, Tuple[float, Tuple[bool, str, str]]] = {}
+_CACHE_TTL_SECONDS = float(os.getenv("MEEIAR_SOURCE_CACHE_TTL", "900"))
+_CACHE_MAX_ENTRIES = 256
+
+
+def clear_official_doc_cache() -> None:
+    """Clear in-memory official document fetch cache."""
+    _OFFICIAL_DOC_CACHE.clear()
+
+
+def _format_connection_error(exc: Exception) -> str:
+    if isinstance(exc, HTTPError):
+        return f"استجابة غير ناجحة من البوابة الرسمية (HTTP {exc.code}: {exc.reason})."
+    if isinstance(exc, TimeoutError):
+        return "انتهت مهلة الاتصال بالبوابة الرسمية أثناء جلب النص."
+    if isinstance(exc, URLError):
+        reason = getattr(exc, "reason", exc)
+        if isinstance(reason, TimeoutError):
+            return "انتهت مهلة الاتصال بالبوابة الرسمية أثناء جلب النص."
+        return f"تعذر الوصول إلى البوابة الرسمية ({reason})."
+    if isinstance(exc, (UnicodeDecodeError, OSError, ValueError)):
+        return f"تعذر قراءة أو معالجة استجابة البوابة الرسمية ({exc})."
+    return f"تعذر الاتصال بالبوابة الرسمية لجلب النص ({exc})."
+
+
+def fetch_official_document_text(
+    source_url: str,
+    timeout: float = 5.0,
+    use_cache: bool = True,
+) -> Tuple[bool, str, str]:
+    """Fetch official document text from an allowlisted Jordanian legislative host with TTL cache."""
     host = _normalize_host(source_url)
     if not _is_official_host(host) or not _has_document_path(source_url):
         return False, "", "الرابط لا ينتمي لبوابة تشريعية رسمية معتمدة أو يفتقر لمسار وثيقة."
+
+    now = time.monotonic()
+    if use_cache and _CACHE_TTL_SECONDS > 0:
+        cached = _OFFICIAL_DOC_CACHE.get(source_url)
+        if cached is not None:
+            expires_at, payload = cached
+            if expires_at > now:
+                return payload
+            _OFFICIAL_DOC_CACHE.pop(source_url, None)
+
     try:
         req = Request(
             source_url,
@@ -168,15 +210,25 @@ def fetch_official_document_text(source_url: str, timeout: float = 5.0) -> Tuple
         with urlopen(req, timeout=timeout) as resp:
             status = getattr(resp, "status", 200)
             if status != 200:
-                return False, "", f"فشل جلب الوثيقة الرسمية (HTTP {status})."
-            raw_bytes = resp.read(1_500_000)
-            decoded = raw_bytes.decode("utf-8", errors="replace")
-            plain = _strip_html(decoded)
-            if len(plain) < 40:
-                return False, "", "المحتوى المجلوب من الرابط الرسمي فارغ أو غير قابل للقراءة النصية."
-            return True, plain, ""
+                result = (False, "", f"فشل جلب الوثيقة الرسمية (HTTP {status}).")
+            else:
+                raw_bytes = resp.read(1_500_000)
+                decoded = raw_bytes.decode("utf-8", errors="replace")
+                plain = _strip_html(decoded)
+                if len(plain) < 40:
+                    result = (False, "", "المحتوى المجلوب من الرابط الرسمي فارغ أو غير قابل للقراءة النصية.")
+                else:
+                    result = (True, plain, "")
     except Exception as exc:
-        return False, "", f"تعذر الاتصال بالبوابة الرسمية لجلب النص: {exc}"
+        result = (False, "", _format_connection_error(exc))
+
+    if use_cache and _CACHE_TTL_SECONDS > 0:
+        if len(_OFFICIAL_DOC_CACHE) >= _CACHE_MAX_ENTRIES:
+            oldest_key = min(_OFFICIAL_DOC_CACHE.keys(), key=lambda k: _OFFICIAL_DOC_CACHE[k][0])
+            _OFFICIAL_DOC_CACHE.pop(oldest_key, None)
+        _OFFICIAL_DOC_CACHE[source_url] = (now + _CACHE_TTL_SECONDS, result)
+
+    return result
 
 
 def _compare_provision_against_official_text(
