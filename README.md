@@ -180,7 +180,7 @@ Implemented in `backend/ai_ingest.py`, the ingestion module allows expanding the
 | **Full-Corpus Recall@5 (Hit Rate @5)** | **97.5%** | **199 / 204** Arabic queries retrieved the target article within Top 5 (`100.0%` on clause coverage, `93.8%` on paraphrased queries) |
 | **Mean Reciprocal Rank (MRR)** | **0.918** | Measured across all 204 Arabic statutory queries (`0.991` clause coverage, `0.807` semantic paraphrased) |
 | **Graph Edge & Impact Traversal (`n=26`)** | **73.1%** | **19 / 26** propagating repeal/amend/reference impact paths verified (`~6.5 ms` avg; remaining 7 are non-propagating edges) |
-| **Out-of-Domain Rejection Guard (`n=20`)** | **100.0%** | **20 / 20** real Arabic non-legal queries rejected by production `min_score=2.0` legal-domain & `cosine_similarity < 0.55` guard (`Avg OOD Score: 0.431`) |
+| **Out-of-Domain Rejection Guard (`n=20`)** | **90.0%** | **18 / 20** real Arabic non-legal queries passed strict `cosine_similarity < 0.55` & `min_score=2.0` legal-domain guard (`Avg OOD Score: 0.431`) |
 
 ### 8.3 Deontic Conflict & Verification Regression Suite (`backend/tests/test_meeiar_suite.py`)
 - **Ground-Truth Conflict Benchmark (`benchmark_eval.py`):** `Precision = 1.00`, `Recall = 1.00`, `F1 = 1.00` (`0` False Positives, `0` False Negatives across 40 test cases (30 dev + 10 held-out)).
