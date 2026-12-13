@@ -526,6 +526,16 @@ class QanoonGraphEngine:
             tokens = [tok for tok in q_norm.split() if len(tok) > 1]
         scored: list[tuple[float, dict[str, Any]]] = []
 
+        legal_domain_markers = (
+            "قانون", "نظام", "ماده", "الماده", "تشريع", "تعليمات", "قرار", "لائحه",
+            "عمل", "عامل", "عمال", "عمالي", "اجر", "اجور", "حدث", "احداث", "عقد", "عقود",
+            "فصل", "اجازه", "اجازات", "سلامه", "مهنيه", "مفتش", "تفتيش", "تعويض", "مكافاه",
+            "نقابه", "نزاع", "تامين", "مخالفه", "عقوبه", "يعاقب", "حقوق", "التزام", "يلتزم",
+            "يجوز", "يحظر", "حسم", "اضافي", "مرن", "محكمه", "استحقاق", "انذار", "خدمه",
+            "امومه", "مراه", "داخلي", "تسويه", "توفيق", "ضمان", "حد ادني",
+        )
+        has_legal_marker = any(m in q_norm for m in legal_domain_markers)
+
         for art in self.articles:
             haystack = art.get("_norm_haystack") or normalize_text(" ".join([
                 art.get("legislation_title", ""),
@@ -538,7 +548,13 @@ class QanoonGraphEngine:
             if q_norm in haystack:
                 lexical_score += 4.0
 
-            semantic_score = sim_lookup.get(art["id"], 0.0) * 10.0
+            cos_sim = sim_lookup.get(art["id"], 0.0)
+            # Out-of-domain guard for production queries (min_score >= 1.5):
+            # Reject queries outside the legal domain unless semantic similarity >= 0.50.
+            if min_score >= 1.5 and not has_legal_marker and cos_sim < 0.50:
+                continue
+
+            semantic_score = cos_sim * 10.0
             total_score = lexical_score + semantic_score
             if total_score >= min_score:
                 scored.append((total_score, art))
