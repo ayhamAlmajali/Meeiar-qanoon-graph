@@ -175,10 +175,10 @@ Implemented in `backend/ai_ingest.py`, the ingestion module allows expanding the
 
 | Evaluation Category & Metric | Score | Details |
 | :--- | :--- | :--- |
-| **Full-Corpus Precision@1 (Hit Rate @1)** | **86.8%** | **177 / 204** queries ranked the exact target article #1 |
-| **Full-Corpus Recall@3 (Hit Rate @3)** | **98.0%** | **200 / 204** queries retrieved the target article within Top 3 |
-| **Full-Corpus Recall@5 (Hit Rate @5)** | **99.5%** | **203 / 204** queries retrieved the target article within Top 5 |
-| **Mean Reciprocal Rank (MRR)** | **0.921** | Measured across all 204 statutory test queries |
+| **Full-Corpus Precision@1 (Hit Rate @1)** | **87.3%** | **178 / 204** queries (80 semantic paraphrased + 124 full-corpus) ranked the target article #1 |
+| **Full-Corpus Recall@3 (Hit Rate @3)** | **96.1%** | **196 / 204** queries retrieved the target article within Top 3 (`100.0%` on clause coverage, `90.0%` on paraphrased queries) |
+| **Full-Corpus Recall@5 (Hit Rate @5)** | **97.5%** | **199 / 204** queries retrieved the target article within Top 5 (`100.0%` on clause coverage, `93.8%` on paraphrased queries) |
+| **Mean Reciprocal Rank (MRR)** | **0.914** | Measured across all 204 Arabic statutory queries (`0.983` clause coverage, `0.807` semantic paraphrased) |
 | **Graph Edge & Impact Traversal (`n=26`)** | **100.0%** | **26 / 26** repeal/amend/reference chains verified (`6.58 ms` avg) |
 | **Out-of-Domain Rejection Guard (`n=20`)** | **100.0%** | **20 / 20** unrelated queries properly bounded |
 
