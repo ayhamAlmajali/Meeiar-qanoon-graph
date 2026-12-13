@@ -130,6 +130,61 @@ def build_full_corpus_queries(articles, target_count=124):
     return queries[:target_count]
 
 
+def verify_impact_path_match(imp_res: dict, src_id: str, tgt_id: str, rel: str, max_depth: int = 3) -> bool:
+    propagating = {
+        "amends",
+        "repeals",
+        "contradicts",
+        "overlaps_with",
+        "possible_implicit_repeal",
+        "incoming_issued_under",
+    }
+    impacted = imp_res.get("impacted_nodes") or []
+    paths = imp_res.get("impact_paths") or []
+    if not any(isinstance(n, dict) and n.get("id") == tgt_id for n in impacted):
+        return False
+
+    expected_rel = rel if rel in propagating else None
+    src_tokens = {src_id}
+    root_obj = imp_res.get("root")
+    if isinstance(root_obj, dict):
+        for k in ("id", "label", "title", "article_number"):
+            if root_obj.get(k):
+                src_tokens.add(str(root_obj[k]).strip())
+
+    tgt_tokens = {tgt_id}
+    for n in impacted:
+        if isinstance(n, dict) and n.get("id") == tgt_id:
+            for k in ("id", "label", "title", "article_number"):
+                if n.get(k):
+                    tgt_tokens.add(str(n[k]).strip())
+
+    for path in paths:
+        if not isinstance(path, dict):
+            continue
+        depth = path.get("depth")
+        rtype = path.get("relation_type")
+        from_val = str(path.get("from") or "").strip()
+        to_val = str(path.get("to") or "").strip()
+
+        if not isinstance(depth, int) or depth < 1 or depth > max_depth:
+            continue
+        if rtype not in propagating:
+            continue
+        if expected_rel and rtype != expected_rel:
+            continue
+
+        has_target_endpoint = any(tok and tok in to_val for tok in tgt_tokens)
+        has_valid_direction = bool(from_val and to_val and from_val != to_val)
+        if depth == 1:
+            has_valid_direction = has_valid_direction and any(tok and tok in from_val for tok in src_tokens)
+
+        if has_target_endpoint and has_valid_direction:
+            return True
+
+    return False
+
+
 def build_conflict_audit_cases(articles, edges, target_count=26):
     """Category C: 26 conflict, repeal, and cross-reference verification cases."""
     art_map = {a.get("id"): a for a in articles if a.get("id")}
@@ -219,8 +274,7 @@ def run_comprehensive_benchmark():
         ti = time.perf_counter()
         imp_res = client.get(f"/graph/impact/{src_id}").json()
         impact_lats.append((time.perf_counter() - ti) * 1000)
-        imp_str = json.dumps(imp_res, ensure_ascii=False)
-        if tgt_id in imp_str or len(imp_str) > 30:
+        if verify_impact_path_match(imp_res, src_id=src_id, tgt_id=tgt_id, rel=rel, max_depth=3):
             impact_hits += 1
 
     # Category D: 20 Out-of-Domain / Negative Rejection Cases
