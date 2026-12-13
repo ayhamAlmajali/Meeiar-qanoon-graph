@@ -110,23 +110,54 @@ def test_four_validation_pillars_and_human_signoff_endpoint():
     )
     assert unauth_res.status_code == 401
 
-    res = client.post(
-        "/audit/validate",
-        json={
-            "audit_id": "aud_test_session_01",
-            "reviewer_token": "MEEIAR-LEGAL-AUTH-2026",
-            "validation_status": "APPROVED_BY_LEGAL",
-            "reviewer_name": "\u0645\u0633\u062a\u0634\u0627\u0631 \u0642\u0627\u0646\u0648\u0646\u064a",
-            "reviewer_role": "\u0645\u062f\u0642\u0642 \u062a\u0634\u0631\u064a\u0639\u064a",
-            "notes_ar": "\u0627\u0639\u062a\u0645\u0627\u062f \u0646\u0647\u0627\u0626\u064a",
-        },
-    )
-    assert res.status_code == 200, f"Unexpected status {res.status_code}: {res.text}"
-    body = res.json()
-    val_block = body.get("human_validation") or body.get("legal_validation") or body
-    assert val_block["validation_status"] == "APPROVED_BY_LEGAL"
-    assert val_block["audit_id"] == "aud_test_session_01"
-    assert len(val_block["audit_trail"]) >= 1
+    import os
+
+    prev_tokens = os.environ.get("MEEIAR_REVIEWER_TOKENS")
+    prev_single = os.environ.get("MEEIAR_LEGAL_REVIEWER_TOKEN")
+    os.environ.pop("MEEIAR_REVIEWER_TOKENS", None)
+    os.environ.pop("MEEIAR_LEGAL_REVIEWER_TOKEN", None)
+    try:
+        unconfigured_res = client.post(
+            "/audit/validate",
+            json={
+                "audit_id": "aud_test_session_01",
+                "reviewer_token": "supplied-without-server-config",
+                "validation_status": "APPROVED_BY_LEGAL",
+                "reviewer_name": "\u0645\u0633\u062a\u0634\u0627\u0631 \u0642\u0627\u0646\u0648\u0646\u064a",
+                "reviewer_role": "\u062f\u0648\u0631 \u0645\u062d\u0627\u0648\u0644 \u062a\u063a\u064a\u064a\u0631\u0647 \u0645\u0646 \u0627\u0644\u0639\u0645\u064a\u0644",
+                "notes_ar": "\u0645\u062d\u0627\u0648\u0644\u0629 \u0628\u062f\u0648\u0646 \u0625\u0639\u062f\u0627\u062f \u0645\u0631\u0627\u062c\u0639\u064a\u0646",
+            },
+        )
+        assert unconfigured_res.status_code == 401
+
+        os.environ["MEEIAR_REVIEWER_TOKENS"] = "test-secret-token-99:rev_01:\u0645\u0633\u062a\u0634\u0627\u0631 \u0642\u0627\u0646\u0648\u0646\u064a:\u0645\u0633\u062a\u0634\u0627\u0631 \u0642\u0627\u0646\u0648\u0646\u064a"
+        res = client.post(
+            "/audit/validate",
+            json={
+                "audit_id": "aud_test_session_01",
+                "reviewer_token": "test-secret-token-99",
+                "validation_status": "APPROVED_BY_LEGAL",
+                "reviewer_name": "\u0645\u0633\u062a\u0634\u0627\u0631 \u0642\u0627\u0646\u0648\u0646\u064a",
+                "reviewer_role": "\u062f\u0648\u0631 \u0645\u062d\u0627\u0648\u0644 \u062a\u063a\u064a\u064a\u0631\u0647 \u0645\u0646 \u0627\u0644\u0639\u0645\u064a\u0644",
+                "notes_ar": "\u0627\u0639\u062a\u0645\u0627\u062f \u0646\u0647\u0627\u0626\u064a",
+            },
+        )
+        assert res.status_code == 200, f"Unexpected status {res.status_code}: {res.text}"
+        body = res.json()
+        val_block = body.get("human_validation") or body.get("legal_validation") or body
+        assert val_block["validation_status"] == "APPROVED_BY_LEGAL"
+        assert val_block["reviewer_role"] == "\u0645\u0633\u062a\u0634\u0627\u0631 \u0642\u0627\u0646\u0648\u0646\u064a"
+        assert val_block["audit_id"] == "aud_test_session_01"
+        assert len(val_block["audit_trail"]) >= 1
+    finally:
+        if prev_tokens is not None:
+            os.environ["MEEIAR_REVIEWER_TOKENS"] = prev_tokens
+        else:
+            os.environ.pop("MEEIAR_REVIEWER_TOKENS", None)
+        if prev_single is not None:
+            os.environ["MEEIAR_LEGAL_REVIEWER_TOKEN"] = prev_single
+        else:
+            os.environ.pop("MEEIAR_LEGAL_REVIEWER_TOKEN", None)
 
 
 def test_what_happens_if_impact_simulator_and_deduplication():

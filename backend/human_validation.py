@@ -188,30 +188,15 @@ def authenticate_reviewer(
                     {
                         "reviewer_id": identity["reviewer_id"],
                         "reviewer_name": final_name,
-                        "reviewer_role": (requested_role or "").strip() or identity["reviewer_role"],
+                        "reviewer_role": identity["reviewer_role"],
                         "authenticated": True,
                     },
                     "",
                 )
         return False, None, "??? ?????? ??????? ??? ????."
 
-    # Fallback dev/local token when explicit env tokens are not configured
-    dev_token = os.environ.get("MEEIAR_DEV_REVIEWER_TOKEN", "MEEIAR-LEGAL-AUTH-2026")
-    if token and hmac.compare_digest(token, dev_token):
-        clean_name = (requested_name or "").strip()
-        if len(clean_name) < 2:
-            return False, None, "??? ??????? ????? ??? ????????."
-        rev_id = f"rev_{hashlib.sha256(clean_name.encode('utf-8')).hexdigest()[:10]}"
-        return (
-            True,
-            {
-                "reviewer_id": rev_id,
-                "reviewer_name": clean_name,
-                "reviewer_role": (requested_role or "").strip() or "\u0645\u0633\u062a\u0634\u0627\u0631 \u0642\u0627\u0646\u0648\u0646\u064a",
-                "authenticated": True,
-            },
-            "",
-        )
+    if not configured:
+        return False, None, "\u0644\u0645 \u064a\u062a\u0645 \u0636\u0628\u0637 \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0645\u0631\u0627\u062c\u0639\u064a\u0646 \u0627\u0644\u0645\u0639\u062a\u0645\u062f\u064a\u0646 \u0639\u0644\u0649 \u0627\u0644\u062e\u0627\u062f\u0645."
 
     if require_for_approval:
         return False, None, "????? ???????? ???????? (APPROVED_BY_LEGAL) ?????? ????? ????? (reviewer_token)."
