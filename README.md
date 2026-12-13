@@ -340,7 +340,7 @@ Open `http://localhost:5173` in your browser to explore **Ma'yar**.
 - **Expanded Conflict & Classification Benchmark (`backend/benchmark_dataset.json` & `backend/benchmark_report.json`):** **40 deterministic cases** (**30 `dev` cases** `BM-01`–`BM-30` + **10 `held_out` cases** `BM-HO-01`–`BM-HO-10`) covering actual legal conflicts (`ACTUAL_LEGAL_CONFLICT`), overlapping provisions (`OVERLAPPING_PROVISION`), and non-conflicting similarity (`SEMANTIC_SIMILARITY_ONLY`), with full legal reference, source document, and Arabic rationale metadata:
   - **Expert-Reviewed Cases:** `0 / 40` (pending formal legal expert sign-off; results reflect internal deterministic evaluation rather than certified legal validation).
   - **Evaluation Mode:** `deterministic` (offline rule-based deontic, numeric, and lex-specialis evaluator; LLM mode is supported separately when API keys are configured).
-  - **Metrics:** `Precision = 1.0`, `Recall = 1.0`, `F1 Score = 1.0`, `Conflict Detection Accuracy = 1.0`, `Top Classification Accuracy = 0.9` (`0` False Positives, `0` False Negatives).
+  - **Metrics:** `Precision = 1.0`, `Recall = 1.0`, `F1 Score = 1.0`, `Conflict Detection Accuracy = 1.0`, `Top Classification Accuracy = 0.75` (`30/40`; `0` False Positives, `0` False Negatives — remaining `10` cases are `SEMANTIC_SIMILARITY_ONLY` baselines where `8` out-of-scope administrative clauses correctly return empty retrieval `NONE` and `2` surface lexical overlap as `OVERLAPPING_PROVISION`).
 - **Recent Engine & API Hardening:**
   - Expanded deontic modality detection (`conflict_analyzer.py`) to capture passive/active permission forms (`يُسمح` / `يجوز`) and threshold overruns against mandatory rules.
   - Fixed session registration parameter binding in `/audit` (`backend/app.py`) to eliminate production `HTTP 500` responses and verified end-to-end local production serving (`FastAPI` + `Vite` production preview).
@@ -348,6 +348,6 @@ Open `http://localhost:5173` in your browser to explore **Ma'yar**.
 ## Author
 
 **Ayham Al-Majali**
-B.Sc. in Data Science & Artificial Intelligence ? Mutah University
+B.Sc. in Data Science & Artificial Intelligence — Mutah University
 - GitHub: [@ayhamAlmajali](https://github.com/ayhamAlmajali)
 - LinkedIn: [Ayham Al-Majali](https://www.linkedin.com/in/ayham-almajali/)
