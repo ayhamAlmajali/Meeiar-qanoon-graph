@@ -14,13 +14,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
           cache: 'pip'
           cache-dependency-path: backend/requirements.txt
       - name: Install backend dependencies
         run: pip install -r backend/requirements.txt
       - name: Run 250-case IR, Graph & OOD System Suite
-        run: python backend/test_system.py
+        run: python -m pytest backend/tests -v && python backend/test_system.py
       - name: Run 40-case Deterministic Conflict Benchmark
         run: python backend/benchmark_eval.py --mode deterministic
 

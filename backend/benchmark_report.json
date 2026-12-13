@@ -11,7 +11,7 @@
   "f1_score": 1.0,
   "conflict_detection_accuracy": 1.0,
   "top_classification_accuracy": 0.75,
-  "source_reference_accuracy": 0.55,
+  "source_reference_accuracy": 0.525,
   "splits": {
     "dev": {
       "total_cases": 30,
@@ -25,7 +25,7 @@
       "f1_score": 1.0,
       "conflict_detection_accuracy": 1.0,
       "top_classification_accuracy": 0.7333,
-      "source_reference_accuracy": 0.4333
+      "source_reference_accuracy": 0.4
     },
     "held_out": {
       "total_cases": 10,
@@ -52,7 +52,7 @@
       "outcome": "TP",
       "expected_conflict": true,
       "predicted_conflict": true,
-      "actual_conflict_count": 3,
+      "actual_conflict_count": 2,
       "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
       "predicted_top_classification": "ACTUAL_LEGAL_CONFLICT",
       "top_matched_article": "law_2019_art_74",
@@ -82,7 +82,7 @@
       "outcome": "TP",
       "expected_conflict": true,
       "predicted_conflict": true,
-      "actual_conflict_count": 4,
+      "actual_conflict_count": 2,
       "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
       "predicted_top_classification": "ACTUAL_LEGAL_CONFLICT",
       "top_matched_article": "law_2019_art_75",
@@ -100,7 +100,7 @@
       "actual_conflict_count": 1,
       "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
       "predicted_top_classification": "ACTUAL_LEGAL_CONFLICT",
-      "top_matched_article": "law_8_1996_art_27",
+      "top_matched_article": "law_2019_art_12",
       "expected_legal_reference": "نظام العمل المرن رقم (44) لسنة 2024 - المادة 9",
       "source_matched": false,
       "expert_reviewed": false
@@ -280,7 +280,7 @@
       "actual_conflict_count": 2,
       "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
       "predicted_top_classification": "ACTUAL_LEGAL_CONFLICT",
-      "top_matched_article": "labor_1996_a56",
+      "top_matched_article": "law_8_1996_art_59",
       "expected_legal_reference": "قانون العمل الأردني - المادتان 56 و59",
       "source_matched": true,
       "expert_reviewed": false
@@ -292,7 +292,7 @@
       "outcome": "TP",
       "expected_conflict": true,
       "predicted_conflict": true,
-      "actual_conflict_count": 10,
+      "actual_conflict_count": 8,
       "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
       "predicted_top_classification": "ACTUAL_LEGAL_CONFLICT",
       "top_matched_article": "regulation_44_2024_art_9",
@@ -325,9 +325,9 @@
       "actual_conflict_count": 0,
       "expected_top_classification": "OVERLAPPING_PROVISION",
       "predicted_top_classification": "OVERLAPPING_PROVISION",
-      "top_matched_article": "law_2019_art_73",
+      "top_matched_article": "cur_21e1a002_10_11",
       "expected_legal_reference": "قانون العمل الأردني - المادة 73 (Lex Specialis)",
-      "source_matched": true,
+      "source_matched": false,
       "expert_reviewed": false
     },
     {
@@ -457,7 +457,7 @@
       "outcome": "TP",
       "expected_conflict": true,
       "predicted_conflict": true,
-      "actual_conflict_count": 4,
+      "actual_conflict_count": 1,
       "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
       "predicted_top_classification": "ACTUAL_LEGAL_CONFLICT",
       "top_matched_article": "law_2019_art_74",
@@ -520,7 +520,7 @@
       "actual_conflict_count": 0,
       "expected_top_classification": "OVERLAPPING_PROVISION",
       "predicted_top_classification": "OVERLAPPING_PROVISION",
-      "top_matched_article": "cur_21e1a002_54_57",
+      "top_matched_article": "cur_21e1a002_137_137",
       "expected_legal_reference": "قانون العمل الأردني - المادة (46)",
       "source_matched": false,
       "expert_reviewed": false

@@ -170,10 +170,31 @@ def classify_legal_relationship(
 
     numeric_mismatch = bool(unit_discrepancies) and len(shared_terms) >= 2
     explicit_abrogation = "ABROGATION" in draft_mods
-    is_lex_specialis = draft_meta["has_exception_clause"] or exist_meta["has_exception_clause"]
+
+    # Check lex specialis only in the relevant matched sentence rather than across an entire multi-paragraph article
+    relevant_exist_sent = normalize_ar(extract_relevant_clause(existing_text, shared_terms, max_len=400))
+    local_exist_exception = any(normalize_ar(p) in relevant_exist_sent for p in LEX_SPECIALIS_PHRASES)
+    is_lex_specialis = draft_meta["has_exception_clause"] or local_exist_exception
+
+    # General Legal Rule A: Condition-Negation Clash (existing text permits with mandatory condition, draft permits without that condition)
+    exist_has_condition = any(k in norm_exist for k in ("بشرط", "شريطة", "بموافقة", "بموافقته", "لا يقل عن", "بعد الحصول على"))
+    draft_negates_condition = any(k in norm_draft for k in ("دون موافقة", "دون موافقته", "بدون موافقة", "دون صرف", "دون اجر", "بدون اجر", "بغير موافقة", "بلا مقابل"))
+    condition_negation_clash = ("PERMISSION" in draft_mods) and exist_has_condition and draft_negates_condition and len(shared_terms) >= 2
+
+    # General Legal Rule B: Rights-Deprivation Clash (draft permits depriving/reducing statutory minimum rights/wages/leaves)
+    draft_deprives_rights = ("PERMISSION" in draft_mods) and any(
+        k in norm_draft for k in ("حرمان", "حرمانه", "تخفيض اجر", "عن الحد الادنى", "اسقاط حق", "التنازل عن حقوق")
+    )
+    exist_protects_rights = ("PROHIBITION" in exist_mods) and any(
+        k in norm_exist for k in ("المساس", "الحد الادنى", "الحقوق", "حقوق", "اجر", "اجور")
+    )
+    rights_deprivation_clash = draft_deprives_rights and exist_protects_rights and len(shared_terms) >= 2
 
     topic_clash = polarity_clash and exceeds_limit and len(shared_terms) >= 1 and ("PROHIBITION" in exist_mods or "PROHIBITION" in draft_mods)
-    if ((polarity_clash or numeric_mismatch or explicit_abrogation) and len(shared_terms) >= 2 and not is_lex_specialis) or (topic_clash and not is_lex_specialis):
+    if (
+        ((polarity_clash or numeric_mismatch or explicit_abrogation or condition_negation_clash or rights_deprivation_clash) and len(shared_terms) >= 2 and not is_lex_specialis)
+        or (topic_clash and not is_lex_specialis)
+    ):
         category = "ACTUAL_LEGAL_CONFLICT"
         severity = "HIGH"
         reasons = []
@@ -194,6 +215,10 @@ def classify_legal_relationship(
             )
         if explicit_abrogation:
             reasons.append("\u064a\u062a\u0636\u0645\u0646 \u0627\u0644\u0646\u0635 \u0627\u0644\u0645\u0642\u062a\u0631\u062d \u0635\u064a\u0627\u063a\u0629 \u0625\u0644\u063a\u0627\u0621 \u0623\u0648 \u062a\u0639\u0637\u064a\u0644 \u0635\u0631\u064a\u062d \u0644\u0623\u062d\u0643\u0627\u0645 \u0646\u0627\u0641\u0630\u0629.")
+        if condition_negation_clash:
+            reasons.append("نفي الشرط القانوني المقيد للإباحة (Condition-Negation Clash): النص النافذ يعلّق الإباحة على شرط إلزامي بينما النص المقترح يجيز الفعل مع إسقاط ذلك الشرط.")
+        if rights_deprivation_clash:
+            reasons.append("تعارض انتقاص الحقوق والضمانات الإلزامية: النص المقترح يجيز الحرمان أو النزول عن الحد الأدنى المقرر قانوناً بينما يحظر النص النافذ المساس بتلك الحقوق.")
         explanation = " ".join(reasons)
     elif len(shared_terms) >= 3 or (len(shared_terms) >= 2 and similarity_score >= 0.55):
         category = "OVERLAPPING_PROVISION"
@@ -263,3 +288,17 @@ def analyze_draft_against_candidates(draft_text: str, candidates: List[Dict[str,
         results.append(classify_legal_relationship(draft_text, cand, sim))
     results.sort(key=lambda x: (priority.get(x["classification"], 9), -x["semantic_similarity"]))
     return results
+
+
+def run_deterministic_audit_pipeline(eng: Any, clause_text: str, limit: int = 8) -> List[Dict[str, Any]]:
+    """Shared deterministic retrieval + conflict classification pipeline used by both /audit and benchmark_eval."""
+    clean_q = (clause_text or "").strip()
+    if not clean_q:
+        return []
+    candidates = eng.search_articles(clean_q, min_score=2.0)[:limit]
+    for cand in candidates:
+        if not cand.get("similarity") and hasattr(eng, "compute_cosine_similarity"):
+            cand["similarity"] = round(float(eng.compute_cosine_similarity(clean_q, cand)), 4)
+        elif cand.get("cosine_similarity") and not cand.get("similarity"):
+            cand["similarity"] = round(float(cand["cosine_similarity"]), 4)
+    return analyze_draft_against_candidates(clean_q, candidates)

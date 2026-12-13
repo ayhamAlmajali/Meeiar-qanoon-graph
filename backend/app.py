@@ -17,7 +17,7 @@ from ai_ingest import (
     ingest_document,
     rebuild_all_embeddings,
 )
-from conflict_analyzer import analyze_draft_against_candidates
+from conflict_analyzer import analyze_draft_against_candidates, run_deterministic_audit_pipeline
 from source_verifier import verify_official_source
 from effective_date_tracker import track_effective_date
 from amendment_history import extract_amendment_history
@@ -446,20 +446,7 @@ def audit_clause_or_draft(payload: AuditRequest) -> dict[str, Any]:
         _draft_q = (getattr(payload, "clause_text", None) or "").strip()
         _eng = get_engine()
         _cands = _eng.search_articles(_draft_q, min_score=2.0)[:8]
-        _sim_map = {
-            r.get("id"): r.get("cosine_similarity") or r.get("similarity") or 0.0
-            for r in (_res.get("referenced_articles") or [])
-            if isinstance(r, dict)
-        }
-        for _c in _cands:
-            _cid = _c.get("id")
-            if _cid in _sim_map and _sim_map[_cid]:
-                _c["similarity"] = _sim_map[_cid]
-            elif hasattr(_eng, "compute_cosine_similarity"):
-                _c["similarity"] = round(float(_eng.compute_cosine_similarity(_draft_q, _c)), 4)
-            elif _c.get("cosine_similarity"):
-                _c["similarity"] = round(float(_c["cosine_similarity"]), 4)
-        _analyzed = analyze_draft_against_candidates(_draft_q, _cands)
+        _analyzed = run_deterministic_audit_pipeline(_eng, _draft_q, limit=8)
         _res["conflict_analysis"] = _analyzed
         _res["conflict_summary"] = {
             "actual_conflicts": sum(1 for x in _analyzed if x["classification"] == "ACTUAL_LEGAL_CONFLICT"),

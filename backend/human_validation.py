@@ -177,12 +177,12 @@ def authenticate_reviewer(
 
     if configured:
         if not token:
-            return False, None, "??? ?????? ??????? ????? ?????? ?? ?????? ?????????."
+            return False, None, "رمز المراجع القانوني مطلوب لإتمام هذا الإجراء."
         for secret, identity in configured.items():
             if hmac.compare_digest(token, secret):
                 final_name = identity["reviewer_name"]
                 if requested_name.strip() and requested_name.strip() != final_name:
-                    return False, None, "??? ??????? ?? ????? ???? ??? ???????? ???????."
+                    return False, None, "اسم المراجع لا يطابق الاسم المسجل للرمز المعتمد."
                 return (
                     True,
                     {
@@ -193,15 +193,15 @@ def authenticate_reviewer(
                     },
                     "",
                 )
-        return False, None, "??? ?????? ??????? ??? ????."
+        return False, None, "رمز المراجع القانوني غير صالح."
 
     if not configured:
         return False, None, "\u0644\u0645 \u064a\u062a\u0645 \u0636\u0628\u0637 \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0645\u0631\u0627\u062c\u0639\u064a\u0646 \u0627\u0644\u0645\u0639\u062a\u0645\u062f\u064a\u0646 \u0639\u0644\u0649 \u0627\u0644\u062e\u0627\u062f\u0645."
 
     if require_for_approval:
-        return False, None, "????? ???????? ???????? (APPROVED_BY_LEGAL) ?????? ????? ????? (reviewer_token)."
+        return False, None, "اعتماد الصياغة قانونياً (APPROVED_BY_LEGAL) يتطلب توثيق المراجع (reviewer_token)."
 
-    return False, None, "?? ??? ????? ??? ?????? ???? ???????."
+    return False, None, "لم يتم التحقق من هوية المراجع."
 
 
 def get_audit_validation_trail(

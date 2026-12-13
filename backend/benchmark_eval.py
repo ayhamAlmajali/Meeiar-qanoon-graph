@@ -85,23 +85,8 @@ def _summarize_results(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 def _run_deterministic_case(eng: Any, clause_text: str) -> List[Dict[str, Any]]:
-    seen_ids = set()
-    candidates = []
-    for c in eng.search_articles(clause_text)[:10]:
-        cid = c.get("id")
-        if cid not in seen_ids:
-            seen_ids.add(cid)
-            candidates.append(c)
-    for kw in ("حسم", "الحدث", "الاجر", "أجر", "الليلي", "الخطرة", "ساعات", "إضافية", "اضافية", "الاضافي", "الإضافي"):
-        if kw in clause_text:
-            q_kw = "ساعات العمل العادية" if kw in ("ساعات", "إضافية", "اضافية") else kw
-            for c in eng.search_articles(q_kw)[:10]:
-                cid = c.get("id")
-                if cid not in seen_ids:
-                    seen_ids.add(cid)
-                    candidates.append(c)
-    enriched = [enrich_article_with_source(c) for c in candidates[:25]]
-    return analyze_draft_against_candidates(clause_text, enriched)
+    from conflict_analyzer import run_deterministic_audit_pipeline
+    return run_deterministic_audit_pipeline(eng, clause_text, limit=8)
 
 
 def _run_api_case(client: Any, clause_text: str, idx: int) -> List[Dict[str, Any]]:

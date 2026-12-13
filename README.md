@@ -9,7 +9,7 @@
 [![React](https://img.shields.io/badge/Frontend-React_19_+_Vite-61DAFB?style=flat-square&logo=react)](https://react.dev/)
 [![Cytoscape.js](https://img.shields.io/badge/Graph-Cytoscape.js-F7B93E?style=flat-square)](https://js.cytoscape.org/)
 [![Groq AI](https://img.shields.io/badge/AI-Groq_LLM_+_384D_Embeddings-F55036?style=flat-square)](https://groq.com/)
-[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=flat-square&logo=python)](https://www.python.org/)
 
 </div>
 
@@ -53,7 +53,7 @@ Ma'yar is architected around **four core legal intelligence pillars**:
 
 ### Four Mandatory Legal Verification Safeguards
 Every audit response enforces four verifiable legal trust layers (`backend/`):
-- **Official Source Verification (`source_verifier.py`):** Verifies provenance against official Jordanian legislative sources (`VERIFIED_OFFICIAL`).
+- **Official Source Verification (`source_verifier.py`):** Verifies provenance against official Jordanian portals (`VERIFIED_OFFICIAL` when a direct `lob.gov.jo` / `pm.gov.jo` / `moj.gov.jo` URL is attached; all 204 currently indexed local corpus articles evaluate transparently as `PARTIAL_SOURCE` until direct gazette URLs are linked).
 - **Effective Date & Enforceability Tracking (`effective_date_tracker.py`):** Evaluates temporal validity (`IN_FORCE`, `REPEALED`, `PENDING`) and enforceability.
 - **Amendment History Reconstruction (`amendment_history.py`):** Reconstructs chronological modifications and superseding instruments.
 - **Human-in-the-Loop Legal Sign-Off (`human_validation.py`):** Enables formal legal reviewer approval/rejection (`POST /audit/validate`) before legislative adoption.
@@ -282,7 +282,7 @@ Meeiar-qanoon-graph/
 ## 11. Local Setup, Environment Variables & Testing
 
 ### Prerequisites
-- **Python 3.11+**
+- **Python 3.12+**
 - **Node.js 18+** and **npm**
 - A **Groq LLM API Key** (for `/ask`, `/audit`, `/impact/simulate`, and `/ingest/*` synthesis)
 
@@ -340,7 +340,7 @@ Open `http://localhost:5173` in your browser to explore **Ma'yar**.
 - **Expanded Conflict & Classification Benchmark (`backend/benchmark_dataset.json` & `backend/benchmark_report.json`):** **40 deterministic cases** (**30 `dev` cases** `BM-01`–`BM-30` + **10 `held_out` cases** `BM-HO-01`–`BM-HO-10`) covering actual legal conflicts (`ACTUAL_LEGAL_CONFLICT`), overlapping provisions (`OVERLAPPING_PROVISION`), and non-conflicting similarity (`SEMANTIC_SIMILARITY_ONLY`), with full legal reference, source document, and Arabic rationale metadata:
   - **Expert-Reviewed Cases:** `0 / 40` (pending formal legal expert sign-off; results reflect internal deterministic evaluation rather than certified legal validation).
   - **Evaluation Mode:** `deterministic` (offline rule-based deontic, numeric, and lex-specialis evaluator; LLM mode is supported separately when API keys are configured).
-  - **Metrics:** `Precision = 1.0`, `Recall = 1.0`, `F1 Score = 1.0`, `Conflict Detection Accuracy = 1.0`, `Top Classification Accuracy = 0.75` (`30/40`; `0` False Positives, `0` False Negatives — remaining `10` cases are `SEMANTIC_SIMILARITY_ONLY` baselines where `8` out-of-scope administrative clauses correctly return empty retrieval `NONE` and `2` surface lexical overlap as `OVERLAPPING_PROVISION`).
+  - **Metrics:** `Precision = 1.0`, `Recall = 1.0`, `F1 Score = 1.0`, `Conflict Detection Accuracy = 1.0`, `Top Classification Accuracy = 0.75` (`30/40`; `0` False Positives, `0` False Negatives — remaining `10` cases are `SEMANTIC_SIMILARITY_ONLY` baselines where `7` out-of-scope administrative clauses return empty retrieval `NONE` and `3` surface lexical overlap as `OVERLAPPING_PROVISION`), and `Legal Reference Match = 52.5%` (`21/40`).
 - **Recent Engine & API Hardening:**
   - Expanded deontic modality detection (`conflict_analyzer.py`) to capture passive/active permission forms (`يُسمح` / `يجوز`) and threshold overruns against mandatory rules.
   - Fixed session registration parameter binding in `/audit` (`backend/app.py`) to eliminate production `HTTP 500` responses and verified end-to-end local production serving (`FastAPI` + `Vite` production preview).
