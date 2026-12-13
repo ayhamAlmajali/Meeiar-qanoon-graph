@@ -242,3 +242,46 @@ def test_strict_official_source_content_verification():
     assert res_verified["verification_status"] == "VERIFIED_OFFICIAL"
     assert res_verified["verification_checks"]["content_match"] is True
     assert res_verified["content_similarity"] >= 0.85
+
+
+def test_amendment_recorded_vs_effective_verified_vs_current_text():
+    from datetime import date
+    from effective_date_tracker import track_effective_date
+
+    ref = date(2026, 12, 13)
+
+    # 1. Amendment recorded without effective date must NOT be treated as verified in force
+    unverified_amend = track_effective_date(
+        {
+            "id": "art_1",
+            "article_number": "10",
+            "legislation_title": "قانون العمل رقم (8) لسنة 1996",
+            "status": "ساري",
+            "amended_by": "قانون معدل رقم (14) لسنة 2023",
+        },
+        reference_date=ref,
+    )
+    assert unverified_amend["amendment_recorded"] is True
+    assert unverified_amend["amendment_effective_verified"] is False
+    assert unverified_amend["current_text_verified"] is False
+    assert unverified_amend["is_enforceable"] is False
+    assert unverified_amend["validity_state"] == "AMENDMENT_EFFECTIVE_DATE_UNVERIFIED"
+
+    # 2. Amendment with verified effective date <= reference_date promotes to AMENDED_IN_FORCE
+    verified_amend = track_effective_date(
+        {
+            "id": "art_1",
+            "article_number": "10",
+            "legislation_title": "قانون العمل رقم (8) لسنة 1996",
+            "status": "ساري",
+            "amended_by": "قانون معدل رقم (14) لسنة 2023",
+            "amendment_effective_date": "2024-01-01",
+            "consolidated_text": "نص معدل معتمد",
+        },
+        reference_date=ref,
+    )
+    assert verified_amend["amendment_recorded"] is True
+    assert verified_amend["amendment_effective_verified"] is True
+    assert verified_amend["current_text_verified"] is True
+    assert verified_amend["is_enforceable"] is True
+    assert verified_amend["validity_state"] == "AMENDED_IN_FORCE"

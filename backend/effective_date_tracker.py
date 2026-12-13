@@ -138,49 +138,94 @@ def track_effective_date(
             if mod_dt and (latest_amend_dt is None or mod_dt > latest_amend_dt):
                 latest_amend_dt = mod_dt
 
-    if amended_by and normalized_status == "active":
+    explicit_amend_dt = (
+        latest_amend_dt
+        or _parse_iso_date(article.get("amendment_effective_date"))
+        or _parse_iso_date(article.get("amended_effective_date"))
+    )
+    amendment_recorded = bool(
+        latest_amend_ref
+        or normalized_status == "amended"
+        or explicit_amend_dt is not None
+    )
+    if amendment_recorded and normalized_status == "active":
         normalized_status = "amended"
 
-    is_amended = normalized_status == "amended"
+    is_amended = amendment_recorded or (normalized_status == "amended")
+    effective_amend_dt = explicit_amend_dt or (eff_dt if is_amended and eff_dt else None)
+    amendment_effective_verified = bool(
+        is_amended and effective_amend_dt is not None and effective_amend_dt <= ref_dt
+    )
+    has_verified_current_text = bool(article.get("consolidated_text") or article.get("current_text_verified"))
 
     if normalized_status == "repealed" or repealed_by_linked:
         validity_state = "REPEALED_OR_EXPIRED"
         is_enforceable = False
+        current_text_verified = False
+        current_text_basis = "REPEALED"
         by_txt = f" بموجب ({latest_amend_ref})" if latest_amend_ref else ""
         warning_ar = f"تنبيه: هذه المادة ملغاة{by_txt} وليست سارية في الحالة الراهنة."
     elif eff_dt and eff_dt > ref_dt:
         validity_state = "NOT_YET_IN_FORCE"
         is_enforceable = False
+        current_text_verified = False
+        current_text_basis = "FUTURE_EFFECTIVE_DATE"
         warning_ar = (
             f"تنبيه: تاريخ نفاذ هذه المادة "
             f"({eff_dt.isoformat()}) لاحق لتاريخ الفحص ({ref_dt.isoformat()})."
         )
+    elif is_amended and not amendment_effective_verified:
+        validity_state = "AMENDMENT_EFFECTIVE_DATE_UNVERIFIED"
+        is_enforceable = False
+        current_text_verified = False
+        current_text_basis = "UNVERIFIED_AMENDMENT_EFFECTIVE_DATE"
+        amend_note = f" ({latest_amend_ref})" if latest_amend_ref else ""
+        future_note = (
+            f" بتاريخ لاحق ({effective_amend_dt.isoformat()})"
+            if effective_amend_dt and effective_amend_dt > ref_dt
+            else " دون تاريخ نفاذ مُثبت"
+        )
+        warning_ar = (
+            f"تنبيه: يوجد تعديل مسجل{amend_note}{future_note}؛ "
+            "لا يُثبت نفاذ التعديل ولا يُؤكد أن النص المعروض هو الصيغة النافذة حالياً دون تاريخ نفاذ مُتحقق منه."
+        )
+    elif is_amended and amendment_effective_verified:
+        validity_state = "AMENDED_IN_FORCE"
+        is_enforceable = True
+        current_text_verified = has_verified_current_text
+        current_text_basis = "VERIFIED_CONSOLIDATED_TEXT" if has_verified_current_text else "VERIFIED_AMENDMENT_DATE_ONLY"
+        amend_note = f" بموجب ({latest_amend_ref})" if latest_amend_ref else ""
+        date_note = f" اعتباراً من ({effective_amend_dt.isoformat()})"
+        text_note = "" if has_verified_current_text else " (يُنصح بمطابقة النص المدمج مع الجريدة الرسمية)"
+        warning_ar = (
+            f"تنبيه نفاذ: ثَبُت نفاذ التعديل{amend_note}{date_note}؛ "
+            f"يجب الاعتماد على النص المعدّل الساري ومراجعة سجل التعديلات{text_note}."
+        )
     elif normalized_status == "unknown" and not eff_dt:
         validity_state = "UNKNOWN"
         is_enforceable = False
+        current_text_verified = False
+        current_text_basis = "UNKNOWN_STATUS"
         warning_ar = (
             "تنبيه: حالة سريان المادة غير معروفة (UNKNOWN) ولم يتم التحقق من نفاذها بعد."
-        )
-    elif is_amended:
-        validity_state = "AMENDED_IN_FORCE"
-        is_enforceable = True
-        amend_note = f" بموجب ({latest_amend_ref})" if latest_amend_ref else ""
-        date_note = f" اعتباراً من ({latest_amend_dt.isoformat()})" if latest_amend_dt else ""
-        warning_ar = (
-            f"تنبيه نفاذ: هذه المادة نافذة بصيغتها المعدّلة{amend_note}{date_note}؛ "
-            "يجب الاعتماد على النص المعدّل الساري ومراجعة سجل التعديلات."
         )
     elif eff_dt and eff_dt <= ref_dt:
         validity_state = "IN_FORCE"
         is_enforceable = True
+        current_text_verified = True
+        current_text_basis = "VERIFIED_EFFECTIVE_DATE"
         warning_ar = None
     elif normalized_status == "active":
         validity_state = "IN_FORCE"
         is_enforceable = True
+        current_text_verified = has_verified_current_text
+        current_text_basis = "VERIFIED_CONSOLIDATED_TEXT" if has_verified_current_text else "ACTIVE_STATUS_WITHOUT_DATE"
         warning_ar = None
     else:
         validity_state = "EFFECTIVE_DATE_UNSPECIFIED"
         is_enforceable = False
+        current_text_verified = False
+        current_text_basis = "MISSING_EFFECTIVE_DATE"
         warning_ar = (
             "ملاحظة: لم يُحدد تاريخ نفاذ يومي "
             "مستقل أو حالة سريان صريحة لهذه المادة."
@@ -193,8 +238,8 @@ def track_effective_date(
             law_yr = m_yr.group(1)
 
     effective_date_display = (
-        latest_amend_dt.isoformat()
-        if latest_amend_dt
+        effective_amend_dt.isoformat()
+        if effective_amend_dt
         else (eff_dt.isoformat() if eff_dt else (law_yr or "غير محدد"))
     )
 
@@ -202,6 +247,8 @@ def track_effective_date(
         status_display = status_raw
     elif normalized_status == "repealed" or repealed_by_linked:
         status_display = "ملغى"
+    elif is_amended and not amendment_effective_verified:
+        status_display = "معدل (تاريخ النفاذ غير مثبت)"
     elif is_amended:
         status_display = "معدل"
     elif normalized_status == "unknown":
@@ -219,6 +266,11 @@ def track_effective_date(
         "validity_state": validity_state,
         "is_enforceable": is_enforceable,
         "is_amended": is_amended,
+        "amendment_recorded": amendment_recorded,
+        "amendment_effective_verified": amendment_effective_verified,
+        "amendment_effective_date": effective_amend_dt.isoformat() if effective_amend_dt else None,
+        "current_text_verified": current_text_verified,
+        "current_text_basis": current_text_basis,
         "amended_by": latest_amend_ref or None,
         "status": status_display,
         "effective_date": effective_date_display,
