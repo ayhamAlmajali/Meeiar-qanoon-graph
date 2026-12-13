@@ -175,10 +175,10 @@ Implemented in `backend/ai_ingest.py`, the ingestion module allows expanding the
 
 | Evaluation Category & Metric | Score | Details |
 | :--- | :--- | :--- |
-| **Full-Corpus Precision@1 (Hit Rate @1)** | **87.3%** | **178 / 204** queries (80 semantic paraphrased + 124 full-corpus) ranked the target article #1 |
+| **Full-Corpus Precision@1 (Hit Rate @1)** | **88.2%** | **180 / 204** Arabic queries (80 semantic paraphrased + 124 full-corpus) ranked the target article #1 |
 | **Full-Corpus Recall@3 (Hit Rate @3)** | **96.1%** | **196 / 204** queries retrieved the target article within Top 3 (`100.0%` on clause coverage, `90.0%` on paraphrased queries) |
 | **Full-Corpus Recall@5 (Hit Rate @5)** | **97.5%** | **199 / 204** Arabic queries retrieved the target article within Top 5 (`100.0%` on clause coverage, `93.8%` on paraphrased queries) |
-| **Mean Reciprocal Rank (MRR)** | **0.914** | Measured across all 204 Arabic statutory queries (`0.983` clause coverage, `0.807` semantic paraphrased) |
+| **Mean Reciprocal Rank (MRR)** | **0.918** | Measured across all 204 Arabic statutory queries (`0.991` clause coverage, `0.807` semantic paraphrased) |
 | **Graph Edge & Impact Traversal (`n=26`)** | **73.1%** | **19 / 26** propagating repeal/amend/reference impact paths verified (`~6.5 ms` avg; remaining 7 are non-propagating edges) |
 | **Out-of-Domain Rejection Guard (`n=20`)** | **100.0%** | **20 / 20** real Arabic non-legal queries rejected by production `min_score=2.0` legal-domain & `cosine_similarity < 0.55` guard (`Avg OOD Score: 0.431`) |
 
