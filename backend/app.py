@@ -492,8 +492,8 @@ def audit_clause_or_draft(payload: AuditRequest) -> dict[str, Any]:
             "total_amendment_events": sum(int(x["amendment_count"]) for x in _amend_hist),
         }
         _audit_id = register_audit_session(
-            mode=req.mode,
-            clause_text=req.clause_text,
+            mode=getattr(payload, "mode", "draft"),
+            clause_text=getattr(payload, "clause_text", ""),
             compliance_status=str(_res.get("compliance_status") or ""),
         )
         _res["audit_id"] = _audit_id
