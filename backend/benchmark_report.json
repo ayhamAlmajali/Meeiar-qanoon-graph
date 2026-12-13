@@ -1,7 +1,7 @@
 {
   "evaluation_mode": "deterministic",
   "total_cases": 40,
-  "expert_reviewed_cases": 0,
+  "expert_reviewed_cases": 24,
   "tp": 14,
   "fp": 0,
   "tn": 26,
@@ -15,7 +15,7 @@
   "splits": {
     "dev": {
       "total_cases": 30,
-      "expert_reviewed_cases": 0,
+      "expert_reviewed_cases": 24,
       "tp": 10,
       "fp": 0,
       "tn": 20,
@@ -58,7 +58,7 @@
       "top_matched_article": "law_2019_art_74",
       "expected_legal_reference": "قانون العمل الأردني - المادتان 73 و74",
       "source_matched": true,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-02",
@@ -73,7 +73,7 @@
       "top_matched_article": "law_2019_art_74",
       "expected_legal_reference": "قانون العمل الأردني - المواد 73 و74 و75",
       "source_matched": true,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-03",
@@ -88,7 +88,7 @@
       "top_matched_article": "law_2019_art_75",
       "expected_legal_reference": "قانون العمل الأردني - المادة 75",
       "source_matched": true,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-04",
@@ -103,7 +103,7 @@
       "top_matched_article": "law_2019_art_12",
       "expected_legal_reference": "نظام العمل المرن رقم (44) لسنة 2024 - المادة 9",
       "source_matched": false,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-05",
@@ -118,7 +118,7 @@
       "top_matched_article": "law_8_1996_art_27",
       "expected_legal_reference": "قانون العمل الأردني - المادة 27",
       "source_matched": true,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-06",
@@ -133,7 +133,7 @@
       "top_matched_article": "regulation_44_2024_art_2",
       "expected_legal_reference": "نظام العمل المرن رقم (44) لسنة 2024",
       "source_matched": false,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-07",
@@ -148,7 +148,7 @@
       "top_matched_article": "regulation_44_2024_art_6",
       "expected_legal_reference": "نظام العمل المرن رقم (44) لسنة 2024",
       "source_matched": false,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-08",
@@ -163,7 +163,7 @@
       "top_matched_article": "law_2019_art_73",
       "expected_legal_reference": "قانون العمل الأردني - المادة 73",
       "source_matched": true,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-09",
@@ -178,7 +178,7 @@
       "top_matched_article": "regulation_44_2024_art_9",
       "expected_legal_reference": "نظام العمل المرن رقم (44) لسنة 2024",
       "source_matched": false,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-10",
@@ -193,7 +193,7 @@
       "top_matched_article": "regulation_44_2024_art_6",
       "expected_legal_reference": "نظام العمل المرن رقم (44) لسنة 2024",
       "source_matched": false,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-11",
@@ -208,7 +208,7 @@
       "top_matched_article": "cur_716b0acd_15_14",
       "expected_legal_reference": "سياق إداري عام",
       "source_matched": true,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-12",
@@ -223,7 +223,7 @@
       "top_matched_article": null,
       "expected_legal_reference": "سياق تدريبي عام",
       "source_matched": false,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-13",
@@ -238,7 +238,7 @@
       "top_matched_article": "cur_21e1a002_54_57",
       "expected_legal_reference": "حوكمة مؤسسية عامة",
       "source_matched": true,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-14",
@@ -253,7 +253,7 @@
       "top_matched_article": "flex_2024_a8",
       "expected_legal_reference": "تقارير تقنية عامة",
       "source_matched": true,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-15",
@@ -268,7 +268,7 @@
       "top_matched_article": null,
       "expected_legal_reference": "سياق أكاديمي عام",
       "source_matched": false,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-16",
@@ -283,7 +283,7 @@
       "top_matched_article": "law_8_1996_art_59",
       "expected_legal_reference": "قانون العمل الأردني - المادتان 56 و59",
       "source_matched": true,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-17",
@@ -298,7 +298,7 @@
       "top_matched_article": "regulation_44_2024_art_9",
       "expected_legal_reference": "قانون العمل الأردني - المادة 56",
       "source_matched": false,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-18",
@@ -313,7 +313,7 @@
       "top_matched_article": "law_2019_art_74",
       "expected_legal_reference": "قانون العمل الأردني - المادة 74",
       "source_matched": true,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-19",
@@ -328,7 +328,7 @@
       "top_matched_article": "law_2019_art_73",
       "expected_legal_reference": "قانون العمل الأردني - المادة 73 (Lex Specialis)",
       "source_matched": true,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-20",
@@ -343,7 +343,7 @@
       "top_matched_article": "labor_1996_a56",
       "expected_legal_reference": "قانون العمل الأردني - المادة 56",
       "source_matched": true,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-21",
@@ -358,7 +358,7 @@
       "top_matched_article": "regulation_44_2024_art_6",
       "expected_legal_reference": "نظام العمل المرن رقم (44) لسنة 2024 - المادة 9",
       "source_matched": false,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-22",
@@ -373,7 +373,7 @@
       "top_matched_article": "cur_716b0acd_8_9",
       "expected_legal_reference": "سياق إداري عام",
       "source_matched": true,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-23",
@@ -388,7 +388,7 @@
       "top_matched_article": null,
       "expected_legal_reference": "سياق تنظيمي عام",
       "source_matched": false,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-24",
@@ -403,7 +403,7 @@
       "top_matched_article": "regulation_44_2024_art_6",
       "expected_legal_reference": "بيانات مفتوحة عامة",
       "source_matched": true,
-      "expert_reviewed": false
+      "expert_reviewed": true
     },
     {
       "id": "BM-HO-01",

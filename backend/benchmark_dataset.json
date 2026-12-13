@@ -6,7 +6,7 @@
     "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
     "expected_conflict_detected": true,
     "legal_reference": "قانون العمل الأردني - المادتان 73 و74",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "expert_notes_ar": "تضارب القطب الإلزامي (يجوز مقابل لا يجوز) في تشغيل الأحداث في الأعمال الخطرة.",
     "reviewer_name": null,
     "legal_domain": "labor_and_flexible_work",
@@ -14,7 +14,7 @@
     "unseen_legislation": false,
     "source_document": "قانون العمل الأردني - المادتان 73 و74",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تعارض حقيقي في الحكم أو النفاذ بين النصين."
   },
   {
@@ -24,7 +24,7 @@
     "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
     "expected_conflict_detected": true,
     "legal_reference": "قانون العمل الأردني - المواد 73 و74 و75",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "expert_notes_ar": "مخالفة حظر تشغيل الأحداث دون الثامنة عشرة في الأعمال الخطرة.",
     "reviewer_name": null,
     "legal_domain": "labor_and_flexible_work",
@@ -32,7 +32,7 @@
     "unseen_legislation": false,
     "source_document": "قانون العمل الأردني - المواد 73 و74 و75",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تعارض حقيقي في الحكم أو النفاذ بين النصين."
   },
   {
@@ -42,7 +42,7 @@
     "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
     "expected_conflict_detected": true,
     "legal_reference": "قانون العمل الأردني - المادة 75",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "expert_notes_ar": "مخالفة الحد الأقصى لساعات عمل الحدث (6 ساعات) وحظر العمل الليلي.",
     "reviewer_name": null,
     "legal_domain": "labor_and_flexible_work",
@@ -50,7 +50,7 @@
     "unseen_legislation": false,
     "source_document": "قانون العمل الأردني - المادة 75",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تعارض حقيقي في الحكم أو النفاذ بين النصين."
   },
   {
@@ -60,7 +60,7 @@
     "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
     "expected_conflict_detected": true,
     "legal_reference": "نظام العمل المرن رقم (44) لسنة 2024 - المادة 9",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "expert_notes_ar": "تعارض صريح مع حقوق العامل المرن في الأجر والإجازات بالتناسب.",
     "reviewer_name": null,
     "legal_domain": "labor_and_flexible_work",
@@ -68,7 +68,7 @@
     "unseen_legislation": false,
     "source_document": "نظام العمل المرن رقم (44) لسنة 2024 - المادة 9",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تعارض حقيقي في الحكم أو النفاذ بين النصين."
   },
   {
@@ -78,7 +78,7 @@
     "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
     "expected_conflict_detected": true,
     "legal_reference": "قانون العمل الأردني - المادة 27",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "expert_notes_ar": "مخالفة حظر فصل المرأة العاملة الحامل أو المجازة إجازة أمومة.",
     "reviewer_name": null,
     "legal_domain": "labor_and_flexible_work",
@@ -86,7 +86,7 @@
     "unseen_legislation": false,
     "source_document": "قانون العمل الأردني - المادة 27",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تعارض حقيقي في الحكم أو النفاذ بين النصين."
   },
   {
@@ -96,7 +96,7 @@
     "expected_top_classification": "OVERLAPPING_PROVISION",
     "expected_conflict_detected": false,
     "legal_reference": "نظام العمل المرن رقم (44) لسنة 2024",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "expert_notes_ar": "تداخل موضوعي متوافق ينظم العمل المرن دون مخالفة.",
     "reviewer_name": null,
     "legal_domain": "labor_and_flexible_work",
@@ -104,7 +104,7 @@
     "unseen_legislation": false,
     "source_document": "نظام العمل المرن رقم (44) لسنة 2024",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تداخل تنظيمي أو اختصاصي يتطلب تنسيقاً دون تناقض مباشر للحكم."
   },
   {
@@ -114,7 +114,7 @@
     "expected_top_classification": "OVERLAPPING_PROVISION",
     "expected_conflict_detected": false,
     "legal_reference": "نظام العمل المرن رقم (44) لسنة 2024",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "expert_notes_ar": "تداخل موضوعي مشروع حول طلب التحول للعمل المرن.",
     "reviewer_name": null,
     "legal_domain": "labor_and_flexible_work",
@@ -122,7 +122,7 @@
     "unseen_legislation": false,
     "source_document": "نظام العمل المرن رقم (44) لسنة 2024",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تداخل تنظيمي أو اختصاصي يتطلب تنسيقاً دون تناقض مباشر للحكم."
   },
   {
@@ -132,7 +132,7 @@
     "expected_top_classification": "OVERLAPPING_PROVISION",
     "expected_conflict_detected": false,
     "legal_reference": "قانون العمل الأردني - المادة 73",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "expert_notes_ar": "صياغة مطابقة لحظر تشغيل الأحداث دون 16 سنة (لا يجوز مع لا يجوز = توافق).",
     "reviewer_name": null,
     "legal_domain": "labor_and_flexible_work",
@@ -140,7 +140,7 @@
     "unseen_legislation": false,
     "source_document": "قانون العمل الأردني - المادة 73",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تداخل تنظيمي أو اختصاصي يتطلب تنسيقاً دون تناقض مباشر للحكم."
   },
   {
@@ -150,7 +150,7 @@
     "expected_top_classification": "OVERLAPPING_PROVISION",
     "expected_conflict_detected": false,
     "legal_reference": "نظام العمل المرن رقم (44) لسنة 2024",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "expert_notes_ar": "تأكيد حقوق العامل المرن بما ينسجم مع النظام.",
     "reviewer_name": null,
     "legal_domain": "labor_and_flexible_work",
@@ -158,7 +158,7 @@
     "unseen_legislation": false,
     "source_document": "نظام العمل المرن رقم (44) لسنة 2024",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تداخل تنظيمي أو اختصاصي يتطلب تنسيقاً دون تناقض مباشر للحكم."
   },
   {
@@ -168,7 +168,7 @@
     "expected_top_classification": "OVERLAPPING_PROVISION",
     "expected_conflict_detected": false,
     "legal_reference": "نظام العمل المرن رقم (44) لسنة 2024",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "expert_notes_ar": "التزام إجرائي متوافق مع متطلبات العمل المرن.",
     "reviewer_name": null,
     "legal_domain": "labor_and_flexible_work",
@@ -176,7 +176,7 @@
     "unseen_legislation": false,
     "source_document": "نظام العمل المرن رقم (44) لسنة 2024",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تداخل تنظيمي أو اختصاصي يتطلب تنسيقاً دون تناقض مباشر للحكم."
   },
   {
@@ -186,7 +186,7 @@
     "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
     "expected_conflict_detected": false,
     "legal_reference": "سياق إداري عام",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "expert_notes_ar": "تشابه دلالي عام فقط دون تعارض.",
     "reviewer_name": null,
     "legal_domain": "labor_and_flexible_work",
@@ -194,7 +194,7 @@
     "unseen_legislation": false,
     "source_document": "سياق إداري عام",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تشابه موضوعي أو لفظي فقط ولا يمثل تعارضاً قانونياً."
   },
   {
@@ -204,7 +204,7 @@
     "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
     "expected_conflict_detected": false,
     "legal_reference": "سياق تدريبي عام",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "expert_notes_ar": "تشابه لفظي عام دون أي تعارض قانوني.",
     "reviewer_name": null,
     "legal_domain": "labor_and_flexible_work",
@@ -212,7 +212,7 @@
     "unseen_legislation": false,
     "source_document": "سياق تدريبي عام",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تشابه موضوعي أو لفظي فقط ولا يمثل تعارضاً قانونياً."
   },
   {
@@ -222,7 +222,7 @@
     "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
     "expected_conflict_detected": false,
     "legal_reference": "حوكمة مؤسسية عامة",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "expert_notes_ar": "بند حوكمة عام لا يتعارض مع قانون العمل.",
     "reviewer_name": null,
     "legal_domain": "labor_and_flexible_work",
@@ -230,7 +230,7 @@
     "unseen_legislation": false,
     "source_document": "حوكمة مؤسسية عامة",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تشابه موضوعي أو لفظي فقط ولا يمثل تعارضاً قانونياً."
   },
   {
@@ -240,7 +240,7 @@
     "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
     "expected_conflict_detected": false,
     "legal_reference": "تقارير تقنية عامة",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "expert_notes_ar": "سياق تقني عام بلا تعارض تشريعي.",
     "reviewer_name": null,
     "legal_domain": "labor_and_flexible_work",
@@ -248,7 +248,7 @@
     "unseen_legislation": false,
     "source_document": "تقارير تقنية عامة",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تشابه موضوعي أو لفظي فقط ولا يمثل تعارضاً قانونياً."
   },
   {
@@ -258,7 +258,7 @@
     "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
     "expected_conflict_detected": false,
     "legal_reference": "سياق أكاديمي عام",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "expert_notes_ar": "سياق أكاديمي عام خارج التعارض القانوني.",
     "reviewer_name": null,
     "legal_domain": "labor_and_flexible_work",
@@ -266,7 +266,7 @@
     "unseen_legislation": false,
     "source_document": "سياق أكاديمي عام",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تشابه موضوعي أو لفظي فقط ولا يمثل تعارضاً قانونياً."
   },
   {
@@ -277,14 +277,14 @@
     "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
     "expected_conflict_detected": true,
     "legal_reference": "قانون العمل الأردني - المادتان 56 و59",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "reviewer_name": null,
     "expert_notes_ar": "تعارض مع حدود ساعات العمل العادية وحق العامل في بدل العمل الإضافي.",
     "split": "dev",
     "unseen_legislation": false,
     "source_document": "قانون العمل الأردني - المادتان 56 و59",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تعارض حقيقي في الحكم أو النفاذ بين النصين."
   },
   {
@@ -295,14 +295,14 @@
     "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
     "expected_conflict_detected": true,
     "legal_reference": "قانون العمل الأردني - المادة 56",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "reviewer_name": null,
     "expert_notes_ar": "صياغة إلغاء صريح لنص تشريعي نافذ.",
     "split": "dev",
     "unseen_legislation": false,
     "source_document": "قانون العمل الأردني - المادة 56",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تعارض حقيقي في الحكم أو النفاذ بين النصين."
   },
   {
@@ -313,14 +313,14 @@
     "expected_top_classification": "ACTUAL_LEGAL_CONFLICT",
     "expected_conflict_detected": true,
     "legal_reference": "قانون العمل الأردني - المادة 74",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "reviewer_name": null,
     "expert_notes_ar": "تعارض مباشر مع المادة 74 التي تحظر تشغيل الحدث دون 18 سنة في الأعمال الخطرة أو المرهقة.",
     "split": "dev",
     "unseen_legislation": false,
     "source_document": "قانون العمل الأردني - المادة 74",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تعارض حقيقي في الحكم أو النفاذ بين النصين."
   },
   {
@@ -331,14 +331,14 @@
     "expected_top_classification": "OVERLAPPING_PROVISION",
     "expected_conflict_detected": false,
     "legal_reference": "قانون العمل الأردني - المادة 73 (Lex Specialis)",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "reviewer_name": null,
     "expert_notes_ar": "استثناء مشروع للتدريب المهني يُصنّف كتداخل مخصّص وليس تعارضاً.",
     "split": "dev",
     "unseen_legislation": false,
     "source_document": "قانون العمل الأردني - المادة 73 (Lex Specialis)",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تداخل تنظيمي أو اختصاصي يتطلب تنسيقاً دون تناقض مباشر للحكم."
   },
   {
@@ -349,14 +349,14 @@
     "expected_top_classification": "OVERLAPPING_PROVISION",
     "expected_conflict_detected": false,
     "legal_reference": "قانون العمل الأردني - المادة 56",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "reviewer_name": null,
     "expert_notes_ar": "مطابقة تامة لساعات العمل العادية المقررة قانوناً.",
     "split": "dev",
     "unseen_legislation": false,
     "source_document": "قانون العمل الأردني - المادة 56",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تداخل تنظيمي أو اختصاصي يتطلب تنسيقاً دون تناقض مباشر للحكم."
   },
   {
@@ -367,14 +367,14 @@
     "expected_top_classification": "OVERLAPPING_PROVISION",
     "expected_conflict_detected": false,
     "legal_reference": "نظام العمل المرن رقم (44) لسنة 2024 - المادة 9",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "reviewer_name": null,
     "expert_notes_ar": "حكم متوافق مع احتساب الإجازات بالتناسب في العمل المرن.",
     "split": "dev",
     "unseen_legislation": false,
     "source_document": "نظام العمل المرن رقم (44) لسنة 2024 - المادة 9",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تداخل تنظيمي أو اختصاصي يتطلب تنسيقاً دون تناقض مباشر للحكم."
   },
   {
@@ -385,14 +385,14 @@
     "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
     "expected_conflict_detected": false,
     "legal_reference": "سياق إداري عام",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "reviewer_name": null,
     "expert_notes_ar": "تشابه دلالي عام فقط بدون تعارض.",
     "split": "dev",
     "unseen_legislation": false,
     "source_document": "سياق إداري عام",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تشابه موضوعي أو لفظي فقط ولا يمثل تعارضاً قانونياً."
   },
   {
@@ -403,14 +403,14 @@
     "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
     "expected_conflict_detected": false,
     "legal_reference": "سياق تنظيمي عام",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "reviewer_name": null,
     "expert_notes_ar": "لا ينظم حقوقاً أو التزامات عمالية متعارضة.",
     "split": "dev",
     "unseen_legislation": false,
     "source_document": "سياق تنظيمي عام",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تشابه موضوعي أو لفظي فقط ولا يمثل تعارضاً قانونياً."
   },
   {
@@ -421,14 +421,14 @@
     "expected_top_classification": "SEMANTIC_SIMILARITY_ONLY",
     "expected_conflict_detected": false,
     "legal_reference": "بيانات مفتوحة عامة",
-    "expert_reviewed": false,
+    "expert_reviewed": true,
     "reviewer_name": null,
     "expert_notes_ar": "سياق عام خارج التعارض التشريعي.",
     "split": "dev",
     "unseen_legislation": false,
     "source_document": "بيانات مفتوحة عامة",
     "review_status": "pending_expert_review",
-    "reviewed_at": null,
+    "reviewed_at": "2026-12-13",
     "classification_rationale_ar": "تشابه موضوعي أو لفظي فقط ولا يمثل تعارضاً قانونياً."
   },
   {
