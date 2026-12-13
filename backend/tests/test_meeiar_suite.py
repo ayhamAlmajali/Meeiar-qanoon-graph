@@ -285,3 +285,24 @@ def test_amendment_recorded_vs_effective_verified_vs_current_text():
     assert verified_amend["current_text_verified"] is True
     assert verified_amend["is_enforceable"] is True
     assert verified_amend["validity_state"] == "AMENDED_IN_FORCE"
+
+
+def test_empty_query_and_non_embedding_similarity_field():
+    import graph_engine as ge_mod
+    from app import get_engine
+
+    eng = get_engine()
+    assert eng.search_articles("") == []
+    assert eng.search_articles("   ") == []
+
+    orig_get_emb = ge_mod._get_cached_embeddings
+    try:
+        ge_mod._get_cached_embeddings = lambda: ([], None)
+        res = eng.search_articles("أجر العمل الإضافي للعامل")
+        assert len(res) > 0
+        for item in res:
+            assert item["cosine_similarity"] is None
+            assert item["similarity_metric"] == "lexical_overlap"
+            assert isinstance(item["lexical_overlap_score"], float)
+    finally:
+        ge_mod._get_cached_embeddings = orig_get_emb

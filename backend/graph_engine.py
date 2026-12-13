@@ -470,10 +470,12 @@ class QanoonGraphEngine:
     def search_articles(self, query: str, min_score: float = 2.0) -> list[dict[str, Any]]:
         q_norm = normalize_text(query)
         if not q_norm:
-            return self.articles
+            return []
 
         emb_ids, emb_matrix = _get_cached_embeddings()
         sim_lookup: dict[str, float] = {}
+        overlap_lookup: dict[str, float] = {}
+        used_real_embeddings = False
 
         if emb_matrix is not None and len(emb_ids) > 0:
             try:
@@ -492,10 +494,13 @@ class QanoonGraphEngine:
                                 for i in range(len(emb_ids))
                                 if sims[i] > 0.42
                             }
+                            if sim_lookup:
+                                used_real_embeddings = True
             except Exception:
                 sim_lookup = {}
+                used_real_embeddings = False
 
-        if not sim_lookup:
+        if not used_real_embeddings:
             try:
                 import re as _re
                 q_tokens = set(_re.findall(r"[\w\u0600-\u06FF]{2,}", normalize_text(query)))
@@ -513,9 +518,9 @@ class QanoonGraphEngine:
                         if art_tokens:
                             overlap = len(q_tokens & art_tokens) / max(len(q_tokens), 1)
                             if overlap > 0:
-                                sim_lookup[aid] = round(min(0.95, 0.35 + 0.60 * overlap), 4)
+                                overlap_lookup[aid] = round(min(0.95, 0.35 + 0.60 * overlap), 4)
             except Exception:
-                sim_lookup = {}
+                overlap_lookup = {}
 
         stop_tokens = {
             "في", "من", "على", "الي", "عن", "مع", "ما", "هو", "هي", "هل",
@@ -549,18 +554,22 @@ class QanoonGraphEngine:
                 art.get("text", ""),
                 " ".join(art.get("topic_tags", [])),
             ]))
+            specific_tokens = [tok for tok in tokens if tok not in legal_domain_tokens or tok in {"حدث", "الحدث", "الخطره", "الليليه", "الليلي", "امومه", "الامومه", "مرن", "المرن", "انذار"}]
             lexical_score = sum(2.0 for tok in tokens if tok in haystack)
+            lexical_score += sum(3.5 for tok in specific_tokens if tok in haystack)
             if q_norm in haystack:
                 lexical_score += 4.0
 
-            cos_sim = sim_lookup.get(art["id"], 0.0)
+            cos_sim = sim_lookup.get(art["id"], 0.0) if used_real_embeddings else 0.0
+            ov_sim = overlap_lookup.get(art["id"], 0.0) if not used_real_embeddings else 0.0
+            effective_sim = cos_sim if used_real_embeddings else ov_sim
             # Out-of-domain guard for production queries (min_score >= 1.5):
-            # Pass if query has an exact legal/labor domain token, high semantic similarity (cos_sim >= 0.55),
+            # Pass if query has an exact legal/labor domain token, high similarity (effective_sim >= 0.55),
             # or strong multi-term statutory text overlap (lexical_score >= 12.0).
-            if min_score >= 1.5 and not has_legal_marker and cos_sim < 0.55 and lexical_score < 12.0:
+            if min_score >= 1.5 and not has_legal_marker and effective_sim < 0.55 and lexical_score < 12.0:
                 continue
 
-            semantic_score = cos_sim * 10.0
+            semantic_score = effective_sim * 10.0
             total_score = lexical_score + semantic_score
             if total_score >= min_score:
                 scored.append((total_score, art))
@@ -569,9 +578,15 @@ class QanoonGraphEngine:
         results: list[dict[str, Any]] = []
         for _, art in scored:
             aid = str(art.get("id") or "")
-            cos_val = round(float(sim_lookup.get(aid, 0.0)), 4)
             art_copy = dict(art)
-            art_copy["cosine_similarity"] = cos_val
+            if used_real_embeddings:
+                art_copy["cosine_similarity"] = round(float(sim_lookup.get(aid, 0.0)), 4)
+                art_copy["lexical_overlap_score"] = None
+                art_copy["similarity_metric"] = "cosine_embedding"
+            else:
+                art_copy["cosine_similarity"] = None
+                art_copy["lexical_overlap_score"] = round(float(overlap_lookup.get(aid, 0.0)), 4)
+                art_copy["similarity_metric"] = "lexical_overlap"
             results.append(art_copy)
         return results
 
